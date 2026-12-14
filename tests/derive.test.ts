@@ -320,8 +320,8 @@ describe('what a STORY cited and could not show is said, and the three reasons a
     );
   });
 
-  it('an empty label is the ID alone — an anchor that showed no words gets none put in its mouth', () => {
-    expect(storyDroppedNote([{ reason: 'not-held', bookmark: 'b9', label: '' }])).toBe('cited and not shown — this session no longer holds b9');
+  it('an unlabeled bookmark is identified by kind and ID', () => {
+    expect(storyDroppedNote([{ reason: 'not-held', bookmark: 'b9', label: '' }])).toBe('cited and not shown — this session no longer holds bookmark b9');
   });
 
   it('nothing to disclose costs nothing to say', () => {

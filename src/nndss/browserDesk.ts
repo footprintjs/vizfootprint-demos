@@ -6,14 +6,13 @@
  * page holds them instead — over the SAME session it is already drawing, so an
  * act the analyst lands appears on the charts exactly as a person's would.
  *
- * The only thing that differs from the served desk is where the key came from:
- * the environment there, the visitor's own browser here (`./key.ts`). Both
- * hand it to `chooseDriver`, and neither goes looking for one.
+ * The CDC page defaults to a script. Its optional local connector supplies
+ * an explicit driver. The host process alone holds the provider key.
  */
 import type { Recording } from 'agentfootprint/observe';
 import type { NndssSurface } from './session.js';
-import { chooseDriver, createNndssAnalyst, type ActivityStep } from './analyst.js';
-import { analystWire, forgetConversation, runTurn, type AnalystWire, type DrivenDesk } from './turn.js';
+import { chooseDriver, createNndssAnalyst, type ActivityStep, type AnalystDriver } from './analyst.js';
+import { analystWire, forgetConversation, runTurn, type AnalystWire, type DrivenDesk, type TurnScope } from './turn.js';
 import type { TranscriptLine } from './reply.js';
 
 export interface BrowserDesk {
@@ -28,6 +27,9 @@ export interface BrowserDesk {
 }
 
 export interface BrowserDeskOptions {
+  /** The local connector supplies a Messages transport without a key in the page. */
+  readonly driver?: AnalystDriver;
+  readonly scope?: TurnScope;
   /** Keep a recording of every turn for the Why Lens. Default `true`; `false` keeps none and the wire says `off`. */
   readonly keepRecording?: boolean;
 }
@@ -47,11 +49,14 @@ export interface BrowserDeskOptions {
  * live driver makes without a network.
  */
 export function createBrowserDesk(surface: NndssSurface, key: string | undefined, fetchImpl?: typeof fetch, options: BrowserDeskOptions = {}): BrowserDesk {
-  const driver = chooseDriver(key, fetchImpl);
+  const driver = options.driver ?? chooseDriver(key, fetchImpl);
   const activity: ActivityStep[] = [];
   const keepRecording = options.keepRecording !== false;
   const desk: DrivenDesk = {
-    analyst: createNndssAnalyst(surface.port, { provider: driver.provider, ...(driver.model !== undefined ? { model: driver.model } : {}), onActivity: (step) => activity.push(step), keepRecording }),
+    ...(options.scope && { scope: options.scope }),
+    analyst: createNndssAnalyst(surface.port, {
+      ...(options.scope && { check: options.scope.check }),
+      provider: driver.provider, ...(driver.model !== undefined ? { model: driver.model } : {}), onActivity: (step) => activity.push(step), keepRecording }),
     mode: driver.mode,
     ...(driver.model !== undefined ? { model: driver.model } : {}),
     activity,

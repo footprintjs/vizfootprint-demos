@@ -1,3 +1,4 @@
+/** Legacy display fixture. The CDC site uses the local connector instead. */
 /**
  * THE KEY GATE — where a visitor hands over their own Anthropic key, and where
  * this page says, in plain words and BEFORE they type, what it will do with it.

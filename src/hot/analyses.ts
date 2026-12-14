@@ -45,10 +45,10 @@
  * this packet; what a prose stage WOULD be is written down in
  * {@link WHAT_A_PROSE_STAGE_WOULD_BE} rather than half-built.
  */
-import { flowChart } from 'footprintjs';
+import { flowChart } from 'viz-engine';
 import type { AnalysisDef, AnalysisResult, ColumnsOutput, OutputColumnType } from 'vizfootprint/analysis';
 import type { AnalysisSlot } from 'vizfootprint/def';
-import { ACT_KEY_COLUMN, ACT_TABLE, ANNOTATION_ACT, CONTACTS_ACT, EPITOPE_COLUMN, INTERFACE_CONTACTS_COLUMN, INTERFACE_SEPARATION_COLUMN, PFAM_DOMAIN_COLUMN, RELATIVE_SASA_COLUMN, SURFACE_ACT, libraryChart, protAnalyses } from '../prot/analyses.js';
+import { ACT_KEY_COLUMN, ACT_TABLE, ANNOTATION_ACT, CONTACTS_ACT, EPITOPE_COLUMN, INTERFACE_CONTACTS_COLUMN, INTERFACE_SEPARATION_COLUMN, PFAM_DOMAIN_COLUMN, RELATIVE_SASA_COLUMN, SURFACE_ACT, protAnalyses } from '../prot/analyses.js';
 import type { AnnotationEvidence } from '../prot/annotationEvidence.js';
 import { NO_HYDROPATHY, hydropathyOf } from './hydropathy.js';
 import { CA_CUTOFF, hotspotPatches, patchColumn, type Patch, type PlacedResidue } from './extent.js';
@@ -170,20 +170,18 @@ function hydropathyAnalysis(): AnalysisDef<readonly KeyedRow[], HydropathyOutput
         'A residue type the scale does not cover is ABSENT — never 0 — because 0 is a real value on this scale (glycine is −0.4, cysteine +2.5), so a default would be a fabricated measurement rather than a neutral one.',
     },
     build: () =>
-      libraryChart(
-        flowChart<{ readonly hydropathy: readonly (number | null)[]; readonly counts: HydropathyOutput['counts']; readonly refusals: readonly string[] }>(
-          'Look up each residue type’s published hydropathy',
-          (scope) => {
-            const args = scope.$getArgs() as unknown as HydropathyArgs;
-            const values = args.residues.map((r) => hydropathyOf(r.resname));
-            const unknownNames = [...new Set(args.residues.filter((_, at) => values[at] === null).map((r) => r.resname))];
-            scope.$setValue(HYDROPATHY_COLUMN, values);
-            scope.$setValue('counts', { residues: args.residues.length, scored: values.filter((v) => v !== null).length });
-            scope.$setValue('refusals', unknownNames.map(NO_HYDROPATHY));
-          },
-          'kyte-doolittle',
-        ).build(),
-      ),
+      flowChart<{ readonly hydropathy: readonly (number | null)[]; readonly counts: HydropathyOutput['counts']; readonly refusals: readonly string[] }>(
+        'Look up each residue type’s published hydropathy',
+        (scope) => {
+          const args = scope.$getArgs() as unknown as HydropathyArgs;
+          const values = args.residues.map((r) => hydropathyOf(r.resname));
+          const unknownNames = [...new Set(args.residues.filter((_, at) => values[at] === null).map((r) => r.resname))];
+          scope.$setValue(HYDROPATHY_COLUMN, values);
+          scope.$setValue('counts', { residues: args.residues.length, scored: values.filter((v) => v !== null).length });
+          scope.$setValue('refusals', unknownNames.map(NO_HYDROPATHY));
+        },
+        'kyte-doolittle',
+      ).build(),
     toRunInput: (rows): HydropathyArgs => ({ residues: rows.map((r) => ({ key: keyOf(r), resname: String(r['resname'] ?? '') })), source: HYDROPATHY_SOURCE }),
     readOutput: ({ snapshot }): AnalysisResult<HydropathyOutput> => {
       const state = snapshot.sharedState as Readonly<Record<string, unknown>>;
@@ -234,36 +232,34 @@ function scoreAnalysis(): AnalysisDef<readonly KeyedRow[], ScoreOutput> {
         `NOTHING HERE RANKS AND NOTHING HERE RECOMMENDS: both columns are measurements and land like any other column, bindable to any chart.`,
     },
     build: () =>
-      libraryChart(
-        flowChart<{
-          readonly hotspot_structural: readonly (number | null)[];
-          readonly hotspot_structural_basis: readonly (string | null)[];
-          readonly hotspot_prior: readonly (number | null)[];
-          readonly hotspot_prior_basis: readonly (string | null)[];
-          readonly counts: ScoreOutput['counts'];
-        }>(
-          'Score every residue on what this molecule shows, and on what is already published',
-          (scope) => {
-            const args = scope.$getArgs() as unknown as ScoreArgs;
-            const domains = domainExtents(args.rows);
-            const structural = args.rows.map((row) => structuralScore(row));
-            const prior = args.rows.map((row) => priorScore(row, domains));
-            const seen: Record<string, number> = {};
-            for (const scored of [...structural, ...prior]) for (const t of scored.terms) if (t.value !== null) seen[t.term] = (seen[t.term] ?? 0) + 1;
-            scope.$setValue(STRUCTURAL_COLUMN, structural.map((s) => s.score));
-            scope.$setValue(STRUCTURAL_BASIS_COLUMN, structural.map((s) => s.basis));
-            scope.$setValue(PRIOR_COLUMN, prior.map((s) => s.score));
-            scope.$setValue(PRIOR_BASIS_COLUMN, prior.map((s) => s.basis));
-            scope.$setValue('counts', {
-              residues: args.rows.length,
-              structural: structural.filter((s) => s.score !== null).length,
-              prior: prior.filter((s) => s.score !== null).length,
-              seen,
-            });
-          },
-          'two-scores',
-        ).build(),
-      ),
+      flowChart<{
+        readonly hotspot_structural: readonly (number | null)[];
+        readonly hotspot_structural_basis: readonly (string | null)[];
+        readonly hotspot_prior: readonly (number | null)[];
+        readonly hotspot_prior_basis: readonly (string | null)[];
+        readonly counts: ScoreOutput['counts'];
+      }>(
+        'Score every residue on what this molecule shows, and on what is already published',
+        (scope) => {
+          const args = scope.$getArgs() as unknown as ScoreArgs;
+          const domains = domainExtents(args.rows);
+          const structural = args.rows.map((row) => structuralScore(row));
+          const prior = args.rows.map((row) => priorScore(row, domains));
+          const seen: Record<string, number> = {};
+          for (const scored of [...structural, ...prior]) for (const t of scored.terms) if (t.value !== null) seen[t.term] = (seen[t.term] ?? 0) + 1;
+          scope.$setValue(STRUCTURAL_COLUMN, structural.map((s) => s.score));
+          scope.$setValue(STRUCTURAL_BASIS_COLUMN, structural.map((s) => s.basis));
+          scope.$setValue(PRIOR_COLUMN, prior.map((s) => s.score));
+          scope.$setValue(PRIOR_BASIS_COLUMN, prior.map((s) => s.basis));
+          scope.$setValue('counts', {
+            residues: args.rows.length,
+            structural: structural.filter((s) => s.score !== null).length,
+            prior: prior.filter((s) => s.score !== null).length,
+            seen,
+          });
+        },
+        'two-scores',
+      ).build(),
     toRunInput: (rows): ScoreArgs => ({
       // THE AXIS IS THE STRUCTURE'S. Every track is read off the row the session
       // handed over, under the key the table declares — no track brings its own
@@ -327,20 +323,18 @@ function extentAnalysis(): AnalysisDef<readonly KeyedRow[], ExtentOutput> {
         'The cutoff is centre-to-centre between BACKBONE atoms, so it says nothing about which way the side chains point: that is its honest limit.',
     },
     build: () =>
-      libraryChart(
-        flowChart<{ readonly hotspot_patch: readonly (string | null)[]; readonly patches: readonly Patch[]; readonly counts: ExtentOutput['counts'] }>(
-          'Group the high-scoring residues into patches in three dimensions',
-          (scope) => {
-            const args = scope.$getArgs() as unknown as ExtentArgs;
-            const patches = hotspotPatches(args.residues, args.cutoff);
-            const column = patchColumn(args.residues, patches);
-            scope.$setValue(PATCH_COLUMN, column);
-            scope.$setValue('patches', patches);
-            scope.$setValue('counts', { candidates: column.filter((v) => v !== null).length, patched: patches.length, cutoff: args.cutoff, floor: args.floor });
-          },
-          'connected-components',
-        ).build(),
-      ),
+      flowChart<{ readonly hotspot_patch: readonly (string | null)[]; readonly patches: readonly Patch[]; readonly counts: ExtentOutput['counts'] }>(
+        'Group the high-scoring residues into patches in three dimensions',
+        (scope) => {
+          const args = scope.$getArgs() as unknown as ExtentArgs;
+          const patches = hotspotPatches(args.residues, args.cutoff);
+          const column = patchColumn(args.residues, patches);
+          scope.$setValue(PATCH_COLUMN, column);
+          scope.$setValue('patches', patches);
+          scope.$setValue('counts', { candidates: column.filter((v) => v !== null).length, patched: patches.length, cutoff: args.cutoff, floor: args.floor });
+        },
+        'connected-components',
+      ).build(),
     toRunInput: (rows): ExtentArgs => ({
       residues: rows.map((r) => ({
         residue_key: keyOf(r),
@@ -394,9 +388,9 @@ export function hotAnalyses(structureText: string, annotation: AnnotationEvidenc
     [CONTACTS_ACT]: borrow(CONTACTS_ACT),
     [SURFACE_ACT]: borrow(SURFACE_ACT),
     [ANNOTATION_ACT]: borrow(ANNOTATION_ACT),
-    [HYDROPATHY_ACT]: hydropathyAnalysis() as unknown as AnalysisSlot,
-    [SCORE_ACT]: scoreAnalysis() as unknown as AnalysisSlot,
-    [EXTENT_ACT]: extentAnalysis() as unknown as AnalysisSlot,
+    [HYDROPATHY_ACT]: hydropathyAnalysis(),
+    [SCORE_ACT]: scoreAnalysis(),
+    [EXTENT_ACT]: extentAnalysis(),
   };
 }
 

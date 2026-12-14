@@ -6,19 +6,14 @@
  * (`src/nndss/analyses.ts`) run by the session; a claim it cannot ground
  * comes back as a typed gap it must cite.
  *
- * ONE ANALYST, TWO DRIVERS. The provider is injected and nothing else changes:
- * `scriptedNndssMock()` in tests and no-key mode, `liveProvider(apiKey)`
- * (Anthropic over fetch, no SDK) when a key is offered. `chooseDriver` is the
- * one place that decides between them, and it decides on the same fact on both
- * sides of the wire — whether a key was offered. On the server the offer comes
- * from the environment; on the published site it comes from the visitor's own
- * browser storage (`./key.ts`). Neither this file nor that one ever reads a
- * key of its own accord.
+ * The host injects a driver. The public CDC page runs a script. The local
+ * connector supplies live Claude Messages through its own Node process.
+ * Direct service integrations may still use chooseDriver.
  */
 import { Agent, defineTool, isPaused } from 'agentfootprint';
 import { agentThinkingTrace, recordRun, type Recording } from 'agentfootprint/observe';
 import { browserAnthropic, mock, type LLMProvider, type LLMRequest, type LLMResponse } from 'agentfootprint/providers';
-import type { VizToolResult, VizToolsPort } from 'vizfootprint/agent';
+import { whatLanded, type VizToolResult, type VizToolsPort } from 'vizfootprint/agent';
 import { NNDSS_ANALYSIS_IDS } from './analyses.js';
 import { readReply } from './reply.js';
 
@@ -54,6 +49,8 @@ export interface ActivityStep {
   readonly result: VizToolResult;
 }
 export interface AnalystOptions {
+  /** Confirm the requesting screen still owns the decoded reply. */
+  readonly check?: () => void;
   readonly provider?: LLMProvider;
   /** The model a live turn will name, for the trace — absent in mock, the way {@link AnalystDriver.model} is. */
   readonly model?: string;
@@ -218,7 +215,6 @@ export function createNndssAnalyst(port: VizToolsPort, options: AnalystOptions =
         (transcript.length > 0 ? `Recent conversation:\n${transcript.slice(-6).join('\n')}\n\n` : '') +
         (context !== undefined && context.length > 0 ? `${context}\n\n` : '') +
         `User: ${userMessage}`;
-      transcript.push(`User: ${userMessage}`);
       lastTask = userMessage;
       think.clear();
       // one recorder per turn, started BEFORE run() the way recordRun asks — a
@@ -233,6 +229,7 @@ export function createNndssAnalyst(port: VizToolsPort, options: AnalystOptions =
         last = recorder === undefined ? {} : freeze(recorder);
         recorder?.stop();
       }
+      options.check?.();
       if (isPaused(result)) return { text: 'The run paused unexpectedly (no confirmation gate is wired).', correlationId, ...last };
       const text = String(result);
       // WHY the envelope is READ before it is remembered: `text` is the whole
@@ -242,7 +239,8 @@ export function createNndssAnalyst(port: VizToolsPort, options: AnalystOptions =
       // words, and the analyst would read its own past replies as broken machinery.
       const said = readReply(text);
       const words = said.kind === 'envelope' && typeof said.value.text === 'string' ? said.value.text : text;
-      transcript.push(`Analyst: ${words.slice(0, 300)}`);
+      // A rejected or retired turn stays in the UI, outside the model’s next conversation.
+      transcript.push(`User: ${userMessage}`, `Analyst: ${words.slice(0, 300)}`);
       return { text, correlationId, ...last };
     },
   };
@@ -272,15 +270,51 @@ function freeze(recorder: ReturnType<typeof recordRun>): Pick<TurnResult, 'recor
  * agent-badged commits and a real story bookmark.
  */
 export function scriptedNndssMock(): LLMProvider {
-  const step = (id: string, name: string, args: Record<string, unknown>): Partial<LLMResponse> => ({ content: '', toolCalls: [{ id, name, args }], stopReason: 'tool_use' });
+  const steps = [
+    { name: 'whats_here', args: {}, label: 'dashboard overview' },
+    { name: 'dispatch', args: { verb: 'select', viewId: 'diseases', field: 'disease', value: 'Pertussis', intent: 'focus on pertussis' }, label: 'Pertussis selection' },
+    { name: 'declare_analysis', args: { analysisId: 'casesByArea' }, label: 'casesByArea analysis' },
+    { name: 'bookmark', args: { label: 'Pertussis by area' }, label: 'bookmark' },
+  ] as const;
+  const record = (value: unknown): value is VizToolResult => typeof value === 'object' && value !== null && !Array.isArray(value);
+  function confirmed(step: (typeof steps)[number], content: string): boolean {
+    let result: unknown;
+    try {
+      result = JSON.parse(content);
+    } catch {
+      return false;
+    }
+    if (!record(result) || result.ok !== true) return false;
+    const landed = whatLanded(result);
+    switch (step.name) {
+      case 'whats_here': return true;
+      case 'dispatch':
+        return !!landed?.commit?.trim() && result.verb === 'select' && record(result.commit) &&
+          result.commit.viewId === step.args.viewId && result.commit.field === step.args.field && result.commit.value === step.args.value;
+      case 'declare_analysis':
+        return !!landed?.commit?.trim() && result.verb === 'analyze' && record(result.analysis) &&
+          result.analysis.analysisId === step.args.analysisId && record(result.analysis.result) && result.analysis.result.ok === true;
+      case 'bookmark':
+        return !!landed?.bookmark?.trim() && result.verb === 'bookmark' && record(result.bookmark) && result.bookmark.label === step.args.label;
+    }
+  }
   return mock({
     name: 'scripted-nndss-analyst',
     respond: (req: LLMRequest): Partial<LLMResponse> | string => {
-      const done = req.messages.filter((m) => m.role === 'tool').length;
-      if (done === 0) return step('c0', 'whats_here', {});
-      if (done === 1) return step('c1', 'dispatch', { verb: 'select', viewId: 'diseases', field: 'disease', value: 'Pertussis', intent: 'focus on pertussis' });
-      if (done === 2) return step('c2', 'declare_analysis', { analysisId: 'casesByArea' });
-      if (done === 3) return step('c3', 'bookmark', { label: 'Pertussis by area' });
+      // IDs restart on every turn. A previous success cannot vouch for this turn.
+      let start = req.messages.length;
+      while (start > 0 && req.messages[start - 1]?.role !== 'user') start--;
+      let done = 0;
+      for (const message of req.messages.slice(start)) {
+        if (message.role !== 'tool') continue;
+        const step = steps[done];
+        if (!step || message.toolCallId !== `c${done}` || message.toolName !== step.name || !confirmed(step, message.content)) {
+          return JSON.stringify({ text: `I could not confirm the ${step?.label ?? 'tool sequence'}. I stopped there.`, refs: [] });
+        }
+        done++;
+      }
+      const next = steps[done];
+      if (next) return { content: '', toolCalls: [{ id: `c${done}`, name: next.name, args: next.args }], stopReason: 'tool_use' };
       return JSON.stringify({
         text:
           'I selected Pertussis on the diseases view (select), ran casesByArea over the present cells of the selection (analyze) — ' +

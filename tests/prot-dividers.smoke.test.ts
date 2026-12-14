@@ -470,26 +470,28 @@ describe.skipIf(CHROME !== undefined && !existsSync(CHROME))('the reader moves t
     // window, and a pick still carries
     for (const pane of drawing(m)) marksReallyThere(pane);
     expect(m.page).toBe(m.viewport);
-    const bars = page.locator(`[data-chart="${INTERFACE_VIEW}"] rect.vzf-barrect`);
-    await bars.nth(40).click({ force: true });
-    await page.waitForFunction((selector) => document.querySelectorAll(selector).length < 100, `[data-chart="${SURFACE_VIEW}"] circle.vzf-line-dot`, { timeout: 15_000 });
+    // Both dividers at their stops used to leave a four-line heading over a
+    // 67px frame. An empty plot must never count as a narrowed selection.
+    expect(m.focus.drawn).toBeGreaterThanOrEqual(markFloor(PAD).height);
+    expect(m.focus.marks).toBeGreaterThan(100);
+    const focus = page.locator('[data-chart][data-focused="true"]');
+    const title = await focus.locator('h2 span[title]').getAttribute('title');
+    expect(title).toBe(await focus.getAttribute('aria-label'));
+    const targets = page.locator(`[data-chart="${INTERFACE_VIEW}"] rect.vzf-mark-hit`);
+    await targets.nth(40).click();
+    const dots = `[data-chart="${SURFACE_VIEW}"] circle.vzf-line-dot`;
+    await page.waitForFunction((selector) => {
+      const count = document.querySelectorAll(selector).length;
+      return count > 0 && count < 100;
+    }, dots, { timeout: 15_000 });
     const narrowed = await measure(page);
     say(`  a pick still carries with both boundaries at their stops: the focus went from ${String(m.focus.marks)} marks to ${String(narrowed.focus.marks)}`);
+    expect(narrowed.focus.marks).toBeGreaterThan(0);
     expect(narrowed.focus.marks).toBeLessThan(m.focus.marks);
     await page.locator('button[aria-label^="clear the"]').first().click();
-    await page.waitForFunction((selector) => document.querySelectorAll(selector).length > 100, `[data-chart="${SURFACE_VIEW}"] circle.vzf-line-dot`, { timeout: 15_000 });
-    /*
-      AND THE ONE THING THE FLOORS DO NOT COVER, measured rather than assumed:
-      the FOCUS card's own chrome — its title, the `Full note` control and the
-      Mono footer — takes MORE of its height when the card is narrow, because
-      those lines wrap. `CARD_CHROME` (119px, since the face was cleared) is
-      measured at the width the page ships, so with BOTH boundaries
-      at their stops the focus's own picture is smaller than the mark floor
-      would ask of a satellite. Named here with its number rather than hidden:
-      the law this packet is about is the SATELLITES' (asserted above, and they
-      hold), and the focus at that point is still larger than any tile, which
-      is what its own stop promises.
-    */
+    await page.waitForFunction(({ selector, total }) => document.querySelectorAll(selector).length === total,
+      { selector: dots, total: m.focus.marks }, { timeout: 15_000 });
+    expect((await measure(page)).focus.marks).toBe(m.focus.marks);
     say(`  NAMED: at both stops the focus's own picture is ${String(m.focus.drawnW)}×${String(m.focus.drawn)} — ${String(m.focus.h - m.focus.drawn)}px of the card is its own words at ${String(m.focus.w)}px wide, against the ${String(CARD_CHROME)}px the row's floor is folded from`);
     // the focus is still LARGER THAN ANY TILE, which is what its own stop
     // promises — the satellites are what the floors are for, and they held

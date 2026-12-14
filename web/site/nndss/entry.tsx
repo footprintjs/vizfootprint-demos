@@ -1,13 +1,7 @@
 /**
- * THE CDC DESK, STATIC — the same dashboard with no server behind it.
- *
- * `web/src/App.tsx` is the SERVED cockpit: six host endpoints, an analyst, a
- * proposals door, a refresh door, a reset door. None of those exist on a
- * static host, so this is not that file with parts commented out — it is the
- * smaller host that a page with no process can honestly be. What it shares
- * with the served one is everything that matters: `nndssDef` (one definition),
- * `openNndssSurfaceAsync` (one session builder), `nndssRows` (one payload),
- * `useNndssCells` (one set of charts) and the Grammar panel.
+ * The public CDC page needs only static files. The optional local connector
+ * enables live Analyst turns through an explicitly started Node server.
+ * Both modes use one session for the person's and analyst's actions.
  *
  * The boot, in the order the server does it:
  *   1. the four committed CSVs — the snapshot, the denominator and the graph's
@@ -16,19 +10,23 @@
  *   3. the dashboard, validated, and the two layout acts landed as commits
  *   4. a session view over an IN-PROCESS session (`sessionSource`), not a poll
  */
-import { StrictMode, useEffect, useState } from 'react';
+import { StrictMode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { createSessionView, sessionSheetData, sessionSource, type GeoFeatureCollection } from 'vizfootprint-ui';
+import { VizTheme, createSessionView, sessionSheetData, sessionSource, type GeoFeatureCollection } from 'vizfootprint-ui';
 import 'vizfootprint-ui/styles.css';
 import 'storydeck/storydeck.css';
-import { Desk } from 'vizfootprint-studio/desk';
+import { Desk, type DeskProjection } from 'vizfootprint-studio/desk';
 import { loadGeoOverHttp, loadNndssOverHttp } from '../../../src/nndss/http.js';
 import { nndssRows } from '../../../src/nndss/rows.js';
 import { openNndssSurfaceAsync, type NndssSurface } from '../../../src/nndss/session.js';
 import type { RowsPayload } from '../../src/App.js';
-import { STORY_FIGURE, colorOfState, useNndssCells, useSilences, type NndssDeskData } from '../../src/cells.js';
+import { colorOfState, useNndssCells, useSilences, type NndssDeskData } from '../../src/cells.js';
 import { GrammarPanel } from '../../src/GrammarPanel.js';
-import { Broken, Reading, WhatIsMissing, sentenceOf, siteBase } from '../boot.js';
+import { Broken, Reading, sentenceOf, siteBase } from '../boot.js';
+import { themes } from './framework/themes.js';
+import { FrameworkBar, initialSdk } from './framework/FrameworkBar.js';
+import { compareCharts } from './framework/compare.js';
+import { mapStore } from './framework/map.js';
 import { BrowserAnalyst } from './analyst.js';
 
 /** What the boot produces: a live session, the rows it will draw, the shapes, and the data checks. */
@@ -59,15 +57,30 @@ async function boot(): Promise<Booted> {
 
 function StaticNndssDesk({ booted }: { readonly booted: Booted }): JSX.Element {
   const { surface, rows, geo, checks } = booted;
-  const data: NndssDeskData = { cells: rows.cells, series: rows.series, nodes: rows.nodes, edges: rows.edges, netRefused: rows.netRefused, population: rows.population, rateRefused: rows.rateRefused, diseases: rows.diseases, weeks: rows.weeks, absence: rows.absence, grain: rows.grain, geo };
+  const [view] = useState(() => createSessionView(sessionSource(surface.session), { as: 'user', defaultLayout: 'grid' }));
+  const [sdk, setSdk] = useState(initialSdk);
+  const [companion, setCompanion] = useState('diseases');
+  const [store] = useState(() => mapStore(() => surface.session.cursor()));
+  const data: NndssDeskData = { onMapFrame: store.publish, cells: rows.cells, series: rows.series, nodes: rows.nodes, edges: rows.edges, netRefused: rows.netRefused, population: rows.population, rateRefused: rows.rateRefused, diseases: rows.diseases, weeks: rows.weeks, absence: rows.absence, grain: rows.grain, geo };
   const silences = useSilences(data);
+  const openChat = useRef<() => void>();
+  function useCharts(desk: DeskProjection) {
+    useLayoutEffect(() => {
+      openChat.current = () => desk.openAside('analyst');
+      return () => { openChat.current = undefined; };
+    }, [desk]);
+    return compareCharts(useNndssCells(desk, data), companion);
+  }
   return (
+    <VizTheme mode="light" tokens={themes[sdk]} className="cdc-workspace">
+    <FrameworkBar onChat={() => openChat.current?.()} sdk={sdk} onSdk={setSdk} port={surface.port} store={store} view={view} companion={companion} onChart={setCompanion} />
     <Desk
       // the session is already built, so the desk takes the LIVE view and the
       // page owns its lifetime — the factory form exists for a front slot, and
       // this page's front door is the site's index
-      view={createSessionView(sessionSource(surface.session), { as: 'user', defaultLayout: 'grid' })}
-      charts={(desk) => useNndssCells(desk, data)}
+      view={view}
+      charts={useCharts}
+      menu={(desk, own) => [{ id: 'analyst', label: 'Open Analyst', onSelect: () => desk.openAside('analyst') }, ...own]}
       silences={{
         groups: silences,
         colorOf: colorOfState,
@@ -85,11 +98,9 @@ function StaticNndssDesk({ booted }: { readonly booted: Booted }): JSX.Element {
         sheet: (_columns, table) => sessionSheetData(surface.session, { table }),
         checks,
       }}
-      story={{ declared: rows.declared?.dashboard, author: 'the desk', figure: STORY_FIGURE, emptyNote: 'No bookmarks named on this lineage yet — name a bookmark in the time strip and it becomes a section here.' }}
-      // THE ANALYST, with no process behind it: the turn runs in this tab on a
-      // key the visitor supplies, over the very session these charts are drawn
-      // from — so an act it lands appears here exactly as a person's would
-      aside={[{ id: 'analyst', label: '🧭 Analyst', title: 'Analyst', render: (projection) => <BrowserAnalyst surface={surface} desk={projection} /> }]}
+      story={{ declared: rows.declared?.dashboard, author: 'the desk', emptyNote: 'No bookmarks named on this lineage yet — name a bookmark in the time strip and it becomes a section here.' }}
+      // The analyst shares the chart session, including its commit history.
+      aside={[{ id: 'analyst', label: '🧭 Analyst', title: 'Analyst', render: (projection) => <BrowserAnalyst map={store} companion={companion} key={sdk} sdk={sdk} surface={surface} desk={projection} /> }]}
       reports={(desk, own) => [
         {
           id: 'grammar',
@@ -101,6 +112,7 @@ function StaticNndssDesk({ booted }: { readonly booted: Booted }): JSX.Element {
         ...own,
       ]}
     />
+    </VizTheme>
   );
 }
 
@@ -119,20 +131,7 @@ function Page(): JSX.Element {
 
   if (state.status === 'reading') return <Reading what="the CDC snapshot (8.4 MB) and the state outlines" />;
   if (state.status === 'broken') return <Broken sentence={state.sentence} />;
-  return (
-    <>
-      <WhatIsMissing
-        extra={
-          <>
-            {' '}
-            The <b>analyst is here</b>, and it is the one part that needed a key rather than a process: open the <b>Analyst</b> panel and paste an Anthropic key of your own — it
-            stays in this browser and goes nowhere but Anthropic — or leave it empty and watch the scripted turn drive the same tools.
-          </>
-        }
-      />
-      <StaticNndssDesk booted={state.booted} />
-    </>
-  );
+  return <StaticNndssDesk booted={state.booted} />;
 }
 
 const mount = document.getElementById('root');

@@ -35,7 +35,22 @@
  */
 import type { ReactNode } from 'react';
 import { useCallback, useMemo, useState } from 'react';
-import { ProseText, bookmarkRefTarget, boundField, selectionForView, type FitView, type ProseStatusView, type RenderSelection, type SessionView, type SessionViewState } from 'vizfootprint-ui';
+import {
+  ProseText,
+  bookmarkRefTarget,
+  boundField,
+  createDashboardHover,
+  hoverPort,
+  hoverPortOn,
+  selectionForView,
+  useDashboardHover,
+  viewTableOf,
+  type FitView,
+  type ProseStatusView,
+  type RenderSelection,
+  type SessionView,
+  type SessionViewState,
+} from 'vizfootprint-ui';
 import type { DeskProjection } from 'vizfootprint-studio/desk';
 
 export interface ProtProjection {
@@ -86,6 +101,8 @@ function ProseLines({ lines, onSeek, onBookmark, describeCommit }: { readonly li
  */
 export function useProtProjection(view: SessionView, state: SessionViewState): ProtProjection {
   const [notice, setNotice] = useState<string | null>(null);
+  const [hover] = useState(() => createDashboardHover());
+  const hovered = useDashboardHover(hover);
 
   const labels = useMemo(() => Object.fromEntries(state.views.map((v) => [v.viewId, v.label ?? v.viewId])), [state.views]);
   const label = useCallback((viewId: string): string => labels[viewId] ?? viewId, [labels]);
@@ -154,6 +171,19 @@ export function useProtProjection(view: SessionView, state: SessionViewState): P
     words: (viewId: string): ReactNode => <ProseLines lines={proseOf(viewId)} onSeek={(id) => void view.seek(id)} onBookmark={seekBookmark} describeCommit={describeCommit} />,
     proseOf,
     altShort: (viewId: string): string | undefined => proseOf(viewId).find((p) => p.slot === 'altShort')?.text,
+    windowOf: (viewId) => {
+      const row = state.views.find((v) => v.viewId === viewId);
+      return {
+        ...(row?.window === undefined ? {} : { window: row.window }),
+        ...(row?.windowNote === undefined ? {} : { windowNote: row.windowNote }),
+      };
+    },
+    hover: hovered,
+    setHover: hover.set,
+    hoverPortOf: (address) => {
+      const table = viewTableOf(state, address);
+      return table === undefined ? hoverPort(null) : hoverPortOn(hovered, table, hover.set);
+    },
     // NO PRESENT MODE on this page (see `./protDesk.tsx`), so nothing is ever
     // read-only: a `true` here would grey controls for a mode a reader cannot
     // enter or leave.

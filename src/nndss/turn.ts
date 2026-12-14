@@ -28,7 +28,14 @@ export const SUGGESTIONS = [
 ] as const;
 
 /** What one turn writes into: the analyst, the acts of the turn in flight, the conversation, and the flag. */
+export interface TurnScope {
+  visible(): readonly string[];
+  describeMap?(): string;
+  check(): void;
+}
+
 export interface TurnDesk {
+  readonly scope?: TurnScope;
   readonly analyst: NndssAnalyst;
   /** ONE array for the desk's life, mutated in place — the analyst's own closure holds it. */
   readonly activity: ActivityStep[];
@@ -78,9 +85,11 @@ export async function runTurn(desk: TurnDesk, session: InteractionSession, messa
   try {
     desk.activity.length = 0;
     desk.turnActive = true;
-    const context = await onScreenNow(session);
+    const context = await onScreenNow(session, desk.scope?.visible(), desk.scope?.describeMap?.());
+    desk.scope?.check();
     desk.transcript.push({ role: 'user', text: message, context });
     const turn = await desk.analyst.send(message, context);
+    desk.scope?.check();
     // an EXISTENCE check, so the whole history: a cited id either names a commit or it does not
     const known = { commits: new Set(session.commits('anywhere').map((r) => r.id)), bookmarks: new Set(session.bookmarkViews().map((c) => c.id)) };
     const reply = parseReply(turn.text, known, desk.activity);

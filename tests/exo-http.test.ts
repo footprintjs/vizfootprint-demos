@@ -31,11 +31,22 @@ function serveCommitted(options: { readonly ps?: string; readonly composite?: st
         : { 'content-type': 'text/csv', 'last-modified': 'Thu, 10 Sep 2026 17:10:00 GMT' },
     });
     vi.spyOn(response, 'text');
+    vi.spyOn(response, 'arrayBuffer');
+    if (!response.ok) vi.spyOn(response.body!, 'getReader');
     responses.set(url, response);
     return response;
   };
   vi.stubGlobal('fetch', fakeFetch);
   return { calls, responses };
+}
+
+// The verifier reads a clone. A refused source must never decode the original.
+// Cancelling an HTTP error stream can set bodyUsed without reading its contents.
+function expectUndecoded(response: Response | undefined): void {
+  expect(response?.text).not.toHaveBeenCalled();
+  expect(response?.arrayBuffer).not.toHaveBeenCalled();
+  if (response?.ok) expect(response.bodyUsed).toBe(false);
+  else expect(response?.body?.getReader).not.toHaveBeenCalled();
 }
 
 describe('the HTTP slice is bound to its committed byte fingerprints', () => {
@@ -55,7 +66,8 @@ describe('the HTTP slice is bound to its committed byte fingerprints', () => {
       version: 'last-modified:Thu, 10 Sep 2026 17:10:00 GMT', sha256: REVIEW_SOURCE_VERSIONS.pscomppars,
     });
     expect(Number.isNaN(Date.parse(loaded.sources['ps.csv'].retrievedAt))).toBe(false);
-    for (const response of served.responses.values()) expect(response.text).toHaveBeenCalledOnce();
+    // The current carrier reads the original stream, including both committed tables.
+    for (const response of served.responses.values()) expect(response.bodyUsed).toBe(true);
   });
 
   it.each(['ps', 'composite'] as const)('refuses altered %s bytes before the carrier reads that CSV as text', async (file) => {
@@ -63,7 +75,7 @@ describe('the HTTP slice is bound to its committed byte fingerprints', () => {
     const served = serveCommitted(file === 'ps' ? { ps: `${PS}\n` } : { composite: `${COMPOSITE}\n` });
     await expect(loadExoOverHttp(BASE)).rejects.toMatchObject({ name: 'SourceRefusal', reason: 'malformed', message: expect.stringContaining('snapshot fingerprint mismatch') });
     const badAt = `${BASE}data/exo/${file === 'ps' ? 'ps.csv' : 'pscomppars.csv'}`;
-    expect(served.responses.get(badAt)?.text).not.toHaveBeenCalled();
+    expectUndecoded(served.responses.get(badAt));
     expect(served.calls).toHaveLength(2);
   });
 
@@ -73,20 +85,20 @@ describe('the HTTP slice is bound to its committed byte fingerprints', () => {
     await expect(loadExoOverHttp(BASE)).rejects.toThrow('snapshot fingerprint mismatch');
     const response = served.responses.get(`${BASE}data/exo/ps.csv`);
     expect(response?.headers.get('etag')).toBe('W/"published-ps"');
-    expect(response?.text).not.toHaveBeenCalled();
+    expectUndecoded(response);
   });
 
   it('keeps the carrier refusal for failed HTTP requests', async () => {
     const served = serveCommitted({ status: 403 });
     await expect(loadExoOverHttp(BASE)).rejects.toMatchObject({ name: 'SourceRefusal', reason: 'unauthorized', message: expect.stringContaining('unauthorized (403)') });
     expect(served.calls).toHaveLength(2);
-    for (const response of served.responses.values()) expect(response.text).not.toHaveBeenCalled();
+    for (const response of served.responses.values()) expectUndecoded(response);
   });
 
   it('fails closed if the browser cannot verify a fingerprint', async () => {
     const served = serveCommitted();
     vi.stubGlobal('crypto', {});
     await expect(loadExoOverHttp(BASE)).rejects.toMatchObject({ name: 'SourceRefusal', reason: 'no-adapter', message: expect.stringContaining('SHA-256 snapshot verification needs Web Crypto') });
-    for (const response of served.responses.values()) expect(response.text).not.toHaveBeenCalled();
+    for (const response of served.responses.values()) expectUndecoded(response);
   });
 });

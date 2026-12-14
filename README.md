@@ -5,9 +5,23 @@ notifiable-disease tables (NNDSS), reproduced as a dashboard whose every
 interaction is a commit, whose agent proposals are gated, and whose empty
 cells keep their kind — with the interaction grammar on screen.
 
-This repo is a **consumer**, not a showcase: it exists to exercise the
-library's seams on data nobody here authored. What it proves, it proves
-on CDC's own bytes.
+## Try the same dashboard in five frameworks
+
+[Open the CDC demo](https://footprintjs.github.io/vizfootprint-demos/nndss/).
+Start in **AgentFootprintJS (native)** to run a scripted AgentFootprint agent, or open
+[Strands Agents](https://footprintjs.github.io/vizfootprint-demos/nndss/?sdk=strands),
+[LangChain](https://footprintjs.github.io/vizfootprint-demos/nndss/?sdk=langchain),
+[LangGraph](https://footprintjs.github.io/vizfootprint-demos/nndss/?sdk=langgraph) or
+[Mistral](https://footprintjs.github.io/vizfootprint-demos/nndss/?sdk=mistral).
+
+1. Choose **Compare map** to highlight the highest count among colored regions. This leaves the time bar at its current step.
+2. Choose a disease bar. Compare again to see how the result changes. Only the current map supplies counts.
+3. Switch frameworks. The palette changes, while selection and history stay in place. Each framework starts with a fresh context.
+4. Approve the suggested state to add a step. Use Back and Forward to replay it. Choose **Weekly totals** to see the same selection over time.
+
+The guided example scripts the tool calls against the live local chart. It uses no model or API key. To ask live questions in the Analyst panel, [run the local connector](scripts/local-analyst/README.md). Only the local Node process needs an Anthropic key. [Adapter code and checks](frameworks/README.md) · [One shared chart port](web/site/nndss/framework/port.ts) · [Studio themes](web/site/nndss/framework/themes.ts).
+
+The [CDC snapshot](https://data.cdc.gov/NNDSS/NNDSS-Weekly-Data/x9gk-5huc) contains provisional counts. Reporting areas without a matching map shape remain available in the table. A missing report is distinct from zero. These counts do not measure individual risk.
 
 ## Live: <https://footprintjs.github.io/vizfootprint-demos/>
 
@@ -92,14 +106,12 @@ for what that costs and what it doesn't.
   the consequence of deferring it (a reader's own gestures land on the same
   record with no strip to walk them) is said in the same breath.
 
-All four run the real dashboard, the real ETL, the real definition — the one
-thing the published pages cannot do unattended is hold a server-side model
-key, so the **analyst** panel asks each visitor for their own (kept in that
-browser only, sent only to Anthropic, and entirely optional — without one the
-scripted turn still runs). Locally, with a server, it can use a key from the
-environment instead; see [Run it](#run-it) and the two laws under
-[`web/README.md`](web/README.md#the-law-one-analyst-two-drivers--and-the-visitors-key-is-the-visitors)
-for the four differences in full.
+The published CDC Analyst runs a scripted conversation in the tab. For
+live questions, [start the local Analyst](scripts/local-analyst/README.md)
+and choose **Analyst → Enable live Claude Haiku**. The Node process holds
+the key. The page never asks for it. Changing frameworks starts a fresh
+chat and keeps your chart history. Use the same question in each tab to
+compare how the tools work.
 
 ## Why NNDSS
 
@@ -254,17 +266,21 @@ and the analyst see them.
 
 `package.json` depends on `vizfootprint`, `vizfootprint-ui`,
 `vizfootprint-studio` and `storydeck` through `file:` links to **sibling
-checkouts**. Nothing here resolves from the npm registry, so `npm install` in
-a lone clone will fail — that is not a bug, it is what a `file:` dependency
-means. The library is public; clone it next to this one:
+checkouts**. Use Node 22 or 24. Install the chart packages first. The
+`viz-engine` link shares the engine instance that executes Viz charts.
+The separate legacy Analyst and Lens keep their own compatible engine.
 
-```
+```sh
 git clone https://github.com/footprintjs/vizfootprint.git
 git clone https://github.com/footprintjs/storydeck.git
-git clone <this repo>            # all three side by side, same parent folder
-cd vizfootprint && npm install && npm run build && npm run build:ui && npm run build -w vizfootprint-studio
+git clone https://github.com/footprintjs/vizfootprint-demos.git vizfootprint-demo
+git -C vizfootprint checkout 968b92e0cd12b5eec23d7afa57f2321975be0fd7
+git -C storydeck checkout 246d187467d8ca9d20e94b9901f5ad06faf104f9
+cd vizfootprint && npm ci && npm run build && npm run build:ui && npm run build -w vizfootprint-studio
 cd ../storydeck && npm install
-cd ../vizfootprint-demo && npm install
+cd ../vizfootprint-demo && npm ci --strict-peer-deps
+npm ci --prefix frameworks --strict-peer-deps --ignore-scripts
+npm run site:frameworks
 ```
 
 The parent folder ends up holding `vizfootprint/`, `storydeck/` and
@@ -388,12 +404,11 @@ reads it from GitHub's own `configure-pages` action and passes it as
 `SITE_BASE`, so the deployed site is always mounted at wherever this
 repository actually lives.
 
-`dist/site/` is five pages and 34 MB — 6 MB of code and 28 MB of tables plus
-one 169 KB structure file: an index that offers the four demos, a desk each,
-and `data/` copied in beside them. 2.9 MB of that code is the 3D molecular viewer,
+The build writes the index, dashboard pages, data and lazy framework
+adapters to `dist/site/`. The 3D molecular viewer is needed for the protein page,
 and it is a chunk of its own that only the protein page loads — asserted
 against the built bundle in `tests/prot-site.test.ts`, because a viewer the
-other three desks paid for would be a cost nobody asked them for. There is no server behind it and nothing in it points at one.
+other three desks paid for would be a cost nobody asked them for. The published site runs from static files. Live CDC questions require the optional loopback connector.
 
 **How a desk gets its rows without a server.** The library's source layer is a
 declaration, not a fetch call: a table says a **format**, a **via** and an
@@ -414,14 +429,12 @@ same code the server runs.
 | the desk's session view | `pollingSource('/api/state')` | `sessionSource(session)` |
 | the rows payload | `nndssRows` / `gridRows` / `exoRows` | the same |
 
-**What a reader loses, said rather than degraded.** Each static desk opens
-with the sentence: no **analyst** (it needs a model key and a process to hold
-the conversation), no **durable log** (commits live in the tab and go on
-reload), no **refresh** (the files are what the repository committed). Every
-other act is real — selections, undo, named paths, bookmarks, compare, the
-Sheet, the commit log, the branch map. The served path is not deleted: `npm
-run serve` + `npm run web:dev` is still how the analyst is developed, and both
-paths build from one definition per demo.
+**Static pages.** The tab holds your dashboard history. Reloading reads the
+same snapshot and resets that history. Selections, undo, named paths,
+bookmarks and comparisons use the same sessions as the served version.
+Use the [local connector](scripts/local-analyst/README.md) to ask Claude
+questions on this exact build. The separate development app still runs
+with `npm run serve` and `npm run web:dev`.
 
 **The base is a knob** because GitHub Pages serves a project site at
 `/<repo>/` and a local check serves it at `/`. `SITE_BASE` sets it, Vite
@@ -429,16 +442,11 @@ writes it into `import.meta.env.BASE_URL`, and `web/site/boot.tsx` resolves it
 against the page's own location — which is also why the data files are copied
 to `<base>data/…` rather than referenced by a relative string.
 
-**Continuous integration** does exactly what a person cloning by hand does,
-in the same order: check out `footprintjs/vizfootprint`, `footprintjs/storydeck`
-and this repository **side by side**, `npm install && npm run build && npm
-run build:ui && npm run build -w vizfootprint-studio` in the library, `npm
-install` in storydeck, `npm install && npm run site:build` here, then
-publish `dist/site/`. Nothing resolves from the npm registry, because the
-library is not on it — the two sibling checkouts are pinned to a commit
-each, named in the workflow file, so a change landing on either sibling's
-`main` cannot alter this build
-without a line changing here too.
+**Continuous integration** pins both sibling repositories in
+[the Pages workflow](.github/workflows/pages.yml). It builds the library, installs
+the StoryDeck dependencies, builds the optional SDKs with their own lock, and
+runs the site build at the Pages base path before publishing `dist/site/`.
+The footprint mark is the shared [project asset](https://github.com/footprintjs/agentfootprint/blob/a68019043c76e044c82f7d93b1f324f18a59007a/docs-next/public/footprint-logo-66.webp).
 
 ## Send the desk to somebody — one file, no server
 

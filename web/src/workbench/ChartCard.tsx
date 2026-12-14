@@ -324,7 +324,14 @@ export function ChartCard({ id, label, focused, howToRead, legend, footLeft, foo
             into the library's own cockpit the day that cockpit wants it.
           */}
           <h2 style={{ margin: 0, fontSize: focused ? 16 : 13.5, fontWeight: 600, letterSpacing: '-0.005em', color: 'var(--pw-ink)', display: 'flex', alignItems: 'baseline', gap: 8, minWidth: 0 }}>
-            <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{label}</span>
+            {/* A wrapped heading can consume the entire plot at the two divider stops.
+                Keep the full name in the heading, the card's accessible name and the tooltip. */}
+            <span
+              title={focused && fills ? label : undefined}
+              style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: focused && fills ? 'nowrap' : undefined }}
+            >
+              {label}
+            </span>
             {!focused ? null : (
               <span data-focus-mark="true" style={{ flex: '0 0 auto', fontFamily: 'var(--pw-font-mono)', fontSize: 9.5, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--pw-accent)' }}>
                 in focus

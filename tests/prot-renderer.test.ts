@@ -211,7 +211,7 @@ describe('the conformance kit over the Mol* renderer', () => {
     expect(detail('layers')).toContain('declares no canLayer');
     // the NAVIGATE arm is the one that runs BECAUSE the flag is false: the camera
     // is Mol*'s own, so a host-driven navigate must be refused out loud
-    expect(detail('navigate')).toBe('a host-driven navigate on this non-capable view landed the typed navigate-unsupported gap and recorded nothing');
+    expect(detail('navigate')).toBe('a host-driven navigate naming a channel this renderer cannot draw a window on landed the typed navigate-unsupported gap and recorded nothing');
     expect(report.gaps.map((g) => g.code)).toEqual(['navigate-unsupported', 'bring-into-view-unsupported']);
   });
 

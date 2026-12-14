@@ -25,7 +25,7 @@
  * budget: one pass per cell per change, at 50 ms, over a table this size. A
  * shell that summed on the host's behalf could not know any of that.
  */
-import { useMemo, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import {
   VizBar,
   VizLine,
@@ -157,6 +157,15 @@ export interface NndssPopulationRow {
   readonly vintage?: number;
 }
 
+/** The map's actual input. A row can lack a shape and a shape can lack a reported count. */
+export interface NndssMapFrame {
+  readonly position: string | null;
+  readonly readOnly: boolean;
+  readonly disease: string;
+  readonly rows: readonly { region: string; value: number }[];
+  readonly regions: readonly string[];
+}
+
 /**
  * What the desk is drawn over, however it arrived — off `/api/rows` in the
  * cockpit, out of the payload block in the single-file story page. ONE shape, so
@@ -191,6 +200,23 @@ export interface NndssDeskData {
   readonly grain: { readonly bucket?: string; readonly reducer?: string; readonly note?: string };
   /** The state outlines, when this surface has them. */
   readonly geo: GeoFeatureCollection | null;
+  /** Publish only while the map is mounted. A hidden map has no current frame. */
+  readonly onMapFrame?: (frame: NndssMapFrame | null) => void;
+}
+
+function MapFrameEffect({ disease, rows, regions, position, readOnly, publish }: NndssMapFrame & { publish: NonNullable<NndssDeskData['onMapFrame']> }) {
+  const anchor = useRef<HTMLSpanElement>(null);
+  // A story can mount another copy of the same figure. Only the dashboard
+  // publishes evidence to the SDK, including when the other copy unmounts.
+  useEffect(() => {
+    if (anchor.current?.closest('[data-vzf="cockpit-charts"]')) {
+      publish({ disease, rows, regions, position, readOnly });
+    }
+  }, [publish, disease, rows, regions, position, readOnly]);
+  useEffect(() => {
+    if (anchor.current?.closest('[data-vzf="cockpit-charts"]')) return () => publish(null);
+  }, [publish]);
+  return <span hidden ref={anchor} />;
 }
 
 // ── the silences: the host's own arithmetic, handed to the desk's panel ─────
@@ -378,16 +404,15 @@ export function useNndssCells(desk: DeskProjection, data: NndssDeskData): readon
   // the trend for the picked disease — present cells only (a silence is a missing point).
   // Fifty-eight state lines are spaghetti, so until a kind or an area is chosen the
   // line shows the regions; the other views' clauses narrow it like any other view.
+  const trendDisease = diseaseFor('trend');
+  const areaChosen = areaChosenIn('trend');
   const trendData = useMemo(() => {
-    const s = selFor('trend');
-    const keep = keepPredicate(s);
-    const pickedDisease = pickedFrom(s, 'diseases', 'disease', DEFAULT_DISEASE);
-    const areaChosen = arrivesFrom(s, ['kinds', 'table', 'map']);
+    const keep = keepPredicate(selFor('trend'));
     // one flat record per series row, carrying BOTH the series table's own names
     // (t · entity · value) and the cell table's (jurisdiction · kind · disease), so a
     // clause and a re-encoded channel can each name the column they know
     const flat: Record<string, string | number>[] = series
-      .filter((p) => p.metric === pickedDisease)
+      .filter((p) => p.metric === trendDisease)
       .map((p) => ({ t: p.t, entity: p.entity, entity_kind: p.entity_kind, metric: p.metric, value: p.value, jurisdiction: p.entity, kind: p.entity_kind, disease: p.metric, [absenceField]: 'present' }));
     return flat
       .filter((r) => keep(r) && (areaChosen || r['kind'] === 'region'))
@@ -398,29 +423,29 @@ export function useNndssCells(desk: DeskProjection, data: NndssDeskData): readon
         return [{ date: String(date), value, series: String(r[trendSeries] ?? '') }];
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- selFor reads the slices already listed
-  }, [series, absenceField, trendX, trendY, trendSeries, ...sel]);
+  }, [series, absenceField, trendDisease, areaChosen, trendX, trendY, trendSeries, ...sel]);
 
-  // the picked disease per STATE, summed over the kept weeks — a state with no present cell gets no datum (the map hatches it)
+  // the picked disease per STATE, summed over the kept weeks — a state with no present cell gets no datum
+  const mapDisease = diseaseFor('map');
   const mapData = useMemo(() => {
-    const s = selFor('map');
-    const keep = keepPredicate(s);
-    const pickedDisease = pickedFrom(s, 'diseases', 'disease', DEFAULT_DISEASE);
+    const keep = keepPredicate(selFor('map'));
     const sums = new Map<string, number>();
     for (const c of cells) {
-      if (c.kind !== 'state' || c.disease !== pickedDisease || c.cases === null || !keep(c)) continue;
+      if (c.kind !== 'state' || c.disease !== mapDisease || c.cases === null || !keep(c)) continue;
       sums.set(c.jurisdiction, (sums.get(c.jurisdiction) ?? 0) + c.cases);
     }
     return [...sums.entries()].map(([region, value]) => ({ region, value }));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- selFor reads the slices already listed
-  }, [cells, ...sel]);
+  }, [cells, mapDisease, ...sel]);
 
   // places that report to NNDSS but have no shape on this map — read off the data, never hand-listed
+  const regions = useMemo(() => geo?.features.map((f, i) => String(f.properties?.['name'] ?? `region ${i + 1}`)) ?? [], [geo]);
   const noShape = useMemo(() => {
     if (geo === null) return [];
-    const shapes = new Set(geo.features.map((f) => String(f.properties?.['name'] ?? '')));
+    const shapes = new Set(regions);
     const places = new Set(cells.filter((c) => c.kind === 'state').map((c) => c.jurisdiction));
     return [...places].filter((p) => !shapes.has(p)).sort();
-  }, [geo, cells]);
+  }, [geo, regions, cells]);
 
   // ── the rate: a column two acts landed, read off the rows by name ─────────
 
@@ -590,7 +615,7 @@ export function useNndssCells(desk: DeskProjection, data: NndssDeskData): readon
     {
       id: 'diseases',
       weight: 4,
-      caption: `Reported cases by ${noun(diseasesField)}, summed over kept ${kindFor('diseases')}s (a ${noun(diseasesField)} with no present cell has no bar) — click one to drive the trend, the week line and the table wherever the links carry it (now: ${diseaseFor('diseases')})${diseasesField === 'disease' ? '' : capWords(diseasesField, diseaseData.length)}`,
+      caption: `Reported cases by ${noun(diseasesField)}, summed over kept ${kindFor('diseases')}s. Choose a bar to update linked charts. Current disease is ${diseaseFor('diseases')}.${diseasesField === 'disease' ? '' : capWords(diseasesField, diseaseData.length)}`,
       render: ({ width, height }) => (
         <VizBar viewId="diseases" data={diseaseData} highlight={diseaseHighlight} field={diseasesField} selection={selFor('diseases')} columns={columns} fits={desk.fitsOf('diseases')} encoding={shown['diseases'] ?? {}} width={width} height={height} onEmit={emit('diseases', 'pick')} onReencode={reencode} />
       ),
@@ -608,7 +633,7 @@ export function useNndssCells(desk: DeskProjection, data: NndssDeskData): readon
       weight: 4,
       caption: (
         <>
-          {`${diseaseFor('map')} — reported cases per state, summed over kept weeks · a hatched state has no present cell (a silence, never a zero)${noShape.length > 0 ? ` · no shape here, see the table: ${noShape.join(', ')}` : ''}`}
+          {`${mapDisease} — reported cases across the weeks in view. Grey means zero or no report. Check the table for the reporting status.${noShape.length > 0 ? ` Areas without outlines include ${noShape.join(', ')}.` : ''}`}
           {desk.words('map')}
         </>
       ),
@@ -618,7 +643,10 @@ export function useNndssCells(desk: DeskProjection, data: NndssDeskData): readon
             the map shapes have not arrived yet
           </div>
         ) : (
-          <VizMap viewId="map" geo={geo} coordinates="planar" regionField="jurisdiction" data={mapData} valueLabel="cases" ariaLabel={desk.altShort('map')} selection={selFor('map')} width={width} height={height} onEmit={emit('map', 'select')} />
+          <>
+            <VizMap viewId="map" geo={geo} coordinates="planar" regionField="jurisdiction" data={mapData} valueLabel="cases" ariaLabel={desk.altShort('map')} selection={selFor('map')} width={width} height={height} onEmit={emit('map', 'select')} />
+            {data.onMapFrame && <MapFrameEffect disease={mapDisease} rows={mapData} regions={regions} position={state.cursor} readOnly={desk.readOnly} publish={data.onMapFrame} />}
+          </>
         ),
     },
     // THE RATE: the map's number divided by the people who live there, drawn only
@@ -667,7 +695,7 @@ export function useNndssCells(desk: DeskProjection, data: NndssDeskData): readon
     {
       id: 'trend',
       weight: 3,
-      caption: `${diseaseFor('trend')} — ${noun(trendY)} per ${areaChosenIn('trend') ? 'kept area' : 'region (the default until you pick a kind or an area)'}, by ${trendX === 't' ? (grain.bucket ?? 'week') : noun(trendX)} — a missing point is a silence, never a zero`,
+      caption: `${trendDisease} — ${noun(trendY)} per ${areaChosen ? 'kept area' : 'region (the default until you pick a kind or an area)'}, by ${trendX === 't' ? (grain.bucket ?? 'week') : noun(trendX)} — a missing point is a silence, never a zero`,
       render: ({ width, height }) => (
         <VizLine
           viewId="trend"

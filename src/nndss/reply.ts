@@ -5,12 +5,9 @@
  * with a message, the envelope reader that finds the answer wherever the model
  * left it, and the resolver that ties a quoted sentence to a commit or a tag.
  *
- * It lives here rather than in `server/doors.ts` because a turn now runs on
- * either side of the wire — on the server when a key is in the environment, in
- * the visitor's own browser when the key is theirs — and both sides must read
- * the same reply the same way. WHY not import the doors from a page: that file
- * opens files off the disk, and a browser has none. The doors re-export every
- * name below, so the tests that ask for them there still find them.
+ * The scripted page and the local connector share this reader. The connector
+ * keeps the live model key in Node. The page can import this module without
+ * pulling in the file access that `server/doors.ts` needs.
  */
 import { whatLanded } from 'vizfootprint/agent';
 import type { VizLanded } from 'vizfootprint/agent';
@@ -52,22 +49,40 @@ export type RecordingStatus = { readonly kind: 'kept' } | { readonly kind: 'off'
 
 /** How many recent acts the on-screen block carries — the number the disclosure below is measured against. */
 const RECENT_ACTS = 6;
+const SCREEN_LIMIT = 2000;
 
 /** "1 act" / "3 acts" — a count that reads as a sentence rather than a field. */
 function plural(n: number, noun: string): string {
   return `${String(n)} ${noun}${n === 1 ? '' : 's'}`;
 }
 
+/** Keep the field or commit address when its value or intent is too long.
+ * Never present half a selection value as though it were the full filter. */
+function brief(items: readonly string[], short: readonly string[], noun: string): string {
+  const line = items.map((item, i) => item.length > 100 ? short[i] : item).join('; ');
+  return line.length <= 650 ? line : `[${plural(items.length, noun)} omitted for length]`;
+}
+
 /** What is on screen now, FROM THE RECORD (never the browser): a bounded block the analyst reads as context. */
-export async function onScreenNow(session: InteractionSession): Promise<string> {
+export async function onScreenNow(session: InteractionSession, visible?: readonly string[], map?: string): Promise<string> {
   const o = await session.overview();
   const lines: string[] = ['On screen now (from the record):'];
-  const selections = o.activeSelections.map((sel) => `${sel.viewId}: ${sel.field} ${sel.kind} ${JSON.stringify(sel.value)}`);
+  const shown = Object.entries(o.effectiveEncodings)
+    .filter(([id, enc]) => (!visible || visible.includes(id)) && Object.keys(enc).length > 0)
+    .map(([viewId, enc]) => `${viewId}(${Object.entries(enc).map(([ch, f]) => `${ch}=${f}`).join(', ')})`);
+  const charts = `- charts show: ${shown.join('; ')}`;
+  if (visible) lines.push('- current dashboard pair: ' + visible.join(' and ') + '. Other registered views are available on request.', charts);
+  if (map) lines.push('- ' + map);
+  const selectionLine = lines.length;
+  const picks = o.activeSelections.map((sel) => `${sel.viewId}: ${sel.field} ${sel.kind}`);
+  const selections = o.activeSelections.map((sel, i) => `${picks[i]} ${JSON.stringify(sel.value)}`);
   lines.push(`- selections: ${selections.length > 0 ? selections.join('; ') : 'none'}`);
   // the acts THIS position saw: `commits('path')` is root->cursor, so a seek or a fork
   // never hands the analyst six acts from a branch the dashboard is not standing on
   const onPath = session.commits('path');
-  const recent = onPath.slice(-RECENT_ACTS).map((r) => `#${r.id} ${r.viewId}${r.field ? '.' + r.field : ''}${r.cause.intent ? ' — ' + r.cause.intent : ''}`);
+  const acts = onPath.slice(-RECENT_ACTS);
+  const addresses = acts.map((r) => `#${r.id} ${r.viewId}${r.field ? '.' + r.field : ''}`);
+  const recent = acts.map((r, i) => `${addresses[i]}${r.cause.intent ? ' — ' + r.cause.intent : ''}`);
   lines.push(`- last acts: ${recent.length > 0 ? recent.join('; ') : 'none yet'}`);
   // Showing fewer acts than the block asks for, with nothing said, reads as "this
   // dashboard has a short history" when the truth is that it has a DIFFERENT one.
@@ -78,17 +93,26 @@ export async function onScreenNow(session: InteractionSession): Promise<string> 
   if (onPath.length < RECENT_ACTS && elsewhere > 0) {
     lines.push(`- ${plural(onPath.length, 'act')} on this path; ${String(elsewhere)} more on other paths.`);
   }
-  const shown = Object.entries(o.effectiveEncodings)
-    .filter(([, enc]) => Object.keys(enc).length > 0)
-    .map(([viewId, enc]) => `${viewId}(${Object.entries(enc).map(([ch, f]) => `${ch}=${f}`).join(', ')})`);
-  lines.push(`- charts show: ${shown.join('; ')}`);
+  if (!visible) lines.push(charts);
   const bookmarks = session.bookmarkViews().map((b) => b.label);
   if (bookmarks.length > 0) lines.push(`- bookmarks: ${bookmarks.join('; ')}`);
   const summary = o.dashboard.prose.find((p) => p.slot === 'caption');
   if (summary !== undefined) lines.push(`- the dashboard's summary (${summary.status}${summary.status === 'stale' ? ', moved: ' + summary.changed.join(', ') : ''}): ${summary.text}`);
   const drafts = o.dashboard.proposals.filter((p) => p.status === 'open').map((p) => p.slot);
   if (drafts.length > 0) lines.push(`- summary proposals awaiting a person: ${drafts.join(', ')}`);
-  return lines.join('\n').slice(0, 2000);
+  const full = lines.join('\n');
+  if (full.length <= SCREEN_LIMIT) return full;
+  if (selections.length) lines[selectionLine] = '- selections: ' + brief(selections, picks.map((p) => p + ' [value omitted]'), 'selection');
+  if (recent.length) lines[selectionLine + 1] = '- last acts: ' + brief(recent, addresses.map((a) => a + ' — [intent omitted]'), 'act');
+  // Long bookmark labels and prose are optional. Omit whole lines with a notice.
+  let compact = lines.join('\n');
+  if (compact.length <= SCREEN_LIMIT) return compact;
+  const notice = '\n- Further details omitted for length.';
+  while (compact.length + notice.length > SCREEN_LIMIT) {
+    lines.pop();
+    compact = lines.join('\n');
+  }
+  return compact + notice;
 }
 
 /** What a reply turned out to be carrying, once the machinery was found. */

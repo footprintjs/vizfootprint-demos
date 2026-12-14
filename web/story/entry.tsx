@@ -17,7 +17,7 @@
 import { createRoot } from 'react-dom/client';
 import { buildDashboard } from 'vizfootprint/agent';
 import { parseCSVTyped } from 'vizfootprint/data';
-import { StoryPage } from 'vizfootprint-ui/story/page';
+import { StoryPage } from 'vizfootprint-studio/story';
 import type { StoryPageSession } from 'vizfootprint-ui/story/page';
 import type { GeoFeatureCollection } from 'vizfootprint-ui';
 import 'vizfootprint-ui/styles.css';

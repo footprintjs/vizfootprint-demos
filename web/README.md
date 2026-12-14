@@ -36,8 +36,8 @@ demo needed:
   asks three questions — load, send, clear — of an `AnalystHost`, so the same
   panel is driven by the served doors here and by a desk in the visitor's own
   tab on the published site.
-- **`KeyGate.tsx`** — where a visitor hands over their own Anthropic key, and
-  where the page says what it will do with it. See the law below.
+- **[CDC Analyst](site/nndss/analyst.tsx)** opens the scripted chat in the
+  browser and offers a live mode when the local connector is running.
 
 **A disclosure that reaches the wire and no reader is not a disclosure.** Two
 of them are rendered here, both as one quiet line and nothing more. Under a
@@ -89,13 +89,10 @@ npm run make:page   # dist/make/index.html — the wizard as ONE file, the one i
 
 ## `site/` — the static build
 
-Three pages that stand alone: `index.html` offers the two demos, and
-`nndss/` and `grid/` are the two desks with no server behind them. They are
-not `src/App.tsx` and `src/GridApp.tsx` with parts switched off — those hosts
-are defined by their six and two endpoints, and a static host has none. They
-are the smaller host a page with no process can honestly be, over the same
-definition, the same session builder, the same rows payload and the same
-charts.
+The [landing page](site/index.html) links to four public dashboards.
+The CDC and grid pages load their snapshots over HTTP, then use the same
+session builders and charts as their server-backed versions. Reloading a
+static page clears its session history and reads the same snapshot.
 
 ### The law: one word changes, and it is the `via`
 
@@ -109,45 +106,30 @@ const surface = await openNndssSurfaceAsync(tables, graph);      // the server's
 <Desk view={createSessionView(sessionSource(surface.session))} … />
 ```
 
-### The law: the session is in the tab, so say so
+### CDC weekly reports
 
-A static desk opens with `WhatIsMissing` — the durable log and the refresh,
-each named with what a reader would have had, and the analyst named as what it
-now needs instead (a key, not a process). A page that quietly dropped a feature
-would teach a reader it never existed.
+**Compare map** runs a fixed sequence through the selected runtime. Pick a
+disease, compare reported counts on the map, then approve or dismiss the
+suggested selection. This walkthrough uses no model or API key, even when
+live chat is available.
 
-```tsx
-return (<><WhatIsMissing extra={<>The <b>analyst is here</b>…</>} /><StaticNndssDesk booted={state.booted} /></>);
-```
+**Analyst** runs the [AgentFootprint conversation](site/nndss/framework/chat.ts)
+in all five tabs. AgentFootprintJS (native) calls dashboard tools directly.
+Strands Agents, LangChain, LangGraph and Mistral route tool calls through
+[the selected SDK](site/nndss/framework/toolRoute.ts) to the same dashboard.
+Switching framework or chat mode starts a fresh conversation and keeps the
+charts, selections and dashboard history.
 
-### The law: one analyst, two drivers — and the visitor's key is the visitor's
-
-The analyst is the same on both hosts; only the DRIVER differs, and the driver
-is chosen by what the environment offers (`chooseDriver`): a key runs the live
-provider, no key runs the scripted turn over the same fixed tools. Served, the
-offer comes from `ANTHROPIC_API_KEY`; published, it comes from the visitor's
-own browser. Five promises hold, and `tests/key.test.ts` reads the real request
-to prove the middle three:
-
-1. the key is kept in **their** browser's local storage and nowhere else;
-2. it is sent **only** to Anthropic, in a header — never a URL, never a body of
-   ours, never a log line;
-3. **no key is not a failure**: the page stays fully usable on the scripted
-   turn, and nothing reaches the network;
-4. a **visible control** clears it, and clearing really removes it;
-5. every read and write of storage sits in a `try/catch`, because a private
-   window throws — and when it does, the page says so instead of breaking.
-
-The disclosure is a paragraph **above the field**, not a tooltip: a person
-cannot consent to something they have to hover to read.
-
-```tsx
-// web/site/nndss/analyst.tsx — the key's whole life, in one file
-const [store] = useState(() => keyStore());          // src/nndss/key.ts, a port over Web Storage
-const [key, setKey] = useState(() => store.read());  // read once, on mount
-const analyst = useMemo(() => createBrowserDesk(surface, key), [surface, key]);
-<KeyGate … onUse={(typed) => { setProblem(store.write(typed)); setKey(typed); }} onClear={() => { setProblem(store.clear()); setKey(undefined); }} />
-```
+- **On GitHub Pages**, Analyst follows a script. There is no key field.
+  The page ignores previously stored keys. Use **Previously saved a key
+  here? → Forget old key** to remove an entry saved by an older version.
+- **For live Claude Haiku**, follow the [local connector setup](../scripts/local-analyst/README.md).
+  Build without a key. Supply `ANTHROPIC_API_KEY` only to the Node process
+  running `npm run site:live`. Open its printed CDC URL and choose
+  **Analyst → Enable live Claude Haiku**. The browser runs the dashboard
+  tools. The same-origin connector sends your question, chat history,
+  dashboard context, tool definitions and results to Anthropic. Calls
+  are charged to your account.
 
 ### The law: a page may compose the pieces instead of wearing the desk — and must then say what it dropped
 
@@ -159,7 +141,7 @@ the dashboard centred with the stage in action focused. So it composes the parts
 a desk is made of, every one of them the library's own (`ChartFrame`,
 `SelectionChips`, `SavedSelections`, `CommitLog`, `GapsPanel`, `Sheet`,
 `ProseText`), and adds two of its own: the stepper
-([`web/src/protStepper.tsx`](src/protStepper.tsx)) and the `DeskProjection` the
+([`Stepper.tsx`](src/workbench/Stepper.tsx)) and the `DeskProjection` the
 cells read ([`web/src/protProjection.tsx`](src/protProjection.tsx)).
 
 Two things that makes it owe a reader, and both are the law rather than the
@@ -205,8 +187,8 @@ the control a reader clicks and counts the marks.
 
 ### The law: the base is a knob, and the data is copied, never inlined
 
-`SITE_BASE` sets where the site is mounted (`/vizfootprint-demo/` by default,
-the GitHub Pages path); `boot.tsx` resolves it against the page's location to
+`SITE_BASE` sets the site mount. Local builds default to `/vizfootprint-demo/`.
+GitHub Pages supplies its own base path. `boot.tsx` resolves it against the page URL to
 get the absolute URL the http carrier requires. The 17.5 MB of tables are copied
 beside the pages by the build — the single-file story page inlines its data
 and this one must not, which is the case the library's story-page ceiling
@@ -222,7 +204,7 @@ the build writes beside the tables (`src/site/cards.ts`, at the same
 build, `logFeatures` over the one trace a surface really ships, and the CDC
 desk's hand table labelled as hand-written. One card per SURFACE — the CDC
 desk and the CDC story page are two builds and two cards — and the filter
-narrows to surfaces. The two desk links stay in the HTML, so a gallery that
+narrows to surfaces. The four desk links stay in the HTML, so a gallery that
 could not read its file says so in a sentence and the desks still open.
 
 ```tsx
@@ -232,6 +214,7 @@ const cards = readSiteCards(await (await fetch(new URL(SITE_CARDS_FILE, siteBase
 ```
 
 ```
+npm run site:frameworks           # prepare the SDK adapters before building the site
 npm run site:build                # /vizfootprint-demo/
 SITE_BASE=/ npm run site:build    # /
 ```

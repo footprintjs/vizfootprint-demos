@@ -263,7 +263,7 @@ describe('the three cells over the committed slice', () => {
   it("a bucket's clause changes no other chart — the render tier made to agree with the read door", async () => {
     const data = await realData();
     const barsOf = (desk: DeskProjection): number =>
-      count(renderToStaticMarkup(<>{cellsOf(data, desk).find((c) => c.id === BY_YEAR_VIEW)!.render({ width: 800, height: 400 })}</>), 'rect');
+      (renderToStaticMarkup(<>{cellsOf(data, desk).find((c) => c.id === BY_YEAR_VIEW)!.render({ width: 800, height: 400 })}</>).match(/vzf-barrect/g) ?? []).length;
     // The bucket names `radii`, a column only the minted table has. The library's READ door
     // narrows such a clause and filters nothing, and the library's FOLD now answers the same:
     // a row that does not carry the column cannot answer the clause, so `keepPredicate` keeps it.
@@ -272,10 +272,14 @@ describe('the three cells over the committed slice', () => {
     expect(barsOf(WITH_BUCKET)).toBe(barsOf(QUIET));
     // and the histogram itself still draws every bucket: its own clause is self-excluded, so the
     // bars a reader sees are the whole minted table whichever bar is outlined
-    const barsOfSpread = (desk: DeskProjection): number =>
-      count(renderToStaticMarkup(<>{cellsOf(data, desk).find((c) => c.id === SPREAD_VIEW)!.render({ width: 800, height: 400 })}</>), 'rect');
-    expect(barsOfSpread(WITH_BUCKET)).toBe(barsOfSpread(QUIET));
-    expect(barsOfSpread(QUIET)).toBeGreaterThanOrEqual(radiiBins(data.derived, () => true).length);
+    // Selection can add outline rectangles. Check the bars and their actual bucket addresses.
+    const expected = radiiBins(data.derived, () => true).map((bin) => String(bin.x0));
+    expect(expected.length).toBeGreaterThan(0);
+    for (const desk of [QUIET, WITH_BUCKET]) {
+      const html = renderToStaticMarkup(<>{cellsOf(data, desk).find((c) => c.id === SPREAD_VIEW)!.render({ width: 800, height: 400 })}</>);
+      expect(html.match(/\bvzf-histbar\b/g) ?? []).toHaveLength(expected.length);
+      expect(Array.from(html.matchAll(/data-bucket="([^"]+)"/g), (match) => match[1])).toEqual(expected);
+    }
   }, 120_000);
 
   it('a click on a bar really dispatches — an INTERVAL, at the layer address, under an intent that names the field the gesture was on', async () => {
@@ -329,7 +333,7 @@ describe('the three cells over the committed slice', () => {
     const year = data.references.find((r) => typeof r['pub_year'] === 'number')?.['pub_year'];
     const YEAR: SelectionView = { viewId: BY_YEAR_ADDRESS, kind: 'point', field: 'pub_year', value: year, commitId: 'year' };
     const withYear = { ...QUIET, state: { ...QUIET.state, selections: [YEAR] }, selFor: (self: string | null) => selectionForView([YEAR], self, 'intersect', crossfilterInto(self ?? ''), []) } as unknown as DeskProjection;
-    const barsOf = (desk: DeskProjection): number => count(renderToStaticMarkup(<>{cellsOf(data, desk).find((c) => c.id === BY_YEAR_VIEW)!.render({ width: 800, height: 400 })}</>), 'rect');
+    const barsOf = (desk: DeskProjection): number => (renderToStaticMarkup(<>{cellsOf(data, desk).find((c) => c.id === BY_YEAR_VIEW)!.render({ width: 800, height: 400 })}</>).match(/vzf-barrect/g) ?? []).length;
     expect(barsOf(withYear)).toBe(barsOf(QUIET));
   }, 120_000);
 

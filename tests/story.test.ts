@@ -18,7 +18,7 @@ import { parseCSVTyped } from 'vizfootprint/data';
 import { createSessionView, sessionSource } from 'vizfootprint-ui';
 import { toStory } from 'vizfootprint-ui/story';
 import { decodeStoryPayload, encodeStoryPayload, STORY_PAYLOAD_CEILING_BYTES } from 'vizfootprint-ui/story/payload';
-import { deskStory, type NndssPageData } from '../src/nndss/story.js';
+import { deskStory, type DeskStory, type NndssPageData } from '../src/nndss/story.js';
 import { nndssTablesFromRows } from '../src/nndss/etl.js';
 import { DASHBOARD_WORDS, nndssDef } from '../src/nndss/def.js';
 
@@ -67,7 +67,7 @@ describe('deskStory — the wire, in the shapes the page boots from', () => {
 });
 
 describe('the captured desk actually opens', () => {
-  const captured = JSON.parse(readFileSync(new URL('../web/story/desk.json', import.meta.url), 'utf8')) as ReturnType<typeof deskStory> & { log: []; bookmarks: []; saved: [] };
+  const captured = JSON.parse(readFileSync(new URL('../web/story/desk.json', import.meta.url), 'utf8')) as DeskStory;
 
   it('replays into a fresh session, restores its beats, and tells the story the desk told', async () => {
     const tables = nndssTablesFromRows(parseCSVTyped(readFileSync(new URL('../data/nndss/snapshot.csv', import.meta.url), 'utf8')).rows);
@@ -84,7 +84,16 @@ describe('the captured desk actually opens', () => {
     const view = createSessionView(sessionSource(session), { as: 'user' });
     await view.refresh();
     const post = toStory(view.getState(), { declared: DASHBOARD_WORDS, author: 'the desk' });
-    expect(post.sections).toHaveLength(captured.bookmarks.length);
+    // Two notes have their own moments before the six named bookmarks.
+    expect(post.meta).toMatchObject({ bookmarkCount: captured.bookmarks.length, noteCount: 2 });
+    expect(post.sections).toHaveLength(captured.bookmarks.length + 2);
+    const notes = post.bookmarks.filter((beat) => beat.kind === 'notes');
+    expect(notes.map((beat) => [beat.at, beat.notes?.map((note) => note.id)])).toEqual([
+      ['s11', ['n780c9c99']],
+      ['s19', ['ncaee65d0']],
+    ]);
+    expect(post.sections.map((section) => section.key)).toEqual(post.bookmarks.map((beat) => beat.key));
+    expect(post.sections.slice(2).map((section) => section.heading)).toEqual(captured.bookmarks.map((bookmark) => bookmark.name));
     // the last beat's words cite two moments, and the story landed both on the beats that tell them
     const last = post.sections[post.sections.length - 1];
     expect(last?.refs?.map((r) => r.commit)).toEqual(['s27', 's28']);

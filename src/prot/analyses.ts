@@ -84,8 +84,8 @@
  * provenance nobody can carry (see `./http.ts` for why no carrier will take
  * this file).
  */
-import { flowChart } from 'footprintjs';
-import type { RunnableFlowChart } from 'footprintjs';
+// A chart must share its executor’s scope registry. The file link resolves Viz’s own engine.
+import { flowChart } from 'viz-engine';
 import type { AnalysisDef, AnalysisResult, ColumnsOutput, OutputColumnType, TableOutput } from 'vizfootprint/analysis';
 import type { AnalysisSlot } from 'vizfootprint/def';
 import { entryId } from './etl.js';
@@ -282,27 +282,6 @@ export const NO_ANNOTATION_EVIDENCE =
 export const NO_CONSERVATION_EVIDENCE =
   'no family evidence was gathered for this entry, so nothing was placed and no residue is scored. The curated alignment this stage cites is read before the dashboard is built — from the files this repository committed for the example, or from the three services for any other entry — and this dashboard was built without it.';
 
-/**
- * THE ONE CAST IN THIS FILE, and the packaging fact behind it.
- *
- * `AnalysisDef.build()` is declared as returning `import('footprintjs').FlowChart`,
- * so the library's type for a chart and the consumer's have to be the SAME
- * declaration. They are not here: this repository resolves `footprintjs` to a
- * hoisted 9.18.0 and `vizfootprint` — a `file:` sibling — carries its own
- * 9.16.1 under its own `node_modules`, and `FlowChart` reaches a `StageContext`
- * with PRIVATE fields, which makes two copies of one class nominally different
- * types. The chart this file builds really is a chart the library can run (the
- * acts land; `tests/prot-progression.test.ts` runs all three); what fails is
- * only the identity of the declaration, so the cast asserts exactly the thing
- * the runtime already proves and nothing more.
- *
- * It is ONE function rather than three casts so there is one place to delete
- * when the two copies become one (the `vitest.config.ts` · `dedupe` precedent,
- * which says the same thing about React).
- */
-type LibraryChart = ReturnType<AnalysisDef['build']>;
-export const libraryChart = (chart: RunnableFlowChart): LibraryChart => chart as unknown as LibraryChart;
-
 /** What every act's `toRunInput` hands its flowchart: the alignment, and which bytes. See the file header. */
 interface ActArgs {
   readonly residueKeys: readonly string[];
@@ -372,7 +351,6 @@ function pairsAnalysis(structureText: string): AnalysisDef<readonly KeyedRow[], 
         'The contacts are Mol*\'s, not this desk\'s: which kinds are looked for is read off the engine\'s own provider defaults and never set here. A contact with an end the residues table has no row for is DROPPED and counted with its reason, never half-drawn. The rows of this table never enter the data space — the library lands a computed table only for a builtin aggregate — so no chart over it is on the grammar and no clause reaches it.',
     },
     build: () =>
-      libraryChart(
       flowChart<{ readonly interactions: readonly InteractionRow[]; readonly counts: InteractionCounts; readonly dropped: readonly DroppedContacts[] }>(
         'Find every non-covalent contact in the entry',
         async (scope) => {
@@ -384,7 +362,7 @@ function pairsAnalysis(structureText: string): AnalysisDef<readonly KeyedRow[], 
           scope.$setValue('dropped', found.dropped);
         },
         'contacts',
-      ).build()),
+      ).build(),
     toRunInput: (rows): ActArgs => ({ residueKeys: keysOf(rows), structureCharacters: structureText.length }),
     readOutput: ({ snapshot }): AnalysisResult<PairsOutput> => {
       const state = snapshot.sharedState as Readonly<Record<string, unknown>>;
@@ -425,7 +403,6 @@ function contactsAnalysis(structureText: string): AnalysisDef<readonly KeyedRow[
         'One row of `residues` is one residue, so these three columns are a FOLD of the pair table onto its ends. `interface_separation` is ABSENT — never 0 — for a residue with no contact across the chains: "does not touch another chain" is not a distance.',
     },
     build: () =>
-      libraryChart(
       flowChart<{ readonly contacts: readonly number[]; readonly interface_contacts: readonly number[]; readonly interface_separation: readonly (number | null)[]; readonly counts: InteractionCounts; readonly dropped: readonly DroppedContacts[] }>(
         'Count each residue’s contacts, and the ones that cross the interface',
         async (scope) => {
@@ -440,7 +417,7 @@ function contactsAnalysis(structureText: string): AnalysisDef<readonly KeyedRow[
           scope.$setValue('dropped', found.dropped);
         },
         'fold-contacts',
-      ).build()),
+      ).build(),
     toRunInput: (rows): ActArgs => ({ residueKeys: keysOf(rows), structureCharacters: structureText.length }),
     readOutput: ({ snapshot }): AnalysisResult<ContactsOutput> => {
       const state = snapshot.sharedState as Readonly<Record<string, unknown>>;
@@ -481,7 +458,6 @@ function surfaceAnalysis(structureText: string): AnalysisDef<readonly KeyedRow[]
         'Shrake–Rupley as Mol* implements it, at the engine\'s OWN default parameters (read, not set: probe 1.4 Å, 92 sphere points, non-polymer atoms not occluding). The value is the accessible surface of the whole polymer with the deposited solvent taken away, so an interface residue is small because a NEIGHBOURING CHAIN is in the way. The relative value is absent — never 0 — where the reference table has no maximum for the residue type, because the engine\'s own convenience would have divided by alanine\'s and said nothing.',
     },
     build: () =>
-      libraryChart(
       flowChart<{ readonly sasa: readonly (number | null)[]; readonly relative_sasa: readonly (number | null)[]; readonly counts: SurfaceCounts }>(
         'Roll a solvent probe over the complex, residue by residue',
         async (scope) => {
@@ -493,7 +469,7 @@ function surfaceAnalysis(structureText: string): AnalysisDef<readonly KeyedRow[]
           scope.$setValue('counts', found.counts);
         },
         'shrake-rupley',
-      ).build()),
+      ).build(),
     toRunInput: (rows): ActArgs => ({ residueKeys: keysOf(rows), structureCharacters: structureText.length }),
     readOutput: ({ snapshot }): AnalysisResult<SurfaceOutput> => {
       const state = snapshot.sharedState as Readonly<Record<string, unknown>>;
@@ -554,32 +530,30 @@ function conservationAnalysis(evidence: ConservationEvidence | null): AnalysisDe
         'A residue outside the family\'s domain region, or one the placement gapped, has NO score — absent, never zero — and the count is on the card.',
     },
     build: () =>
-      libraryChart(
-        flowChart<{ readonly conservation: readonly (number | null)[]; readonly conservation_basis: readonly (string | null)[]; readonly counts: ConservationCounts | null; readonly refusals: readonly string[] }>(
-          'Place each residue in its family’s curated alignment and score its column',
-          (scope) => {
-            const args = scope.$getArgs() as unknown as ConservationArgs;
-            if (evidence === null) {
-              scope.$setValue('counts', null);
-              scope.$setValue('refusals', [NO_CONSERVATION_EVIDENCE]);
-              return;
-            }
-            const fold = foldConservation(evidence, args.residueKeys, PLACEMENT_HERE);
-            // NOTHING PLACED MEANS NO COLUMN, and the library is what says so:
-            // writing 185 nulls would put a column on the table that means
-            // nothing, while writing nothing at all leaves the session to
-            // refuse the read by name (*produced no values for column
-            // "conservation"*) exactly as it does for an act that threw.
-            if (fold.counts.scored > 0) {
-              scope.$setValue(CONSERVATION_COLUMN, fold.conservation);
-              scope.$setValue(CONSERVATION_BASIS_COLUMN, fold.conservation_basis);
-            }
-            scope.$setValue('counts', fold.counts);
-            scope.$setValue('refusals', fold.refusals);
-          },
-          'place-and-score',
-        ).build(),
-      ),
+      flowChart<{ readonly conservation: readonly (number | null)[]; readonly conservation_basis: readonly (string | null)[]; readonly counts: ConservationCounts | null; readonly refusals: readonly string[] }>(
+        'Place each residue in its family’s curated alignment and score its column',
+        (scope) => {
+          const args = scope.$getArgs() as unknown as ConservationArgs;
+          if (evidence === null) {
+            scope.$setValue('counts', null);
+            scope.$setValue('refusals', [NO_CONSERVATION_EVIDENCE]);
+            return;
+          }
+          const fold = foldConservation(evidence, args.residueKeys, PLACEMENT_HERE);
+          // NOTHING PLACED MEANS NO COLUMN, and the library is what says so:
+          // writing 185 nulls would put a column on the table that means
+          // nothing, while writing nothing at all leaves the session to
+          // refuse the read by name (*produced no values for column
+          // "conservation"*) exactly as it does for an act that threw.
+          if (fold.counts.scored > 0) {
+            scope.$setValue(CONSERVATION_COLUMN, fold.conservation);
+            scope.$setValue(CONSERVATION_BASIS_COLUMN, fold.conservation_basis);
+          }
+          scope.$setValue('counts', fold.counts);
+          scope.$setValue('refusals', fold.refusals);
+        },
+        'place-and-score',
+      ).build(),
     toRunInput: (rows): ConservationArgs => ({
       residueKeys: keysOf(rows),
       entry: evidence?.entry ?? null,
@@ -670,30 +644,28 @@ function annotationAnalysis(evidence: AnnotationEvidence | null): AnalysisDef<re
         'A source that was asked and named none is an ANSWER and is reported as one — never a blank, never a failure.',
     },
     build: () =>
-      libraryChart(
-        flowChart<{ readonly uniprot_site: readonly (string | null)[]; readonly uniprot_note: readonly (string | null)[]; readonly pfam_domain: readonly (string | null)[]; readonly epitope: readonly (string | null)[]; readonly counts: AnnotationCounts | null; readonly refusals: readonly string[] }>(
-          'Put what is already known about these sequences on the residues it is about',
-          (scope) => {
-            const args = scope.$getArgs() as unknown as AnnotationArgs;
-            if (evidence === null) {
-              scope.$setValue('counts', null);
-              scope.$setValue('refusals', [NO_ANNOTATION_EVIDENCE]);
-              return;
-            }
-            const fold = foldAnnotation(evidence, args.residueKeys);
-            // ONE COLUMN AT A TIME, and only where it has values — see the doc
-            // comment above for why the epitope column is the case that
-            // decides the shape.
-            if (fold.counts.sited > 0) scope.$setValue(UNIPROT_SITE_COLUMN, fold.uniprot_site);
-            if (fold.counts.noted > 0) scope.$setValue(UNIPROT_NOTE_COLUMN, fold.uniprot_note);
-            if (fold.counts.domained > 0) scope.$setValue(PFAM_DOMAIN_COLUMN, fold.pfam_domain);
-            if (fold.counts.epitoped > 0) scope.$setValue(EPITOPE_COLUMN, fold.epitope);
-            scope.$setValue('counts', fold.counts);
-            scope.$setValue('refusals', fold.refusals);
-          },
-          'carry-what-is-known',
-        ).build(),
-      ),
+      flowChart<{ readonly uniprot_site: readonly (string | null)[]; readonly uniprot_note: readonly (string | null)[]; readonly pfam_domain: readonly (string | null)[]; readonly epitope: readonly (string | null)[]; readonly counts: AnnotationCounts | null; readonly refusals: readonly string[] }>(
+        'Put what is already known about these sequences on the residues it is about',
+        (scope) => {
+          const args = scope.$getArgs() as unknown as AnnotationArgs;
+          if (evidence === null) {
+            scope.$setValue('counts', null);
+            scope.$setValue('refusals', [NO_ANNOTATION_EVIDENCE]);
+            return;
+          }
+          const fold = foldAnnotation(evidence, args.residueKeys);
+          // ONE COLUMN AT A TIME, and only where it has values — see the doc
+          // comment above for why the epitope column is the case that
+          // decides the shape.
+          if (fold.counts.sited > 0) scope.$setValue(UNIPROT_SITE_COLUMN, fold.uniprot_site);
+          if (fold.counts.noted > 0) scope.$setValue(UNIPROT_NOTE_COLUMN, fold.uniprot_note);
+          if (fold.counts.domained > 0) scope.$setValue(PFAM_DOMAIN_COLUMN, fold.pfam_domain);
+          if (fold.counts.epitoped > 0) scope.$setValue(EPITOPE_COLUMN, fold.epitope);
+          scope.$setValue('counts', fold.counts);
+          scope.$setValue('refusals', fold.refusals);
+        },
+        'carry-what-is-known',
+      ).build(),
     toRunInput: (rows): AnnotationArgs => ({
       residueKeys: keysOf(rows),
       entry: evidence?.entry ?? null,
@@ -748,9 +720,9 @@ export function protAnalyses(structureText: string, evidence: ConservationEviden
   // built without it declares the act anyway — which lands a refusal rather
   // than a missing stage. See {@link NO_CONSERVATION_EVIDENCE}.
   return {
-    [CONSERVATION_ACT]: conservationAnalysis(evidence) as unknown as AnalysisSlot,
-    [PAIRS_ACT]: pairsAnalysis(structureText) as unknown as AnalysisSlot,
-    [CONTACTS_ACT]: contactsAnalysis(structureText) as unknown as AnalysisSlot,
+    [CONSERVATION_ACT]: conservationAnalysis(evidence),
+    [PAIRS_ACT]: pairsAnalysis(structureText),
+    [CONTACTS_ACT]: contactsAnalysis(structureText),
     /*
       THE FOURTH ACT EVERY BUILD DECLARES — stage 6, and it reads no byte of this
       file either.
@@ -764,8 +736,8 @@ export function protAnalyses(structureText: string, evidence: ConservationEviden
       so. A def built with no evidence declares the act anyway and lands its own
       refusal — see `NO_ANNOTATION_EVIDENCE`.
     */
-    [ANNOTATION_ACT]: annotationAnalysis(annotation) as unknown as AnalysisSlot,
-    [SURFACE_ACT]: surfaceAnalysis(structureText) as unknown as AnalysisSlot,
+    [ANNOTATION_ACT]: annotationAnalysis(annotation),
+    [SURFACE_ACT]: surfaceAnalysis(structureText),
     /**
      * THE SIXTH ACT, AND ONLY WHERE SOMETHING CAN PERFORM IT.
      *

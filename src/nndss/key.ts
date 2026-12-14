@@ -1,27 +1,8 @@
 /**
- * THE VISITOR'S KEY — somebody else's secret, in one place.
- *
- * On the published site there is no server and no key of ours. A visitor who
- * wants a live analyst types their own Anthropic key, and this module is the
- * whole of what this repository does with it:
- *
- *   1. it is kept in THEIR browser's local storage and nowhere else — no
- *      cookie, no query string, no fetch of ours, no console line;
- *   2. it is read back only to build the provider that calls Anthropic;
- *   3. a visible control clears it, and clearing really removes it.
- *
- * WHY a port and not `localStorage` directly: the root tsconfig has no DOM
- * lib, the tests run in node, and a private window can throw on the very act
- * of reaching for storage. Three methods is all this needs, so three methods
- * is what it asks for — and every call sits inside a try/catch, because a
- * browser that refuses to remember must leave the page working, not broken.
- *
- * WHY no refusal sentence ever quotes the value: the house rule is that a
- * refusal quotes what it refused. A key is the one value where that rule is
- * the wrong one — the sentences below name the storage slot and repeat what
- * the browser said, and never the secret itself.
+ * Legacy storage helpers retained for compatibility tests. The CDC page
+ * offers only an explicit clear action for visitors with an old entry.
+ * The local Analyst connector keeps credentials in its Node process.
  */
-
 /** Where the key is kept. Named after this demo so it cannot collide with another page on the same host. */
 export const KEY_SLOT = 'vizfootprint-demo:anthropic-key';
 

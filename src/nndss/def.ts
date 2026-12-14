@@ -445,7 +445,7 @@ export function nndssDef(tables: NndssTables, graph?: NndssGraph): DashboardDef 
       {
         viewId: 'map',
         slots: {
-          title: { text: 'Reported cases by state, this week', author: { kind: 'human', by: 'the dashboard author' }, levels: ['construction'] },
+          title: { text: 'Reported cases by state over the weeks in view', author: { kind: 'human', by: 'the dashboard author' }, levels: ['construction'] },
           altShort: { text: 'A map of the United States shaded by the number of reported cases in each state for the selected disease.', author: { kind: 'human' }, levels: ['construction'] },
           altLong: {
             text: 'Each state is shaded by its reported case count for the selected disease, summed over the weeks kept in view. A hatched state reported no present cell: a silence, never a zero. Territories and cities without a shape on the map are listed in the table instead.',

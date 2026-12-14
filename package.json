@@ -5,7 +5,7 @@
   "description": "vizfootprint on public data — CDC's NNDSS weekly notifiable-disease tables, EIA's hourly electric grid, and the NASA Exoplanet Archive, reproduced as provenance-first dashboards with the interaction grammar on screen.",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "data:fetch": "node data/nndss/fetch.mjs",
@@ -30,12 +30,15 @@
     "exo:capture": "tsx scripts/exo-capture.ts",
     "exo:dev": "vite --config web/exo.vite.config.ts",
     "exo:page": "tsc --noEmit -p web/tsconfig.json && vite build --config web/exo.vite.config.ts",
+    "site:live": "node scripts/local-analyst/index.mjs",
+    "site:frameworks": "npm run build --prefix frameworks && node scripts/site-frameworks.mjs",
     "site:build": "tsc --noEmit -p web/tsconfig.json && vite build --config web/site.vite.config.ts",
     "site:dev": "vite --config web/site.vite.config.ts"
   },
   "dependencies": {
     "agentfootprint": "^9.109.1",
     "agentfootprint-lens": "^0.64.0",
+    "viz-engine": "file:../vizfootprint/node_modules/footprintjs",
     "molstar": "^5.11.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
