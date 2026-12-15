@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright-core';
 import { checkHome } from './binding-home.mjs';
+import { checkAxes } from './binding-axes.mjs';
 import { verifyPointer } from './chart-pointer.mjs';
 
 const browser = await chromium.launch();
@@ -105,6 +106,7 @@ try {
     await ready(4);
     console.log(engine, 'verified full, unchanged, edit, filter, resize, reset, hidden-mark refusal and 3 pointer targets');
   }
+  await checkAxes(page, ready, packet);
   assert.equal(loads, 1);
   assert.deepEqual(errors, []);
 } catch (error) {

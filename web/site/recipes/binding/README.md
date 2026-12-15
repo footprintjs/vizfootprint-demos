@@ -9,7 +9,11 @@ The gallery uses sample orders and the same assistant connection for each render
 | [D3](d3.ts) | Begin before the keyed rectangle join and settle after drawing. |
 | [visx](visx.tsx) | Commit after React assigns the SVG root and bar refs. |
 | [ECharts](echarts.ts) | Match plotted categories and measurements to individual scatter dots in SVG. |
-| [Highcharts](highcharts.ts) | Watch a column series and its redraws. Use the host's own Highcharts instance. |
+| [Highcharts](highcharts.ts) | Read the active categories and numeric limits from the live axes after each column redraw. |
+
+Choose **Highcharts** and **Zoom to West and South**. The data still contains four regions. Only the two inside the axis limits appear in the update and the pointer menu. Try pointing at West, then reset the zoom.
+
+The inspector refreshes on each committed draw so you can watch the packets change immediately. Availability can stay the same while measurements change. In a chat app you can read the latest committed view when a turn needs it. A redraw by itself makes no model call.
 
 [The page](entry.ts) loads one renderer at a time. [The connection](../screenConnection.ts) reconstructs the assistant's accepted packets. Its point action uses the latest measured mark. Switching renderers discards that history. The local example enables both descriptions and measurements. A deployed host owns the chart grants, dataset and viewer scope.
 
