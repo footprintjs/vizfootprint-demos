@@ -1,8 +1,8 @@
-.week {
-  --vzf-candle-up: #097370;
-  --vzf-candle-down: #c34737;
-  --vzf-candle-flat: #43526a;
-  --vzf-candle-selection: var(--blue);
+.week, .week .vzf-candlestick {
+  --vzf-ok-deep: #097370;
+  --vzf-danger-deep: #c34737;
+  --vzf-ink-soft: #43526a;
+  --vzf-brand-deep: var(--blue);
   font-variant-numeric: tabular-nums;
 }
 .week header a {
@@ -15,9 +15,9 @@
 }
 .week .workspace { grid-template-columns: minmax(0,1fr) 328px; }
 .week .legend i { width: 11px; height: 12px; border-radius: 2px; }
-.legend .up { border: 2px solid var(--vzf-candle-up); }
-.legend .down { background: var(--vzf-candle-down); }
-.week .legend .flat { background: var(--vzf-candle-flat); height: 3px; }
+.legend .up { border: 2px solid var(--vzf-ok-deep); }
+.legend .down { background: var(--vzf-danger-deep); }
+.week .legend .flat { background: var(--vzf-ink-soft); height: 3px; }
 .week .tip label { display: flex; gap: 8px; align-items: center; margin-block: 12px 4px; cursor: pointer; color: #2d3c5c; font-weight: 600; }
 #missing { width: 16px; height: 16px; accent-color: var(--blue); margin: 0; }
 .inspector { display: block; align-self: start; }

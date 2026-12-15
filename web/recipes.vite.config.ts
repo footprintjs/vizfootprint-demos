@@ -8,12 +8,13 @@ const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 // Use the same page as the gallery. Only the portable build inlines the lazy recipes.
 const folders = {
   prices: ['site/recipes/prices', 'prices'],
+  ranges: ['site/recipes/ranges', 'ranges'],
   custom: ['site/recipes/custom', 'custom'],
   recipes: ['site/recipes', 'recipes'],
 } as const;
 
 export default defineConfig(({ mode }) => {
-  const [root, dist] = folders[mode === 'prices' || mode === 'custom' ? mode : 'recipes'];
+  const [root, dist] = folders[mode === 'prices' || mode === 'custom' || mode === 'ranges' ? mode : 'recipes'];
   return {
     root: here('./' + root + '/'),
     plugins: [react(), viteSingleFile()],

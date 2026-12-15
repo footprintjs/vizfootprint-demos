@@ -12,6 +12,10 @@ export const days: readonly Sale[] = [
 export const gallery = {
   area: { name: 'Area', draw: lazy(() => import('./area.js')), channel: 'height',
     tip: 'Follow the daily totals from Monday to Friday. Height shows sales above zero.' },
+  spline: { name: 'Spline', draw: lazy(() => import('./spline.js')), channel: 'height',
+    tip: 'The curve connects daily totals and stays between them. Only the five dots are measurements.' },
+  areaSpline: { name: 'Area spline', draw: lazy(() => import('./areaSpline.js')), channel: 'height',
+    tip: 'The shading extends to zero. Follow the smooth curve, then point to a dot to read that day’s sales.' },
   lollipop: { name: 'Lollipop', draw: lazy(() => import('./lollipop.js')), channel: 'height',
     tip: 'Compare the stem heights. Raising one day leaves the other four stems in place.' },
   waterfall: { name: 'Waterfall', draw: lazy(() => import('./waterfall.js')), channel: 'increment',

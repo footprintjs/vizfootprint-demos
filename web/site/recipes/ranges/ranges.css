@@ -1,0 +1,20 @@
+.ranges header a { margin-left: auto; font-size: 14px; letter-spacing: 0; text-underline-offset: 4px; }
+.ranges .legend { margin: 0; gap: 10px; }
+.ranges .legend i { border-radius: 50%; width: 9px; height: 9px; }
+.ranges .low { background: #007776; }
+.ranges .high { background: #3157b7; }
+.ranges .plot { margin-top: 20px; min-height: 300px; }
+.ranges .plot g[role="button"] { cursor: pointer; }
+.ranges .tip label { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: #263959; cursor: pointer; }
+.ranges #missing { margin: 0; width: 16px; height: 16px; accent-color: var(--blue); }
+.ranges .tip p { margin-top: 6px; min-height: 2.8em; }
+.ranges aside { display: block; font-variant-numeric: tabular-nums; }
+.ranges aside label { display: block; margin-top: 14px; color: var(--muted); font-size: 13px; }
+.ranges select { width: 100%; padding: 8px; }
+.ranges .adjust { margin: 12px 0 16px; }
+@media(max-width:760px) {
+  .ranges header span { display: none; }
+  .ranges nav { justify-content: space-between; gap: 2px; }
+  .ranges .plot { margin-top: 12px; }
+  .ranges #screen-status { margin-top: 6px; }
+}

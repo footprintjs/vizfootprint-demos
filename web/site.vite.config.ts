@@ -199,6 +199,7 @@ export default defineConfig({
       input: {
         index: path.join(SITE, 'index.html'),
         recipes: path.join(SITE, 'recipes', 'index.html'),
+        ranges: path.join(SITE, 'recipes', 'ranges', 'index.html'),
         prices: path.join(SITE, 'recipes', 'prices', 'index.html'),
         custom: path.join(SITE, 'recipes', 'custom', 'index.html'),
         nndss: path.join(SITE, 'nndss', 'index.html'),

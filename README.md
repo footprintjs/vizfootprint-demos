@@ -4,13 +4,20 @@ Explore [CDC weekly disease reports](https://footprintjs.github.io/vizfootprint-
 become replayable steps. Previews are temporary, agent proposals need approval,
 and empty cells keep their reported meaning.
 
-## Try six custom charts
+## Try eight custom sales charts
 
-[One week, six views](https://footprintjs.github.io/vizfootprint-demos/recipes/custom/) follows the same
-five daily sales figures through an area, lollipop, waterfall, treemap, pie and donut. Choose Tuesday,
+[One week, eight views](https://footprintjs.github.io/vizfootprint-demos/recipes/custom/) follows the same
+five daily sales figures through area, spline, area spline, lollipop, waterfall, treemap, pie and donut views. Choose Tuesday,
 raise sales by $1,000, change chart style and point to Tuesday again. [See the common component](web/site/recipes/custom/MeasuredWeek.tsx)
 and [the examples](web/site/recipes/custom/README.md). Use `npm run custom:page` and `npm run custom:check`
-for the portable version. After `npm run site:build`, `npm run gallery:check` checks all three chart pages.
+for the portable version. After `npm run site:build`, `npm run gallery:check` checks all four chart pages.
+
+## Compare four range charts
+
+Open [Between the low and high](https://footprintjs.github.io/vizfootprint-demos/recipes/ranges/).
+Pick Friday’s high and follow it across columns, dumbbells and two bands. Hide Thursday’s high
+to see a real gap in both bands. The [range examples](web/site/recipes/ranges/README.md)
+show how two independently pointable measurements can belong to one day.
 
 ## Inspect four prices per day
 

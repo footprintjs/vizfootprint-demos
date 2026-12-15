@@ -5,7 +5,7 @@ import { startProtSite } from '../tests/protSiteServer.ts';
 
 const site = await startProtSite();
 try {
-  for (const [check, path] of [['recipes', ''], ['prices', 'prices/'], ['custom', 'custom/']]) {
+  for (const [check, path] of [['recipes', ''], ['prices', 'prices/'], ['custom', 'custom/'], ['ranges', 'ranges/']]) {
     const url = site.url + site.base + 'recipes/' + path;
     const child = spawn(process.execPath, ['scripts/' + check + '-browser.mjs', url], { stdio: 'inherit' });
     const [code] = await once(child, 'exit');

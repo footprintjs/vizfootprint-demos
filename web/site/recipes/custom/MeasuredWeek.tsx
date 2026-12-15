@@ -1,3 +1,4 @@
+import { MeasuredDot } from '../MeasuredDot.js';
 import { memo } from 'react';
 import { selectionForView } from 'vizfootprint-ui';
 import { useCustomChart } from 'vizfootprint-ui/context';
@@ -26,17 +27,8 @@ export default memo(function MeasuredWeek({ style, rows, width, height, selected
 
   function target(i: number, x: number, y: number) {
     const { label, value, color } = rows[i]!;
-    const active = selected === label;
-    return <g key={label} role="button" aria-pressed={active} aria-label={label + ', $' + value + 'k'}
-      tabIndex={0} transform={`translate(${x} ${y})`} onClick={() => select(label)}
-      onKeyDown={e => {
-        if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); select(label); }
-      }}>
-      <circle r={11} fill="transparent"/>
-      {active && <circle r={8} fill="none" stroke="#112342" strokeWidth={2}/>}
-      <circle ref={refs?.mark({ key: label, label, measure: value, outline: active ? 'selected' : 'none' })}
-        data-day={label} r={5} fill={color} stroke="white" strokeWidth={2}/>
-    </g>;
+    return <MeasuredDot key={label} {...{ refs, label, x, y, color, select, selected }}
+      measure={value} money={'$' + value + 'k'}/>;
   }
   return <svg width={width} height={height} ref={refs?.root} data-chart={style} role="group"
     aria-label={name + ' · daily sales in thousands of US dollars'}>

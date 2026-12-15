@@ -1,7 +1,8 @@
-import { Suspense, useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { DashboardContextProvider } from 'vizfootprint-ui/context';
-import { connectScreen, useScreen, type Read } from '../useScreen.js';
+import { useMeasuredPlot } from '../useMeasuredPlot.js';
+import { ScreenReadout } from '../ScreenReadout.js';
 import MeasuredWeek from './MeasuredWeek.js';
 import { days, gallery, view, type Style } from './gallery.js';
 import 'vizfootprint-ui/styles.css';
@@ -9,37 +10,19 @@ import '../style.css';
 import './gallery.css';
 
 function App() {
-  const [connection] = useState(() => connectScreen('sample-sales', [view]));
   const [style, setStyle] = useState<Style>('area');
   const [rows, setRows] = useState(days);
   const [selected, select] = useState('Thu');
-  const [attempt, setAttempt] = useState<{ picture: Read; shown?: number }>();
-  const box = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
-  useLayoutEffect(() => {
-    const observer = new ResizeObserver(([entry]) => setWidth(Math.floor(entry!.contentRect.width)));
-    observer.observe(box.current!);
-    return () => { observer.disconnect(); connection.close(); };
-  }, [connection]);
-  const { read, missing } = useScreen(connection, rows, selected, width, style);
   const value = rows.find(day => day.label === selected)!.value;
-  const active = attempt?.picture === read ? attempt : undefined;
-  const busy = active && active.shown === undefined;
-  const ready = read?.picture.marks.some(mark => mark.label === selected && mark.measure === value);
+  const { box, width, connection, read, ready, missing, active, busy, point } =
+    useMeasuredPlot(view, rows, style, selected, value);
   function change(by: number) {
     setRows(previous => previous.map(day => day.label === selected ? { ...day, value: day.value + by } : day));
-  }
-  async function point() {
-    if (!read || !ready || busy) return;
-    setAttempt({ picture: read });
-    box.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-    await new Promise(requestAnimationFrame);
-    setAttempt({ picture: read, shown: await read.point(selected).catch(() => 0) });
   }
   return <main className="custom">
     <header>VizFootprint<span>Chart recipes</span>
       {location.protocol !== 'file:' && <a href="../prices/">Candlesticks</a>}</header>
-    <div className="headline"><h1>One week, six views</h1><span>Synthetic sales · USD thousands</span></div>
+    <div className="headline"><h1>One week, eight views</h1><span>Synthetic sales · USD thousands</span></div>
     <nav aria-label="Chart style">
       {(Object.keys(gallery) as Style[]).map(key =>
         <button key={key} data-style={key} aria-pressed={key === style} onClick={() => setStyle(key)}>{gallery[key].name}</button>)}
@@ -48,7 +31,7 @@ function App() {
       <section className="card">
         <h2>{gallery[style].name} chart</h2>
         <div className="vzf plot" ref={box}>
-          <DashboardContextProvider context={connection.context} expectedCharts={connection.expected} dataVersion="sample-sales">
+          <DashboardContextProvider context={connection.context} expectedCharts={connection.expected} dataVersion={view.viewId}>
             <Suspense fallback={<p>Loading chart…</p>}>
               {width >= 226 && <MeasuredWeek key={style} width={width} height={300} style={style}
                 rows={rows} selected={selected} select={select} screen={connection.screen(view.viewId)}/>}
@@ -73,10 +56,7 @@ function App() {
         </div>
       </aside>
     </div>
-    <details className="context"><summary><strong>Screen context</strong><span>{read ? read.picture.marks.length + ' marks' : missing ? 'Unavailable' : 'Reading…'}</span></summary>
-      <p>The renderer places each dot. The shared screen tool reads the mounted dots and points to one without changing selection. No model is called.</p>
-      <pre tabIndex={0}>{read && JSON.stringify({ measurements: read.packet, description: read.structure }, null, 2)}</pre>
-    </details>
+    <ScreenReadout read={read} missing={missing}/>
   </main>;
 }
 createRoot(document.getElementById('root')!).render(<App />);
