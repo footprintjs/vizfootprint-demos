@@ -3,17 +3,17 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>vizfootprint on public data — four desks</title>
-    <meta name="description" content="Four interactive dashboards for exploring public data. Compare reported cases on a US map, trace a selection and replay your steps." />
+    <title>vizfootprint on public data — five dashboards</title>
+    <meta name="description" content="Five interactive dashboards for exploring public data. Compare reported cases on a US map, trace a selection and replay your steps." />
     <link rel="canonical" href="https://footprintjs.github.io/vizfootprint-demos/" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="vizfootprint on public data — four desks" />
-    <meta property="og:description" content="Four interactive dashboards for exploring public data. Compare reported cases on a US map, trace a selection and replay your steps." />
+    <meta property="og:title" content="vizfootprint on public data — five dashboards" />
+    <meta property="og:description" content="Five interactive dashboards for exploring public data. Compare reported cases on a US map, trace a selection and replay your steps." />
     <meta property="og:url" content="https://footprintjs.github.io/vizfootprint-demos/" />
     <meta property="og:image" content="https://footprintjs.github.io/assets/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="vizfootprint on public data — four desks" />
-    <meta name="twitter:description" content="Four interactive dashboards for exploring public data. Compare reported cases on a US map, trace a selection and replay your steps." />
+    <meta name="twitter:title" content="vizfootprint on public data — five dashboards" />
+    <meta name="twitter:description" content="Five interactive dashboards for exploring public data. Compare reported cases on a US map, trace a selection and replay your steps." />
     <meta name="twitter:image" content="https://footprintjs.github.io/assets/og.png" />
     <link rel="stylesheet" href="./home.css" />
   </head>
@@ -33,7 +33,7 @@
       <h1>Explore <span>public data</span></h1>
       <p class="lede">Choose a dashboard, make a selection and replay your steps. The charts distinguish withheld values, bounds and true zeros.</p>
 
-      <nav class="desks" aria-label="The four desks">
+      <nav class="desks" aria-label="Dashboards">
         <a class="desk featured" href="./nndss/">
           <span class="intro">
             <span class="kicker">CDC NNDSS · VizFootprint Studio</span>
@@ -57,6 +57,23 @@
           <a href="./nndss/?example=engine">Plan a large query</a>
           <a href="./nndss/?workspace=1">Sheets and charts</a>
         </div>
+        <a class="desk featured" href="./education/">
+          <span class="intro">
+            <span class="kicker">UAE · Education</span>
+            <strong>Schools, graduates and institutions</strong>
+            <span>Explore the national graduate trend or choose two emirates on the map and replay your steps.</span>
+            <span class="open">Open UAE dashboard <span aria-hidden="true">→</span></span>
+          </span>
+          <span class="guide">
+            <b>Try the institution directory</b>
+            <span>Open Map, then Open full map. Pick Dubai and Shift-click Sharjah. Zoom to selection and step back. The directory keeps all 62 listings.</span>
+            <span class="caution">A local guide answers preset questions without calling a model.</span>
+          </span>
+        </a>
+        <div class="sample-links">
+          <strong>Explore the UAE data</strong>
+          <a href="./education/explore/">Year, group and map filters</a>
+        </div>
         <a class="desk" href="./grid/">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2 3 14h8l-1 8 11-12h-8z"/></svg>
           <strong>US electric grid</strong>
@@ -75,7 +92,7 @@
       </nav>
 
       <div class="gallery">
-        <p class="about">Choose a feature to find matching dashboards. Each card identifies what the build declares, what a recorded walk shows and which gestures someone documented by hand.</p>
+        <p class="about">Choose a feature to find matching Studio dashboards. The standalone UAE explorer has its own guide above. Each card identifies what the build declares, what a recorded walk shows and which gestures someone documented by hand.</p>
         <p class="about">The CDC desk includes a disease co-occurrence graph. Its separate story page has the recorded CDC walk, without that graph. The story page is built with <code>npm run story:page</code> and isn’t published here.</p>
         <div id="gallery"></div>
       </div>
@@ -93,6 +110,7 @@
         <h2>Where the data comes from</h2>
         <div>
           <p><b>Disease counts.</b> <a href="https://data.cdc.gov/NNDSS/NNDSS-Weekly-Data/x9gk-5huc">NNDSS Weekly Data</a> on data.cdc.gov is a public domain work of the United States Government. Counts are provisional. They describe reported cases and cannot establish individual risk. Using this material does not mean the CDC, the agency that published these tables, the Department of Health and Human Services or the United States government endorses this site or anything said on it. The linked CDC tables are free and remain the source of record. This demo uses a snapshot.</p>
+          <p><b>UAE education.</b> The <a href="https://www.mohesr.gov.ae/EN/OpenData/Pages/home.aspx">Ministry of Higher Education and Scientific Research</a> provides school totals and the institution directory. <a href="https://uaestat.fcsc.gov.ae/vis?df%5Bag%5D=FCSA&amp;df%5Bds%5D=FCSC-RDS&amp;df%5Bid%5D=DF_HE_GRADUATES">UAE.Stat</a> provides national graduate counts. The map uses <a href="https://www.naturalearthdata.com/">Natural Earth</a> boundaries. Its region labels do not locate individual campuses.</p>
           <p><b>Grid data.</b> The U.S. Energy Information Administration’s Hourly Electric Grid Monitor supplied the six-month file for January–June 2025, retrieved September 2026. The data is in the public domain. EIA’s logo and seal are trademarks and are omitted here.</p>
           <p><b>Exoplanets.</b> This research has made use of the NASA Exoplanet Archive, which is operated by the California Institute of Technology, under contract with the National Aeronautics and Space Administration under the Exoplanet Exploration Program. We use the Planetary Systems Table (<code>10.26133/NEA12</code>) and the Planetary Systems Composite Parameters Table (<code>10.26133/NEA13</code>). The archive publishes no licence for them. It requests this acknowledgement and direct citations to any specific literature used. Consult the archive for the source of record. This demo uses a snapshot.</p>
           <p><b>Protein structure.</b> The example is entry <code>1AY7</code> from the RCSB Protein Data Bank’s copy of the wwPDB archive (<a href="https://files.rcsb.org/download/1AY7.pdb">files.rcsb.org</a>). Searching for another entry fetches it from the same archive in your browser. The desk reads the depositors and primary citation from each file’s header and credits both as the archive requests. The wwPDB data files are in the public domain under CC0 1.0 Universal, which requires no credit. <a href="https://molstar.org/">Mol*</a> (MIT) draws the 3D view through VizFootprint’s renderer interface.</p>

@@ -1,7 +1,6 @@
 # vizfootprint-demo — public data, provenance-first
 
-Explore the CDC’s weekly notifiable disease reports (NNDSS) with
-[VizFootprint](https://github.com/footprintjs/vizfootprint). Confirmed selections
+Explore [CDC weekly disease reports](https://footprintjs.github.io/vizfootprint-demos/nndss/?example=period) and [UAE higher education](https://footprintjs.github.io/vizfootprint-demos/education/explore/) with [VizFootprint](https://github.com/footprintjs/vizfootprint). Confirmed selections
 become replayable steps. Previews are temporary, agent proposals need approval,
 and empty cells keep their reported meaning.
 
@@ -56,17 +55,27 @@ Only the active sheet can receive an assistant action. Switching sheets discards
 
 ## Compose a CDC comparison
 
-Use a local UI build that exports `vizfootprint-ui/compose`. From **Cases** choose **Cell counts · dots**. The [chart example](web/site/nndss/workspace/AreaPlot.tsx) loads on demand. It binds the three area types to the same counts already computed for **Area types**. These are CDC reporting cells, including cells without a case count.
+From **Cases**, choose **Cell counts · dots**. The [chart example](web/site/nndss/workspace/AreaPlot.tsx) loads on demand from `vizfootprint-ui/compose`. It counts CDC reporting cells by area type, including cells without a case count.
 
-- **Most cells** reads the current chart and points to the leading area type through the workspace assistant. This guided action uses no model. It leaves the selection and history untouched.
-- Press Enter on a dot, then switch to **Cell counts · bars and mean**. The selection stays on the same step. Click Ohio on the map. The chart now counts cells in Ohio. Use Back and Forward to replay both views.
-- The stem and the dot share one observation. The mean is a guide. Neither adds an extra target. On phones, swipe to bring the chart into view before pointing.
+1. Press Enter on a dot and switch to **Cell counts · bars and mean**. The selected area type stays on the same history step.
+2. Choose **Cell counts · diamonds and median**. Each custom `Glyph` represents one measured count. The reference line shows the median of all three. Choose **Most cells** to point to the leading area type without changing the selection.
+3. Select Ohio on the map, then use Back and Forward to replay the comparison. The Analyst sees the current mark shape and the new totals. A reply prepared for the previous chart is discarded when you switch styles.
 
 After the Pages build, run `node scripts/compose-browser.mjs` to check the real CDC counts, pointer, mobile layout and replay in Chromium. The test also blocks the chart download in a separate page and verifies that the map stays usable.
 
+## Explore UAE education
+
+[Open the education dashboard](https://footprintjs.github.io/vizfootprint-demos/education/). Select **Map** and **Open full map**. Pick Dubai and add Sharjah with Shift+Enter. Zoom to the selection and step back. The map returns to its original extent while the directory retains both emirates. Three additional records lack an emirate.
+
+The [companion example](https://footprintjs.github.io/vizfootprint-demos/education/explore/) keeps national graduate counts separate from the October 2026 directory. Change the year, preview a group or filter the map by region labels. Those labels represent geographic areas. They cannot locate institutions.
+
+Open **Screen context** under each chart group. Zoom the map, then commit a graduation year. Each group lists only its own changed charts. **Check again** shows whether anything else changed. This preview stays in the browser.
+
+The education pages run locally in the browser. The [library example](https://github.com/footprintjs/vizfootprint/tree/v9.4.0/demo/education) supplies the data and a rules-based guide. Run `npm run education:check` after building the site to exercise the published paths in Chromium.
+
 ## Live: <https://footprintjs.github.io/vizfootprint-demos/>
 
-A static build of all four demos, published from this repo by
+A static build of the four Studio demos and the UAE explorer, published from this repo by
 `.github/workflows/pages.yml` on every push to `main` — no server behind it,
 which is exactly the point; see [Publish it](#publish-it--a-static-site-no-server-at-all)
 for what that costs and what it doesn't.
@@ -177,7 +186,7 @@ by a federal agency. See [`src/nndss/absence.ts`](src/nndss/absence.ts).
 | `web/` | 3, 4, 6 | the front door, the cockpit, the Grammar panel, the jump box, the Analyst panel |
 | `data/prot/` | 1 · data | one wwPDB entry (CC0), the fetch that downloaded it and the provenance record it wrote — the one committed file that is an ARTIFACT rather than a table |
 | `src/prot/` | 1–4 | the PDB atom records → one residue table with every skipped record counted, the declared dashboard (one table, three views, a chart kind the library has never heard of), the surface — plus the ARCHIVE's three doors (`archive.ts`: search, one entry's record, the file; the gate that refuses a size before downloading it) and what this desk cannot say about an entry it was not built with (`entryNotes.ts`: one model only, and a sentence per skipped chain, insertion code and missing interface) |
-| `web/site/` | 3, 4, 6 | the STATIC site: an index and the four desks, each reading its tables over http with no server behind it |
+| `web/site/` | 3, 4, 6 | the STATIC site: an index and the four Studio desks, each reading its tables over http with no server behind it |
 | `web/story/` | 6 | the SINGLE-FILE story page: its entry, its desk, and the captured desk it carries |
 | `scripts/` | — | `story-capture.ts` — the CDC desk's story, off a running server; `exo-capture.ts` — the exoplanet walk, taken IN PROCESS because that demo has no server |
 | `tests/` | — | vitest |
