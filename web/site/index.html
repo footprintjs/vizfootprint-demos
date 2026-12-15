@@ -33,6 +33,27 @@
       <h1>Explore <span>public data</span></h1>
       <p class="lede">Choose a dashboard, make a selection and replay your steps. The charts distinguish withheld values, bounds and true zeros.</p>
 
+      <section id="binding" aria-labelledby="binding-heading">
+        <div class="binding-card">
+          <div>
+            <span class="kicker">Interactive example · Sample orders</span>
+            <h2 id="binding-heading">Context Binding</h2>
+            <p>Keep your chart library. See what an assistant learns when you edit a value, then ask it to point to the changed mark.</p>
+            <div class="binding-links">
+              <button aria-controls="live-binding" aria-expanded="false">Try it here</button>
+              <a href="./recipes/binding/">Open full demo <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+          <div class="guide">
+            <b>D3 · visx · ECharts · Highcharts</b>
+            <span>Change East from 19 to 27. The assistant receives one new measurement. The axes stay the same.</span>
+            <span class="caution">Uses local screen tools. No model or API key needed.</span>
+          </div>
+        </div>
+        <div id="live-binding"></div>
+      </section>
+      <script type="module" src="./bindingPreview.ts"></script>
+
       <nav class="desks" aria-label="Dashboards">
         <a class="desk featured" href="./nndss/">
           <span class="intro">

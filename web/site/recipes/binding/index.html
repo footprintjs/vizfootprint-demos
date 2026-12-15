@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Context Binding · VizFootprint</title>
+</head>
+<body>
+  <main>
+    <nav><a href="../../">← VizFootprint gallery</a><a href="https://github.com/footprintjs/vizfootprint/tree/main/ui/src/binding">Adapter guide ↗</a></nav>
+    <h1>One dashboard, four renderers</h1>
+    <p>Change the data, then point to a region. Inspect what a dashboard assistant receives after each draw.</p>
+    <div class="engines" role="group" aria-label="Chart renderer">
+      <button data-engine="d3">D3</button><button data-engine="visx">visx</button>
+      <button data-engine="echarts">ECharts</button><button data-engine="highcharts">Highcharts</button>
+    </div>
+    <small>Highcharts loads from jsDelivr when selected. The other renderers load from this site.</small>
+    <div class="grid">
+      <section>
+        <h2>Orders by region</h2>
+        <div id="chart"></div>
+        <div id="goal">Regional goal <strong>40 orders</strong><svg viewBox="0 0 100 6" width="160" height="10" aria-label="40 of 50 orders" role="img"><rect width="100" height="6" fill="#e5e8f3"/><rect id="target" width="80" height="6" fill="#4254bf"/></svg></div>
+        <div class="actions"><button id="change">Change East to 27</button><button id="filter">Hide North</button></div>
+      </section>
+      <section class="receipt">
+        <h2>Assistant view</h2>
+        <div class="counts"><span>Chart descriptions</span><strong id="structure">Waiting</strong>
+          <span>Measurements</span><strong id="values">Waiting</strong></div>
+        <div id="facts"></div>
+        <div class="actions"><label>Region <select id="region"></select></label><button id="point" disabled>Point on chart</button></div>
+        <div id="screen-status" role="status">Reading the chart…</div>
+        <div class="actions"><button id="same">Read again</button><button id="forget">Forget history</button></div>
+      </section>
+    </div>
+    <details><summary>Inspect the last context update</summary><pre id="packet"></pre></details>
+    <footer>Sample orders · The buttons call the local assistant tools directly. No model or API key required.</footer>
+  </main>
+  <script type="module" src="./entry.ts"></script>
+</body>
+</html>
