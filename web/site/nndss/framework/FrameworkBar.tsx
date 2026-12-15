@@ -139,6 +139,7 @@ export function FrameworkBar({ assistant, onChat, port, store, view: desk, compa
         <details><summary aria-label="How it works" title="How it works">?</summary>
         <div className="fw-info">
           <strong>{sdks[sdk]} · Guided example</strong>
+          <p><a href="?example=counts" target="_blank" rel="noopener">Map examples</a> open separately to preserve this dashboard.</p>
           {!assistant && <p><a href="?workspace=1">Open dashboard sheets</a></p>}
           <p>The map and companion chart share a selection and timeline. On phones, swipe sideways to see the second chart.</p>
           <p>A script chooses the steps. AgentFootprintJS runs a scripted agent. Each other tab routes the same tool calls through its SDK. Compare map uses no model or key. For live questions, open Analyst in the local demo.</p>

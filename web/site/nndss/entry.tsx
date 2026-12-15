@@ -6,6 +6,10 @@ import { Broken, Reading, sentenceOf } from '../boot.js';
 import { boot, type Booted } from './bootDashboard.js';
 import { StaticNndssDesk } from './CdcDesk.js';
 
+const MapExamples = lazy(() => import('./maps/MapExamples.js').catch(() => ({
+  default: () => <p role="alert">Map examples could not load. <a href="./">Open the CDC dashboard</a></p>,
+})));
+const example = new URL(location.href).searchParams.get('example');
 const MultiSheet = lazy(() => import('./workspace/Workbook.js'));
 const workspace = new URL(location.href).searchParams.get('workspace') === '1';
 
@@ -31,6 +35,7 @@ const mount = document.getElementById('root');
 if (mount === null) throw new Error('the page has no #root to mount into');
 createRoot(mount).render(
   <StrictMode>
-    {workspace ? <Suspense fallback={<p role="status">Opening workspace…</p>}><MultiSheet /></Suspense> : <Page />}
+    {example ? <Suspense fallback={<p role="status">Opening map examples…</p>}><MapExamples /></Suspense>
+      : workspace ? <Suspense fallback={<p role="status">Opening workspace…</p>}><MultiSheet /></Suspense> : <Page />}
   </StrictMode>,
 );

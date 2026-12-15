@@ -75,3 +75,14 @@ code { font: .88em ui-monospace, monospace; overflow-wrap: anywhere; }
   .facts { gap: 12px; }
   #gallery div:has(> article) { grid-template-columns: minmax(0, 1fr) !important; }
 }
+
+.sample-links {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  align-items: center;
+  padding: 2px 0 10px;
+  font-size: .9rem;
+}
+.sample-links a { text-decoration-thickness: 2px; text-underline-offset: 4px; }

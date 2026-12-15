@@ -60,7 +60,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: footprintjs/vizfootprint
-          ref: 968b92e0cd12b5eec23d7afa57f2321975be0fd7
+          ref: 93560f54dd7e8d0e76f0f6aa7e050c69956e4236
           path: vizfootprint
 
       # the Story tab's scroll lens, the third `file:` sibling — `npm install`

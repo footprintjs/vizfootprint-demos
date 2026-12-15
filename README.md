@@ -5,6 +5,18 @@ notifiable-disease tables (NNDSS), reproduced as a dashboard whose every
 interaction is a commit, whose agent proposals are gated, and whose empty
 cells keep their kind — with the interaction grammar on screen.
 
+## Try six map examples
+
+Choose **Map examples** in the gallery or visit `nndss/?example=counts` on the local demo site.
+Select Ohio, zoom in, then apply **Filter to view**. Step back to see what changed.
+The six [interactive examples](web/site/nndss/maps/README.md) cover region counts, multi-selection,
+overlays, zoom and replay, spatial filters and size-based execution. Each has its own link.
+The current chart and history stay in place when switching examples.
+
+Run `npm run maps:page` to build a portable `dist/maps/index.html` with the same map controls
+and all 15 diseases. The example requires the pinned library source with `vizfootprint-ui/geo`.
+The original 9.3.0 release alone lacks that export.
+
 ## Try the same dashboard in five frameworks
 
 [Open the CDC demo](https://footprintjs.github.io/vizfootprint-demos/nndss/).
@@ -299,7 +311,7 @@ The separate legacy Analyst and Lens keep their own compatible engine.
 git clone https://github.com/footprintjs/vizfootprint.git
 git clone https://github.com/footprintjs/storydeck.git
 git clone https://github.com/footprintjs/vizfootprint-demos.git vizfootprint-demo
-git -C vizfootprint checkout 968b92e0cd12b5eec23d7afa57f2321975be0fd7
+git -C vizfootprint checkout 93560f54dd7e8d0e76f0f6aa7e050c69956e4236
 git -C storydeck checkout 246d187467d8ca9d20e94b9901f5ad06faf104f9
 cd vizfootprint && npm ci && npm run build && npm run build:ui && npm run build -w vizfootprint-studio
 cd ../storydeck && npm install
