@@ -379,7 +379,7 @@ export function ChartCard({ id, label, focused, howToRead, legend, footLeft, foo
           {stage.facts.length === 0 ? null : (
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 14, flexWrap: 'wrap', marginTop: 7, paddingTop: 6, borderTop: '1px solid var(--pw-rule)', fontSize: 11.5, color: 'var(--pw-mid-2)' }}>
               {stage.facts.map((fact) => (
-                <span key={fact.id} style={{ display: 'inline-flex', alignItems: 'baseline', gap: 5 }}>
+                <span key={fact.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
                   {fact.label}
                   <b style={{ fontFamily: 'var(--pw-font-mono)', fontWeight: 500, color: 'var(--pw-ink)' }}>{fact.value}</b>
                 </span>

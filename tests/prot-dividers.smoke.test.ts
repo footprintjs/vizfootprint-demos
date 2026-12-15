@@ -202,17 +202,16 @@ describe.skipIf(CHROME !== undefined && !existsSync(CHROME))('the reader moves t
    * arrives after first paint, so the first arrangement is not the last — and
    * this file measures the page at rest EXACTLY. Measured: the settled focus
    * frame is 322.375px tall (a 441.125px card, 118.75px of chrome), and a
-   * reading taken a frame or two early reports 321. It is the same wobble
-   * `web/src/workbench/README.md` names in the right column, and the same
-   * answer: wait for the invariant, and fail loudly if it never arrives.
+   * reading with fallback fonts used to stay at 321.375px even at rest.
+   * Wait for the invariant in both cases, then check the size independently.
    */
-  const settle = async (): Promise<void> => {
+  const settle = async (target = page): Promise<void> => {
     let last = -1;
     for (let tries = 0; tries < 40; tries += 1) {
-      const now = await page.evaluate(() => Math.round(document.querySelector('[data-chart][data-focused="true"] .vzf-chart-frame')?.getBoundingClientRect().height ?? 0));
+      const now = await target.evaluate(() => Math.round(document.querySelector('[data-chart][data-focused="true"] .vzf-chart-frame')?.getBoundingClientRect().height ?? 0));
       if (now > 0 && now === last) return;
       last = now;
-      await page.waitForTimeout(150);
+      await target.waitForTimeout(150);
     }
     throw new Error(`the focus pane never settled to a height — the last two readings were ${String(last)}px apart from each other`);
   };
@@ -304,6 +303,22 @@ describe.skipIf(CHROME !== undefined && !existsSync(CHROME))('the reader moves t
     expect(m.focus.drawnW).toBe(906);
     expect(m.focus.drawn).toBe(322);
     expect(m.panes.find((p) => p.id === RAMA_VIEW)?.w).toBe(282);
+
+    // A fallback sans label and mono count can have different baselines.
+    // They must fit the same line without taking a pixel from the chart.
+    const fallback = await browser.newPage({ viewport: page.viewportSize() });
+    try {
+      fallback.on('pageerror', e => pageErrors.push(String(e)));
+      await fallback.route(/^https:\/\/fonts\.(?:googleapis|gstatic)\.com\//, route => route.abort());
+      await fallback.goto(page.url());
+      await fallback.waitForSelector(`[data-chart="${SURFACE_VIEW}"] circle.vzf-line-dot`);
+      await settle(fallback);
+      const offline = await measure(fallback);
+      expect(offline.page).toBe(offline.viewport);
+      expect(offline.focus).toEqual(m.focus);
+    } finally {
+      await fallback.close();
+    }
   });
 
   it('DRAGS THE VERTICAL DIVIDER TO THE SATELLITES’ STOP — the column holds at its floor and every pane still draws', async () => {
