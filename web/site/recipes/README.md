@@ -11,6 +11,8 @@ original year. All amounts are synthetic, in thousands of USD.
 | [Year over year](compare/index.tsx) | Use the union of the two series for the y scale. Draw the prior year with a dashed line. | Keep August selected. Its prior year stays at $96k. Preview another month by hovering. |
 | [Variance](variance/index.tsx) | On a numeric horizontal scale, draw a stem from zero and an arrow ending at actual minus goal. Use a diamond for zero. | Before editing, August is exactly on goal. Switch the vertical guide to +$5k. The line moves while the measured values stay fixed. |
 
+See also [six custom views](custom/README.md) and [candles with independent guide measurements](prices/PriceChart.tsx).
+
 ## Reference lines
 
 On the two shared frames, **Mean** and **Median** apply to all valid

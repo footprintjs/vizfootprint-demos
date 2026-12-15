@@ -6,9 +6,18 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
 const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
 // Use the same page as the gallery. Only the portable build inlines the lazy recipes.
-export default defineConfig({
-  root: here('./site/recipes/'),
-  plugins: [react(), viteSingleFile()],
-  resolve: { dedupe: ['react', 'react-dom'] },
-  build: { outDir: here('../dist/recipes/'), emptyOutDir: true },
+const folders = {
+  prices: ['site/recipes/prices', 'prices'],
+  custom: ['site/recipes/custom', 'custom'],
+  recipes: ['site/recipes', 'recipes'],
+} as const;
+
+export default defineConfig(({ mode }) => {
+  const [root, dist] = folders[mode === 'prices' || mode === 'custom' ? mode : 'recipes'];
+  return {
+    root: here('./' + root + '/'),
+    plugins: [react(), viteSingleFile()],
+    resolve: { dedupe: ['react', 'react-dom'] },
+    build: { outDir: here('../dist/' + dist + '/'), emptyOutDir: true },
+  };
 });

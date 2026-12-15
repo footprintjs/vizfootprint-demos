@@ -1,8 +1,8 @@
-// Run against the portable page, with no server, network or model.
+// Use the portable page by default, or pass the built gallery URL.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 
-const pageURL = new URL('../dist/recipes/index.html', import.meta.url).href;
+const pageURL = process.argv[2] ?? new URL('../dist/recipes/index.html', import.meta.url).href;
 const recipes = {
   trend: { count: 22, layers: ['actual', 'average'] },
   compare: { count: 24, layers: ['actual', 'prior'] },
@@ -102,7 +102,10 @@ async function check(browser, width) {
   page.setDefaultTimeout(10000);
   page.on('pageerror', error => errors.push(error.message));
   await page.route('**/*', route => {
-    if (route.request().url() === pageURL) return route.continue();
+    const path = route.request().url();
+    // The portable file stays self-contained. The built gallery splits its same-site chunks.
+    const assets = new URL('../assets/', pageURL).href;
+    if (path === pageURL || (pageURL.startsWith('http') && path.startsWith(assets))) return route.continue();
     errors.push('Unexpected resource ' + route.request().url().slice(0, 100));
     return route.abort();
   });

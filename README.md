@@ -4,6 +4,25 @@ Explore [CDC weekly disease reports](https://footprintjs.github.io/vizfootprint-
 become replayable steps. Previews are temporary, agent proposals need approval,
 and empty cells keep their reported meaning.
 
+## Try six custom charts
+
+[One week, six views](https://footprintjs.github.io/vizfootprint-demos/recipes/custom/) follows the same
+five daily sales figures through an area, lollipop, waterfall, treemap, pie and donut. Choose Tuesday,
+raise sales by $1,000, change chart style and point to Tuesday again. [See the common component](web/site/recipes/custom/MeasuredWeek.tsx)
+and [the examples](web/site/recipes/custom/README.md). Use `npm run custom:page` and `npm run custom:check`
+for the portable version. After `npm run site:build`, `npm run gallery:check` checks all three chart pages.
+
+## Inspect four prices per day
+
+Open [Candlesticks](https://footprintjs.github.io/vizfootprint-demos/recipes/prices/) and choose Friday’s close.
+Raise it from $115 to $116. The five-day mean moves from $104 to $104.20. Switch to the median
+to see why it stays at $102. Remove Thursday’s close to see a gap and a four-day median of $103.50.
+
+The [chart](web/site/recipes/prices/PriceChart.tsx) imports only the candlestick and reference entries.
+Each price and both guide lines have distinct pointer targets. The inspector uses local screen tools
+on synthetic data, with no model or account required. Run `npm run prices:page` and
+`npm run prices:check` with Playwright Chromium installed to verify the portable page.
+
 ## Compose three charts from the same data
 
 Choose **Chart recipes** in the gallery or open `recipes/` on the local demo site.
