@@ -4,6 +4,18 @@ Explore [CDC weekly disease reports](https://footprintjs.github.io/vizfootprint-
 become replayable steps. Previews are temporary, agent proposals need approval,
 and empty cells keep their reported meaning.
 
+## Use your own renderer
+
+[Try Context Binding in the gallery](https://footprintjs.github.io/vizfootprint-demos/#binding) or [open the full demo](https://footprintjs.github.io/vizfootprint-demos/recipes/binding/).
+Choose D3, visx, ECharts or Highcharts. Change East from 19 to 27 to see
+one measurement change while the axes stay fixed. Hide North to update
+the description. Pick a region and select **Point on chart** to check its
+actual mark. Inspect the packet or forget history for a fresh read.
+
+The [four renderer examples](web/site/recipes/binding/README.md) run the
+same local assistant tools without a model call. They use sample orders.
+Highcharts loads from jsDelivr only when selected.
+
 ## Explore 37 custom charts
 
 [Open the chart catalog](https://footprintjs.github.io/vizfootprint-demos/recipes/catalog/).
@@ -376,7 +388,7 @@ The separate legacy Analyst and Lens keep their own compatible engine.
 git clone https://github.com/footprintjs/vizfootprint.git
 git clone https://github.com/footprintjs/storydeck.git
 git clone https://github.com/footprintjs/vizfootprint-demos.git vizfootprint-demo
-git -C vizfootprint checkout 70f35049c4048fb2a8b75072d9ae583d5476fb52
+git -C vizfootprint checkout 941789d0fce5da7121c622c6c98b9a86465ecaf2
 git -C storydeck checkout 246d187467d8ca9d20e94b9901f5ad06faf104f9
 cd vizfootprint && npm ci && npm run build && npm run build:ui && npm run build -w vizfootprint-studio
 cd ../storydeck && npm install

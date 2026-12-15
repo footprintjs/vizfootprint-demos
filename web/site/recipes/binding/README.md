@@ -1,0 +1,18 @@
+# Context Binding demo
+
+[Open the dashboard](https://footprintjs.github.io/vizfootprint-demos/recipes/binding/) · [Library guide](https://github.com/footprintjs/vizfootprint/tree/main/ui/src/binding)
+
+The gallery uses sample orders and the same assistant connection for each renderer. The fixed regional goal gives the assistant a second chart. Change East to see a measurement delta, then hide North to see a description delta. Read again to check an unchanged view. Forget history to request a full picture. No AI service or key is used.
+
+| Example | How the chart connects |
+| --- | --- |
+| [D3](d3.ts) | Begin before the keyed rectangle join and settle after drawing. |
+| [visx](visx.tsx) | Commit after React assigns the SVG root and bar refs. |
+| [ECharts](echarts.ts) | Match plotted categories and measurements to individual scatter dots in SVG. |
+| [Highcharts](highcharts.ts) | Watch a column series and its redraws. Use the host's own Highcharts instance. |
+
+[The page](entry.ts) loads one renderer at a time. [The connection](../screenConnection.ts) reconstructs the assistant's accepted packets. Its point action uses the latest measured mark. Switching renderers discards that history. The local example enables both descriptions and measurements. A deployed host owns the chart grants, dataset and viewer scope.
+
+Follow the [repository setup](../../../../README.md) to build the site. Run `npm run gallery:check` to exercise all four renderers in Chromium. The [browser check](../../../../scripts/binding-browser.mjs) compares the visible pointer ring with the rendered SVG element and checks refusal after the element becomes hidden.
+
+The public demo requests the pinned Highcharts script from jsDelivr with an integrity check when you choose Highcharts. Local browser tests serve the same bytes from the installed package. Check the applicable [Highcharts terms](https://www.highcharts.com/license) for your use.
