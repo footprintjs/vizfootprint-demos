@@ -366,7 +366,7 @@ The separate legacy Analyst and Lens keep their own compatible engine.
 git clone https://github.com/footprintjs/vizfootprint.git
 git clone https://github.com/footprintjs/storydeck.git
 git clone https://github.com/footprintjs/vizfootprint-demos.git vizfootprint-demo
-git -C vizfootprint checkout c91dcf2839dff8a4ac505381ea4d19c6c6163d60
+git -C vizfootprint checkout 70f35049c4048fb2a8b75072d9ae583d5476fb52
 git -C storydeck checkout 246d187467d8ca9d20e94b9901f5ad06faf104f9
 cd vizfootprint && npm ci && npm run build && npm run build:ui && npm run build -w vizfootprint-studio
 cd ../storydeck && npm install
