@@ -20,7 +20,8 @@ function decide(name: string, input: Input, approve: Request) {
 
 export function checkedPort(source: VizToolsPort, cursor: () => At, signal: AbortSignal, approve?: Request, stable: () => boolean = () => true) {
   let expected = cursor();
-  const current = () => !signal.aborted && stable() && cursor() === expected;
+  let initialPicture: (() => boolean) | undefined;
+  const current = () => !signal.aborted && stable() && cursor() === expected && (!initialPicture || initialPicture());
   const check = () => {
     if (!current()) throw Error('The dashboard changed. Ask again from the current view.');
   };
@@ -33,10 +34,22 @@ export function checkedPort(source: VizToolsPort, cursor: () => At, signal: Abor
       check();
       const result = await source.call(name, input, ctx);
       const id = whatLanded(result)?.commit;
-      if (id !== undefined && id === cursor()) expected = id;
+      // Returning to the same cursor can leave a different rendered snapshot.
+      // Only a new commit by this tool supersedes the picture the Analyst saw.
+      if (id?.trim() && id !== expected && id === cursor() &&
+          ['viz.dispatch', 'viz.declare_analysis', 'viz.propose_chart'].includes(name)) {
+        expected = id;
+        initialPicture = undefined;
+      }
       check();
       return result;
     },
   };
-  return { port, current, check, begin() { signal.throwIfAborted(); expected = cursor(); check(); } };
+  function begin(matchesPicture?: () => boolean) {
+    signal.throwIfAborted();
+    expected = cursor();
+    initialPicture = matchesPicture;
+    check();
+  }
+  return { port, current, check, begin };
 }

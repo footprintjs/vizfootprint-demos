@@ -25,6 +25,7 @@
  * budget: one pass per cell per change, at 50 ms, over a table this size. A
  * shell that summed on the host's behalf could not know any of that.
  */
+import { mapWindow } from './mapWindow.js';
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import {
   VizBar,
@@ -44,7 +45,7 @@ import {
 // in its own reason — this desk counts the marks and quotes the answer
 import { graphReadingFor } from 'vizfootprint/def';
 import type { DeskChart, DeskProjection, DeskSilence } from 'vizfootprint-studio/desk';
-import { arrivesFrom, capNote, categoryCounts, categorySums, columnVocabulary, emitIntent, pickedFrom, type Vocabulary } from './derive.js';
+import { arrivesFrom, capNote, categoryCounts, categorySums, columnVocabulary, emitIntent, pickedFrom, type CategoryCount, type Vocabulary } from './derive.js';
 
 // ── the NNDSS parameter list ────────────────────────────────────────────────
 // Everything below this line is what makes this desk THIS desk. It is short on
@@ -159,6 +160,7 @@ export interface NndssPopulationRow {
 
 /** The map's actual input. A row can lack a shape and a shape can lack a reported count. */
 export interface NndssMapFrame {
+  readonly window?: ReturnType<typeof mapWindow>['window'];
   readonly position: string | null;
   readonly readOnly: boolean;
   readonly disease: string;
@@ -171,6 +173,14 @@ export interface NndssMapFrame {
  * cockpit, out of the payload block in the single-file story page. ONE shape, so
  * the cells cannot tell which surface they are on.
  */
+export interface AreaPlotInput {
+  width: number;
+  height: number;
+  rows: readonly CategoryCount[];
+  selected: string | null;
+  onSelect?: (key: string | number | null) => void;
+}
+
 export interface NndssDeskData {
   readonly cells: readonly NndssCellRow[];
   readonly series: readonly NndssSeriesRow[];
@@ -201,18 +211,20 @@ export interface NndssDeskData {
   /** The state outlines, when this surface has them. */
   readonly geo: GeoFeatureCollection | null;
   /** Publish only while the map is mounted. A hidden map has no current frame. */
+  readonly renderArea?: (input: AreaPlotInput) => ReactNode;
+  readonly mapScreen?: import('vizfootprint-ui').VizMapProps['screen'];
   readonly onMapFrame?: (frame: NndssMapFrame | null) => void;
 }
 
-function MapFrameEffect({ disease, rows, regions, position, readOnly, publish }: NndssMapFrame & { publish: NonNullable<NndssDeskData['onMapFrame']> }) {
+function MapFrameEffect({ disease, rows, regions, position, readOnly, publish, window }: NndssMapFrame & { publish: NonNullable<NndssDeskData['onMapFrame']> }) {
   const anchor = useRef<HTMLSpanElement>(null);
   // A story can mount another copy of the same figure. Only the dashboard
   // publishes evidence to the SDK, including when the other copy unmounts.
   useEffect(() => {
     if (anchor.current?.closest('[data-vzf="cockpit-charts"]')) {
-      publish({ disease, rows, regions, position, readOnly });
+      publish({ disease, rows, regions, position, readOnly, window });
     }
-  }, [publish, disease, rows, regions, position, readOnly]);
+  }, [publish, disease, rows, regions, position, readOnly, window]);
   useEffect(() => {
     if (anchor.current?.closest('[data-vzf="cockpit-charts"]')) return () => publish(null);
   }, [publish]);
@@ -427,16 +439,9 @@ export function useNndssCells(desk: DeskProjection, data: NndssDeskData): readon
 
   // the picked disease per STATE, summed over the kept weeks — a state with no present cell gets no datum
   const mapDisease = diseaseFor('map');
-  const mapData = useMemo(() => {
-    const keep = keepPredicate(selFor('map'));
-    const sums = new Map<string, number>();
-    for (const c of cells) {
-      if (c.kind !== 'state' || c.disease !== mapDisease || c.cases === null || !keep(c)) continue;
-      sums.set(c.jurisdiction, (sums.get(c.jurisdiction) ?? 0) + c.cases);
-    }
-    return [...sums.entries()].map(([region, value]) => ({ region, value }));
+  const { rows: mapData, window: mapScope } = useMemo(() => mapWindow(cells, mapDisease, selFor('map')),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- selFor reads the slices already listed
-  }, [cells, mapDisease, ...sel]);
+    [cells, mapDisease, ...sel]);
 
   // places that report to NNDSS but have no shape on this map — read off the data, never hand-listed
   const regions = useMemo(() => geo?.features.map((f, i) => String(f.properties?.['name'] ?? `region ${i + 1}`)) ?? [], [geo]);
@@ -624,9 +629,21 @@ export function useNndssCells(desk: DeskProjection, data: NndssDeskData): readon
       id: 'kinds',
       weight: 1.5,
       caption: `Cells by ${kindsField === 'kind' ? 'area kind — states, regions, roll-ups' : noun(kindsField)} (click to select)${kindsField === 'kind' ? '' : capWords(kindsField, kindData.length)}`,
-      render: ({ width, height }) => (
-        <VizBar viewId="kinds" data={kindData} field={kindsField} selection={selFor('kinds')} columns={columns} fits={desk.fitsOf('kinds')} encoding={shown['kinds'] ?? {}} width={width} height={height} onEmit={emit('kinds', 'select')} onReencode={reencode} />
-      ),
+      render: ({ width, height }) => {
+        const selection = selFor('kinds');
+        const own = selection.clauses.get('kinds');
+        const send = emit('kinds', 'select');
+        // The alternative reads the same fold and emits the same point. A
+        // different field or compound clause still needs the full bar editor.
+        if (data.renderArea && kindsField === 'kind' && (!own || own.kind === 'point' && own.field === 'kind')) {
+          return data.renderArea({
+            width, height, rows: kindData,
+            selected: typeof own?.value === 'string' ? own.value : null,
+            onSelect: desk.readOnly ? undefined : rawValue => send({ rawValue, encoding: { kind: 'point', field: 'kind' } }),
+          });
+        }
+        return <VizBar viewId="kinds" data={kindData} field={kindsField} selection={selection} columns={columns} fits={desk.fitsOf('kinds')} encoding={shown['kinds'] ?? {}} width={width} height={height} onEmit={send} onReencode={reencode} />;
+      },
     },
     {
       id: 'map',
@@ -644,8 +661,8 @@ export function useNndssCells(desk: DeskProjection, data: NndssDeskData): readon
           </div>
         ) : (
           <>
-            <VizMap viewId="map" geo={geo} coordinates="planar" regionField="jurisdiction" data={mapData} valueLabel="cases" ariaLabel={desk.altShort('map')} selection={selFor('map')} width={width} height={height} onEmit={emit('map', 'select')} />
-            {data.onMapFrame && <MapFrameEffect disease={mapDisease} rows={mapData} regions={regions} position={state.cursor} readOnly={desk.readOnly} publish={data.onMapFrame} />}
+            <VizMap screen={data.mapScreen} viewId="map" geo={geo} coordinates="planar" regionField="jurisdiction" data={mapData} valueLabel="cases" ariaLabel={desk.altShort('map')} selection={selFor('map')} width={width} height={height} onEmit={emit('map', 'select')} />
+            {data.onMapFrame && <MapFrameEffect window={mapScope} disease={mapDisease} rows={mapData} regions={regions} position={state.cursor} readOnly={desk.readOnly} publish={data.onMapFrame} />}
           </>
         ),
     },

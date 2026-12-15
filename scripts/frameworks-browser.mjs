@@ -1,27 +1,8 @@
 // Run after building the Pages site, with Playwright Chromium already installed.
 // The SDKs run their guided tools in the browser. No model or API key is involved.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import { createServer } from 'node:http';
-import { extname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
-
-const base = '/vizfootprint-demos/';
-const root = fileURLToPath(new URL('../dist/site/', import.meta.url));
-const mime = {
-  '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
-  '.csv': 'text/csv', '.json': 'application/json', '.svg': 'image/svg+xml',
-};
-const server = createServer(async (req, res) => {
-  try {
-    const path = new URL(req.url, 'http://127.0.0.1').pathname;
-    const file = resolve(root, path.slice(base.length) + (path.endsWith('/') ? 'index.html' : ''));
-    if (!path.startsWith(base) || !file.startsWith(root)) throw Error('Outside the Pages build');
-    const bytes = await readFile(file);
-    res.writeHead(200, { 'Content-Type': mime[extname(file)] ?? 'application/octet-stream' }).end(bytes);
-  } catch { res.writeHead(404).end(); }
-});
+import { base, server } from './cdc-site.mjs';
 
 const sdks = ['strands', 'langchain', 'langgraph', 'mistral'];
 async function observe(page, origin) {

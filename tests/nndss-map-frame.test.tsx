@@ -58,6 +58,7 @@ it('uses the same network pick for captions, visible marks and the committed map
     expect(trend()).toMatch(/East North Central .* 8 \(/);
     expect(onMapFrame).toHaveBeenLastCalledWith({
       position: QUIET.state.cursor, readOnly: QUIET.readOnly, disease: 'Mumps', rows: [{ region: 'Ohio', value: 7 }, { region: 'Guam', value: 2 }], regions: ['Ohio'],
+      window: { period: '2026-01-03 – 2026-01-10', filters: [NETWORK_NODES] },
     });
     onMapFrame.mockClear();
     draw(network);

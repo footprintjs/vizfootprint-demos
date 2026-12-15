@@ -1,3 +1,4 @@
+import { layerAddress } from 'vizfootprint/def';
 import type { DeskChart } from 'vizfootprint-studio/desk';
 import { NETWORK_VIEW, RATE_VIEW } from '../../../../src/nndss/def.js';
 
@@ -12,3 +13,7 @@ export const companions = [
 export function compareCharts(charts: readonly DeskChart[], companion: string) {
   return ['map', companion].flatMap(id => charts.filter(c => c.id === id));
 }
+
+/** Two readings of the same three reporting-cell counts. */
+export const areaAddress = layerAddress('kinds', 'counts');
+export function isArea(value: string) { return value === 'kinds-bar' || value === 'kinds-dot'; }

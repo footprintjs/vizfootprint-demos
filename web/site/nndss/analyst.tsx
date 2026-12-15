@@ -1,3 +1,4 @@
+import type { WorkspaceSheetAssistant } from 'vizfootprint-studio/workspace';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { chipWords } from 'vizfootprint-ui';
 import type { DeskProjection } from 'vizfootprint-studio/desk';
@@ -11,9 +12,9 @@ import { sdks, type Sdk } from './framework/port.js';
 
 import type { MapStore } from './framework/map.js';
 
-type Props = { map: MapStore; surface: NndssSurface; desk: DeskProjection; sdk: Sdk; companion: string };
+type Props = { assistant?: WorkspaceSheetAssistant; map: MapStore; surface: NndssSurface; desk: DeskProjection; sdk: Sdk; companion: string };
 
-export function BrowserAnalyst({ map, surface, desk, sdk, companion }: Props): JSX.Element {
+export function BrowserAnalyst({ assistant, map, surface, desk, sdk, companion }: Props): JSX.Element {
   const [live, setLive] = useState(false);
   const [host, setHost] = useState<AnalystHost>();
   const [cleanup, setCleanup] = useState('');
@@ -24,7 +25,7 @@ export function BrowserAnalyst({ map, surface, desk, sdk, companion }: Props): J
   }, [companion, desk.readOnly]);
   useLayoutEffect(() => {
     const controller = new AbortController();
-    const chat = chatSession(surface, sdk, live, controller.signal, () => screen.current, map);
+    const chat = chatSession(surface, sdk, live, controller.signal, () => screen.current, map, assistant);
     setHost({
       load: async () => chat.wire(),
       send: async message => { await chat.send(message); },
@@ -35,7 +36,7 @@ export function BrowserAnalyst({ map, surface, desk, sdk, companion }: Props): J
       },
     });
     return () => controller.abort();
-  }, [surface, sdk, live, map]);
+  }, [surface, sdk, live, map, assistant]);
   if (!host) return <p>Opening Analyst…</p>;
   const mode = <section className="fw-connect" aria-label="Analyst connection">
     <strong>Tools · {sdks[sdk]}</strong>

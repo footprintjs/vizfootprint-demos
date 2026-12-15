@@ -23,6 +23,31 @@ The guided example scripts the tool calls against the live local chart. It uses 
 
 The [CDC snapshot](https://data.cdc.gov/NNDSS/NNDSS-Weekly-Data/x9gk-5huc) contains provisional counts. Reporting areas without a matching map shape remain available in the table. A missing report is distinct from zero. These counts do not measure individual risk.
 
+## Try multiple dashboards locally
+
+Use a local Studio build that exports `vizfootprint-studio/workspace`.
+Open the built CDC page at `/vizfootprint-demos/nndss/?workspace=1`.
+Omit the query for the original single dashboard. Both use the same public CDC snapshot.
+
+1. In **Cases**, pick a disease, then **Compare map**. Confirm the suggested region to record a step. Choose **Save map**.
+2. Choose **Split view**, activate **Weekly** and save its map. Each tab keeps its own history. Changing frameworks changes both panes' theme and starts a fresh conversation.
+3. Open **View story (2)** and focus each sentence. The read-only maps use independent colour scales. Only compatible figures get a numeric difference. Returning to the sheets preserves both cursors.
+4. Drag the divider, or focus it and press Left or Right. A narrow screen shows one sheet at a time. Returning to a wider screen restores the pair.
+
+After `npm run site:frameworks` and `SITE_BASE=/vizfootprint-demos/ npm run site:build`, run `node scripts/workspace-browser.mjs` with Playwright Chromium installed. This uses a loopback server and blocks requests to other origins.
+
+Only the active sheet can receive an assistant action. Switching sheets discards pending proposals. Saved figures last until reload. The guided path uses scripted tools. The optional local Analyst sends a fresh description on each turn and reports when that section exceeds 8 KiB.
+
+## Compose a CDC comparison
+
+Use a local UI build that exports `vizfootprint-ui/compose`. From **Cases** choose **Cell counts · dots**. The [chart example](web/site/nndss/workspace/AreaPlot.tsx) loads on demand. It binds the three area types to the same counts already computed for **Area types**. These are CDC reporting cells, including cells without a case count.
+
+- **Most cells** reads the current chart and points to the leading area type through the workspace assistant. This guided action uses no model. It leaves the selection and history untouched.
+- Press Enter on a dot, then switch to **Cell counts · bars and mean**. The selection stays on the same step. Click Ohio on the map. The chart now counts cells in Ohio. Use Back and Forward to replay both views.
+- The stem and the dot share one observation. The mean is a guide. Neither adds an extra target. On phones, swipe to bring the chart into view before pointing.
+
+After the Pages build, run `node scripts/compose-browser.mjs` to check the real CDC counts, pointer, mobile layout and replay in Chromium. The test also blocks the chart download in a separate page and verifies that the map stays usable.
+
 ## Live: <https://footprintjs.github.io/vizfootprint-demos/>
 
 A static build of all four demos, published from this repo by

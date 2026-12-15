@@ -54,3 +54,28 @@ it('refuses entry during a same-cursor presentation, including after a prompt', 
   expect(() => checked.begin()).toThrow(/dashboard changed/);
   expect(call).not.toHaveBeenCalled();
 });
+
+it('rechecks the rendered picture after approval, even when the user returned to the same cursor', async () => {
+  let fresh = true;
+  const call = vi.fn(async () => ({ ok: true }));
+  const checked = checkedPort({ tools: () => [], call }, () => 's1', new AbortController().signal,
+    () => { fresh = false; return true; });
+  checked.begin(() => fresh);
+  await expect(checked.port.call('viz.dispatch', { verb: 'select' })).rejects.toThrow(/dashboard changed/);
+  expect(call).not.toHaveBeenCalled();
+});
+
+it('retains the picture check after a read, a bookmark, a refusal and an unchanged cursor', async () => {
+  let fresh = true;
+  const call = vi.fn(async (name: string) => {
+    if (name === 'viz.bookmark') return { ok: true, bookmark: { id: 'b1' } };
+    return { ok: name !== 'viz.declare_analysis', commit: { id: 's1' } };
+  });
+  const checked = checkedPort({ tools: () => [], call }, () => 's1', new AbortController().signal, () => true);
+  checked.begin(() => fresh);
+  for (const name of ['viz.whats_here', 'viz.bookmark', 'viz.declare_analysis', 'viz.dispatch'])
+    await checked.port.call(name, { verb: 'select' });
+  fresh = false;
+  await expect(checked.port.call('viz.dispatch', { verb: 'select' })).rejects.toThrow(/dashboard changed/);
+  expect(call).toHaveBeenCalledTimes(4);
+});

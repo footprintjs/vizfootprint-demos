@@ -1,3 +1,4 @@
+import type { WorkspaceTurn } from 'vizfootprint-studio/workspace';
 import { whatLanded, type VizToolsPort } from 'vizfootprint/agent';
 import { nativeStep } from './native.js';
 import { runAdapter } from './toolRoute.js';
@@ -17,16 +18,16 @@ const measure: Tool = {
 };
 
 export type Offer = {
-  snapshot: Snapshot; leader: Leader; context: Context; selected: boolean; sdk: Sdk;
+  picture?: WorkspaceTurn; snapshot: Snapshot; leader: Leader; context: Context; selected: boolean; sdk: Sdk;
 };
-export function runner(port: VizToolsPort, store: MapStore, sdk: Sdk, signal: AbortSignal) {
+export function runner(port: VizToolsPort, store: MapStore, sdk: Sdk, signal: AbortSignal, picture?: WorkspaceTurn) {
   const native = port.tools();
   async function invoke(snapshot: Snapshot, name: string, args: Args) {
     const tool = name === measure.name ? measure : native.find(t => t.name === name);
     if (!tool) throw Error('This dashboard does not offer that tool.');
     const call = async (requested: string, input: Args) => {
       signal.throwIfAborted();
-      if (!store.matches(snapshot) || name !== requested) throw Error('The map changed.');
+      if ((picture && !picture.current()) || !store.matches(snapshot) || name !== requested) throw Error('The map changed.');
       if (name === measure.name) return mapLeader(snapshot.frame);
       return port.call(name, input);
     };
@@ -45,10 +46,10 @@ export function runner(port: VizToolsPort, store: MapStore, sdk: Sdk, signal: Ab
       if (!store.matches(snapshot)) throw Error('The map changed.');
       const selected = info.activeSelections.some(item => item.viewId === 'map' && item.field === 'jurisdiction'
         && item.kind === 'point' && item.value === leader.name);
-      return { snapshot, leader, selected, context: info, sdk };
+      return { picture, snapshot, leader, selected, context: info, sdk };
     },
     async accept(offer: Offer) {
-      if (offer.sdk !== sdk || offer.snapshot.frame.readOnly || offer.selected || offer.leader.tied) throw Error('Request a new comparison.');
+      if (offer.picture !== picture || offer.sdk !== sdk || offer.snapshot.frame.readOnly || offer.selected || offer.leader.tied) throw Error('Request a new comparison.');
       const landed = await invoke(offer.snapshot, 'viz.dispatch', {
         verb: 'select', viewId: 'map', field: 'jurisdiction', value: offer.leader.name,
         intent: 'Focus on the leading mapped area by reported cases', asOf: offer.context.asOf,

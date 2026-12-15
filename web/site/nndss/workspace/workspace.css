@@ -1,0 +1,29 @@
+.cdc-book { display:grid; height:100dvh; grid-template:auto minmax(0,1fr)/minmax(0,1fr); color:var(--vzf-ink); background:var(--vzf-paper); }
+.cdc-book .cdc-workspace { height:100%; grid-template-rows:minmax(0,1fr) }
+.cdc-book .vzfw-content { container: cdc / inline-size }
+.cdc-book .vzfw-bar { padding-inline:clamp(10px,2vw,32px) }
+.cdc-save,.cdc-slides header,.cdc-slides nav { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:14px }
+.cdc-save [role=status] { font-size:12px; color:var(--vzf-ink-soft) }
+.cdc-save button,.cdc-slides button { cursor:pointer; background:white; border:1px solid var(--vzf-line); border-radius:7px; padding:9px 12px; font:600 13px/1.4 system-ui; color:var(--vzf-ink) }
+.cdc-save button:last-child,.cdc-slides header button { background:var(--vzf-ink); color:white }
+.cdc-book button:disabled { opacity:.55; cursor:default }
+.cdc-slides[open] { display:grid; gap:12px; grid-template-rows:auto minmax(0,1fr) auto auto; width:min(1020px,93vw); height:min(822px,95dvh); border:0; padding:clamp(12px,3vw,34px); border-radius:19px; box-sizing:border-box; color:var(--vzf-ink); background:var(--vzf-paper) }
+.cdc-slides::backdrop { background:#13182b96 }
+.cdc-slides header { justify-content:space-between; font-size:18px }
+.cdc-slides nav { justify-content:center }
+.cdc-slides .story-page { padding:1px; width:auto; max-width:none }
+.cdc-slides figure { padding:14px; background:white; border:1px solid var(--vzf-line); border-radius:14px }
+.cdc-slides figcaption>* { display:block; margin-bottom:8px }
+.cdc-slides figure svg { width:100%; height:auto }
+.cdc-slides button[data-hovered] { background:var(--vzf-brand-tint); outline:2px solid var(--vzf-brand-deep) }
+.cdc-slides .vzf-region[aria-pressed=true] {
+  stroke:var(--vzf-ink); stroke-width:3; filter:drop-shadow(0 0 2px white)
+}
+.cdc-slides figure:has([data-hovered]) .vzf-region[aria-pressed=false] { opacity:.44 }
+.cdc-slides small { color:var(--vzf-ink-soft) }
+@media (max-width:540px) {
+ .cdc-save { width:100%; justify-content:end }
+ .cdc-book .vzfw-bar { gap:2px; padding:3px 7px }
+ .cdc-book .vzfw-tabs > button { flex:1; padding:0 4px }
+ .cdc-save button { padding:7px }
+}
