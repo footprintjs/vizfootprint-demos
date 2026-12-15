@@ -26,6 +26,17 @@ assistant's context update, or open **Explore earlier steps** to read the
 current path two records at a time. Switching renderers keeps your steps.
 Closing the example starts a fresh session next time. [How replay works](web/site/recipes/binding/README.md#history-binding).
 
+## Read an infographic with the keyboard
+
+Choose **Accessible infographics** in the gallery. [Harbor Park bike share](web/site/recipes/accessible/README.md)
+uses synthetic readings to show the difference between an empty rack at **9 am** and
+an offline bike counter at **10 am**. Use the arrow keys to switch hours. Tab to a figure
+and press Enter or Space to select it. Compare its data table with **Assistant’s screen context**.
+Both use the same displayed measurements, entirely in your browser.
+
+Run `npm run accessible:page` to build the portable file and `npm run accessible:check`
+to check it with Playwright Chromium.
+
 ## Explore 37 custom charts
 
 [Open the chart catalog](https://footprintjs.github.io/vizfootprint-demos/recipes/catalog/).
@@ -42,7 +53,7 @@ The demos use synthetic samples and the real VizFootprint screen tools. No model
 five daily sales figures through area, spline, area spline, lollipop, waterfall, treemap, pie and donut views. Choose Tuesday,
 raise sales by $1,000, change chart style and point to Tuesday again. [See the common component](web/site/recipes/custom/MeasuredWeek.tsx)
 and [the examples](web/site/recipes/custom/README.md). Use `npm run custom:page` and `npm run custom:check`
-for the portable version. After `npm run site:build`, `npm run gallery:check` checks all five chart pages.
+for the portable version. After `npm run site:build`, `npm run gallery:check` checks the gallery’s chart pages.
 
 ## Compare four range charts
 
