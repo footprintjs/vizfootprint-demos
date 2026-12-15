@@ -4,6 +4,48 @@ Explore [CDC weekly disease reports](https://footprintjs.github.io/vizfootprint-
 become replayable steps. Previews are temporary, agent proposals need approval,
 and empty cells keep their reported meaning.
 
+## Try eight custom sales charts
+
+[One week, eight views](https://footprintjs.github.io/vizfootprint-demos/recipes/custom/) follows the same
+five daily sales figures through area, spline, area spline, lollipop, waterfall, treemap, pie and donut views. Choose Tuesday,
+raise sales by $1,000, change chart style and point to Tuesday again. [See the common component](web/site/recipes/custom/MeasuredWeek.tsx)
+and [the examples](web/site/recipes/custom/README.md). Use `npm run custom:page` and `npm run custom:check`
+for the portable version. After `npm run site:build`, `npm run gallery:check` checks all four chart pages.
+
+## Compare four range charts
+
+Open [Between the low and high](https://footprintjs.github.io/vizfootprint-demos/recipes/ranges/).
+Pick Friday’s high and follow it across columns, dumbbells and two bands. Hide Thursday’s high
+to see a real gap in both bands. The [range examples](web/site/recipes/ranges/README.md)
+show how two independently pointable measurements can belong to one day.
+
+## Inspect four prices per day
+
+Open [Candlesticks](https://footprintjs.github.io/vizfootprint-demos/recipes/prices/) and choose Friday’s close.
+Raise it from $115 to $116. The five-day mean moves from $104 to $104.20. Switch to the median
+to see why it stays at $102. Remove Thursday’s close to see a gap and a four-day median of $103.50.
+
+The [chart](web/site/recipes/prices/PriceChart.tsx) imports only the candlestick and reference entries.
+Each price and both guide lines have distinct pointer targets. The inspector uses local screen tools
+on synthetic data, with no model or account required. Run `npm run prices:page` and
+`npm run prices:check` with Playwright Chromium installed to verify the portable page.
+
+## Compose three charts from the same data
+
+Choose **Chart recipes** in the gallery or open `recipes/` on the local demo site.
+Pick a month and compare the readings. These examples use synthetic monthly sales in thousands of US dollars.
+
+- [Sales and trend](web/site/recipes/trend/index.tsx) uses one `VizFrame` for columns and a line. Each point averages that month's sales and the previous two months. A missing month breaks the line.
+- [Year over year](web/site/recipes/compare/index.tsx) puts both years on one scale. Hover over a month to preview it on both lines.
+- [Variance](web/site/recipes/variance/index.tsx) combines a stem, a custom glyph and a zero rule. A diamond means sales met the goal exactly.
+
+Choose **Mean** or **Median** for a current-year guide on either layered chart. On the variance plot,
+switch the vertical reference from the goal to **+$5k**. The **Show on chart** button points at
+measured marks using the local tool interface. See [how the examples work](web/site/recipes/README.md).
+
+The site loads the recipes on demand. Run `npm run recipes:page` to package the same page in
+`dist/recipes/index.html` for offline use. Run `npm run recipes:check` with Playwright Chromium installed to check that file.
+
 ## Try nine map examples
 
 Choose **Map examples** in the gallery or visit `nndss/?example=counts` on the local demo site.
@@ -324,7 +366,7 @@ The separate legacy Analyst and Lens keep their own compatible engine.
 git clone https://github.com/footprintjs/vizfootprint.git
 git clone https://github.com/footprintjs/storydeck.git
 git clone https://github.com/footprintjs/vizfootprint-demos.git vizfootprint-demo
-git -C vizfootprint checkout c91dcf2839dff8a4ac505381ea4d19c6c6163d60
+git -C vizfootprint checkout 70f35049c4048fb2a8b75072d9ae583d5476fb52
 git -C storydeck checkout 246d187467d8ca9d20e94b9901f5ad06faf104f9
 cd vizfootprint && npm ci && npm run build && npm run build:ui && npm run build -w vizfootprint-studio
 cd ../storydeck && npm install

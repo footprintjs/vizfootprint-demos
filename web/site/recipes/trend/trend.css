@@ -1,0 +1,6 @@
+/* Keep the line legible where it crosses the tops of the columns. */
+.recipe-trend .vzf-barval { display: none; }
+.recipe-trend .vzf-line-path:not(.vzf-hovered) { stroke-width: 2.75; }
+.recipe-trend .vzf-line-dot:not(.vzf-selected, .vzf-hovered) { stroke: white; stroke-width: 1.5; }
+.recipe-trend .vzf-line-dot,
+.recipe-trend .vzf-line-path { cursor: pointer; }

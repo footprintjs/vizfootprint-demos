@@ -37,6 +37,15 @@
     "education:check": "node scripts/education-browser.mjs && node scripts/uae/browser.mjs",
     "maps:page": "tsc --noEmit -p web/tsconfig.json && vite build --config web/maps.vite.config.ts",
     "maps:check": "node scripts/maps-browser.mjs && node scripts/maps-offline.mjs",
+    "recipes:page": "tsc --noEmit -p web/tsconfig.json && vite build --config web/recipes.vite.config.ts",
+    "recipes:check": "node scripts/recipes-browser.mjs",
+    "prices:page": "tsc --noEmit -p web/tsconfig.json && vite build --config web/recipes.vite.config.ts --mode prices",
+    "prices:check": "node scripts/prices-browser.mjs",
+    "custom:page": "tsc --noEmit -p web/tsconfig.json && vite build --config web/recipes.vite.config.ts --mode custom",
+    "ranges:page": "tsc --noEmit -p web/tsconfig.json && vite build --config web/recipes.vite.config.ts --mode ranges",
+    "ranges:check": "node scripts/ranges-browser.mjs",
+    "gallery:check": "node --import tsx scripts/chart-gallery.mjs",
+    "custom:check": "node scripts/custom-browser.mjs",
     "site:dev": "vite --config web/site.vite.config.ts"
   },
   "dependencies": {

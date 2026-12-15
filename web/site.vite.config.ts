@@ -6,9 +6,8 @@
  * them like any other asset; this config's only jobs are to say where the site
  * will be mounted and to put those files where the pages will look.
  *
- * Six pages, one deployable: the index that offers the demos, and a desk
- * each. They are one build rather than six because the index links to its
- * siblings by relative path, which is what makes the whole site movable.
+ * The gallery links to each desk and the chart recipes by relative path.
+ * Each page has its own entry so visiting the gallery loads no dashboard.
  *
  * THE FIFTH DESK (`hot`) opens the SAME PDB entry as the fourth and is a
  * different dashboard over it — hot spots scored by arithmetic rather than
@@ -199,6 +198,10 @@ export default defineConfig({
     rollupOptions: {
       input: {
         index: path.join(SITE, 'index.html'),
+        recipes: path.join(SITE, 'recipes', 'index.html'),
+        ranges: path.join(SITE, 'recipes', 'ranges', 'index.html'),
+        prices: path.join(SITE, 'recipes', 'prices', 'index.html'),
+        custom: path.join(SITE, 'recipes', 'custom', 'index.html'),
         nndss: path.join(SITE, 'nndss', 'index.html'),
         grid: path.join(SITE, 'grid', 'index.html'),
         exo: path.join(SITE, 'exo', 'index.html'),
