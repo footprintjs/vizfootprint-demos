@@ -46,7 +46,7 @@
     "ranges:check": "node scripts/ranges-browser.mjs",
     "catalog:page": "tsc --noEmit -p web/tsconfig.json && vite build --config web/recipes.vite.config.ts --mode catalog",
     "catalog:check": "node scripts/catalog-browser.mjs",
-    "gallery:check": "node --import tsx scripts/chart-gallery.mjs",
+    "gallery:check": "node scripts/history-mixed.mjs && node --import tsx scripts/chart-gallery.mjs",
     "custom:check": "node scripts/custom-browser.mjs",
     "site:dev": "vite --config web/site.vite.config.ts"
   },
@@ -71,6 +71,7 @@
     "@vitejs/plugin-react": "^4.7.0",
     "d3-selection": "3.0.0",
     "echarts": "6.1.0",
+    "esbuild": "0.28.2",
     "highcharts": "13.1.1",
     "jsdom": "^29.1.1",
     "playwright-core": "^1.61.1",

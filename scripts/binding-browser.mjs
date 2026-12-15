@@ -4,6 +4,8 @@ import { createRequire } from 'node:module';
 import { chromium } from 'playwright-core';
 import { checkHome } from './binding-home.mjs';
 import { checkAxes } from './binding-axes.mjs';
+import { checkHistory } from './binding-history.mjs';
+import { checkPages } from './history-pages.mjs';
 import { verifyPointer } from './chart-pointer.mjs';
 
 const browser = await chromium.launch();
@@ -16,7 +18,7 @@ let loads = 0;
 const chunks = new Set();
 page.on('request', req => {
   if (req.url() === cdn) loads++;
-  const key = new URL(req.url()).pathname.match(/\/assets\/(d3|visx|echarts|highcharts)-[^/]+\.js$/)?.[1];
+  const key = new URL(req.url()).pathname.match(/\/assets\/(d3|visx|echarts|highcharts|historyPanel)-[^/]+\.js$/)?.[1];
   if (key) chunks.add(key);
 });
 // CI uses the original pinned package bytes, still subject to the page's integrity check.
@@ -108,10 +110,12 @@ try {
   }
   await checkAxes(page, ready, packet);
   assert.equal(loads, 1);
+  await checkHistory(page, ready, packet, marks, point, chunks);
+  await checkPages(page, process.argv[2]);
   assert.deepEqual(errors, []);
 } catch (error) {
   console.error(errors, await page.locator('body').innerText().then(text => text.slice(0, 500)));
-  console.error(await page.locator('#packet').textContent().then(s => s.slice(0, 800)));
+  console.error(await page.evaluate(() => document.getElementById('packet')?.textContent.slice(0, 800)));
   throw error;
 } finally {
   await browser.close();

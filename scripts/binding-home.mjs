@@ -5,8 +5,9 @@ export async function checkHome(page, url) {
   await page.goto(new URL('../../', url).href);
   const open = page.locator('#binding button');
   assert.equal(await page.locator('#live-binding iframe').count(), 0);
-  const link = await page.locator('#binding a').evaluate(el => el.href);
+  const link = await page.locator('#binding .binding-links a').evaluate(el => el.href);
   assert.equal(link, url);
+  assert.equal(await page.locator('#binding a[href$="?history"]').evaluate(el => el.href), url + '?history');
 
   for (const width of [375, 1180]) {
     await page.setViewportSize({ width, height: 800 });
@@ -21,7 +22,7 @@ export async function checkHome(page, url) {
     await verifyPointer(frame, frame.locator('#point'), '#chart rect[data-region="East"]', 'gallery ' + width);
     const box = await frame.locator('#chart rect[data-region="East"]').boundingBox();
     assert.ok(box && box.y > 0 && box.y + box.height < 800, 'pointer target is visible on the outer page');
-    await frame.locator('summary').click();
+    await frame.locator('summary:visible').click();
     await frame.waitForFunction(() => document.documentElement.scrollHeight <= innerHeight + 1);
     assert.ok(await frame.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
