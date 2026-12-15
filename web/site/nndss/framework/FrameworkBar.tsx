@@ -6,7 +6,7 @@ import type { SessionView } from 'vizfootprint-ui';
 import type { VizToolsPort } from 'vizfootprint/agent';
 import type { MapStore } from './map.js';
 import { runner, sdks, type Sdk, type Offer } from './port.js';
-import { companions, isArea } from './compare.js';
+import { areaCharts, companions, isArea } from './compare.js';
 import './framework.css';
 
 const known = (value: string | null): value is Sdk => !!value && Object.hasOwn(sdks, value);
@@ -131,8 +131,7 @@ export function FrameworkBar({ assistant, onChat, port, store, view: desk, compa
         <button className="fw-chat" type="button" onClick={onChat}>Analyst</button>
         <select aria-label="Chart beside the map" value={companion} onChange={e => onChart(e.currentTarget.value)}>
           {assistant && <optgroup label="Area type comparisons">
-            <option value="kinds-dot">Cell counts · dots</option>
-            <option value="kinds-bar">Cell counts · bars and mean</option>
+            {areaCharts.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
           </optgroup>}
           {companions.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
         </select>
@@ -146,7 +145,7 @@ export function FrameworkBar({ assistant, onChat, port, store, view: desk, compa
           <ol><li><code>viz.whats_here</code> reads the current selections.</li>
             <li><code>desk.leading_region</code> compares the map’s coloured regions.</li>
             <li><code>viz.dispatch</code> applies a selection only after your approval.</li></ol>
-          {assistant && <p>Cell counts include all reporting cells, even where no case count was supplied. Choose dots or bars beside the map. Most cells reads that chart directly and points to the leading area type.</p>}
+          {assistant && <p>Cell counts include all reporting cells, even where no case count was supplied. Choose dots, bars or diamonds beside the map. The mean and median refer to the three area types. Most cells reads that chart directly and points to the leading area type.</p>}
           <p>Choose a disease bar to change the comparison. Switching SDKs keeps the same charts and history. Reloading clears them.</p>
           <p><a href="https://data.cdc.gov/NNDSS/NNDSS-Weekly-Data/x9gk-5huc" target="_blank" rel="noreferrer">CDC NNDSS snapshot</a> · 2025 week 1 to 2026 week 33. Provisional reported counts over the weeks in view. Missing cells are excluded. Counts do not measure individual risk.</p>
           <a href={sdk === 'native'

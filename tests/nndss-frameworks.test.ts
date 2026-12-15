@@ -14,6 +14,14 @@ describe('the SDK map comparison', () => {
     expect(mapLeader({ ...frame, rows: [...frame.rows, { region: 'East', value: 4 }] })?.tied).toBe(true);
     expect(mapLeader({ ...frame, rows: [...frame.rows, { region: 'West', value: 5 }] })).toBeNull();
   });
+  it('withholds a leader for a duplicate name even if one value is zero', () => {
+    const east = { region: 'East', value: 0 };
+    const other = { ...east, value: 7 };
+    for (const pair of [[east, other], [other, east]]) {
+      expect(mapLeader({ ...frame, rows: [...frame.rows, ...pair] })).toBeNull();
+    }
+    expect(mapLeader({ ...frame, regions: [...frame.regions, 'West'] })).toBeNull();
+  });
   it('describes only a current map with explicit measured, tied and absent counts', () => {
     let cursor = 'one';
     const store = mapStore(() => cursor);

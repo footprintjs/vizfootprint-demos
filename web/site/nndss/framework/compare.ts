@@ -14,6 +14,12 @@ export function compareCharts(charts: readonly DeskChart[], companion: string) {
   return ['map', companion].flatMap(id => charts.filter(c => c.id === id));
 }
 
-/** Two readings of the same three reporting-cell counts. */
+/** All three styles share one permission, selection and measurement address. */
+export const areaCharts = [
+  ['kinds-dot', 'Cell counts · dots'],
+  ['kinds-bar', 'Cell counts · bars and mean'],
+  ['kinds-diamond', 'Cell counts · diamonds and median'],
+] as const;
+export type AreaChart = typeof areaCharts[number][0];
 export const areaAddress = layerAddress('kinds', 'counts');
-export function isArea(value: string) { return value === 'kinds-bar' || value === 'kinds-dot'; }
+export function isArea(value: string): value is AreaChart { return areaCharts.some(([id]) => id === value); }

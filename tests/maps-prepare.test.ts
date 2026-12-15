@@ -3,6 +3,7 @@ import { expect, it } from 'vitest';
 import type { GeoFeatureCollection, GeoRing } from 'vizfootprint-ui';
 import { loadSnapshot } from '../src/nndss/snapshot.js';
 import { labelPoint } from '../web/site/nndss/maps/labels.js';
+import { mapLeader } from '../web/site/nndss/framework/map.js';
 import { prepareMap } from '../web/site/nndss/maps/prepare.js';
 
 const square = (a: number, b: number): GeoRing => [[a, a], [b, a], [b, b], [a, b], [a, a]];
@@ -51,6 +52,14 @@ it('matches the public CDC snapshot, including outlines with no reported measure
   expect(first).toMatchObject({ total: 11728, cellCount: 4386, unknown: 0, excluded: 6 });
   expect(first.rows[0]).toEqual({ region: 'Ohio', value: 1737, cells: 86 });
   expect(first.layer.records).toHaveLength(51);
+  // An unordered map can put the second-highest count first.
+  // The dashboard computes the answer and can verify it in either order.
+  expect(first.rows[1]).toMatchObject({ region: 'Florida', value: 1708 });
+  const regions = first.rows.map(row => row.region);
+  for (const rows of [first.rows, [...first.rows].reverse()]) {
+    const leader = mapLeader({ disease: 'Pertussis', position: 's1', readOnly: false, regions, rows });
+    expect(leader).toEqual({ name: 'Ohio', count: 1737, displayed: 43, total: 51, tied: false });
+  }
   const other = await prepareMap(geo, cells, 'Giardiasis');
   expect(other.unknown).toBe(7);
   expect(other.layer.records).toHaveLength(44);

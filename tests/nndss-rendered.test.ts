@@ -94,3 +94,15 @@ it('binds a displayed map readout only to its complete current chart and retains
   }
   expect(screen.prepare(packet, { ...readout, summary: 'é'.repeat(4100) }).includesMap).toBe(false);
 });
+
+it('describes the current diamond and guide without adding a measurement or a history step', () => {
+  const screen = analystScreen();
+  screen.prepare(full(area)).accept();
+  const details = { glyph: 'diamond', stem: 0, guide: 'Median', target: 11610 };
+  const turn = screen.prepare(full({ ...area, details }));
+  const chart = JSON.parse(turn.json).charts[0];
+  expect(chart).toMatchObject({ marks: 3, details, renderedAs: 'horizontal stems ending in diamonds',
+    changedSincePreviousQuestion: ['mark shape'] });
+  turn.accept();
+  expect(JSON.parse(screen.prepare(full(area)).json).charts[0].changedSincePreviousQuestion).toEqual(['mark shape']);
+});

@@ -12,8 +12,11 @@ function appearance(chart: ChartDescription) {
   if (!direction) return;
   const details = chart.details;
   if (details?.['glyph'] === 'bar') return direction + ' bars';
-  if (details?.['glyph'] === 'dot')
-    return Number.isFinite(details['stem']) ? direction + ' stems ending in dots' : 'dots';
+  const glyph = details?.['glyph'];
+  if (glyph === 'dot' || glyph === 'diamond') {
+    const marks = glyph === 'dot' ? 'dots' : 'diamonds';
+    return Number.isFinite(details?.['stem']) ? direction + ' stems ending in ' + marks : marks;
+  }
 }
 
 interface Comparison {

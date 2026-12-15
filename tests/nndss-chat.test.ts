@@ -11,8 +11,7 @@ import { mapStore, mapSummary } from '../web/site/nndss/framework/map.js';
 afterEach(() => { vi.restoreAllMocks(); });
 
 /** Real Analyst, workspace grant and chat port, with an offline provider as the observer. */
-function fixture() {
-  const view = { companion: 'trend', readOnly: false };
+function fixture(screen = { current: { companion: 'trend', presentation: 'trend', readOnly: false }, afterCommit() {} }) {
   const snapshot = createDashboardContext();
   const state = { cursor: 's1', rendered: snapshot.read(), label: '', seek: false };
   const packet = () => ({ ...snapshot.forTurn(), label: state.label });
@@ -51,11 +50,12 @@ function fixture() {
       if (input.content.endsWith('User: select'))
         return { content: '', toolCalls: [{ id: 'c1', name: 'dispatch', args: { verb: 'select' } }], stopReason: 'tool_use' };
     }
+    if (state.cursor === 's2') screen.afterCommit();
     return JSON.stringify({ text: 'Done', refs: [] });
   } });
   vi.spyOn(analyst, 'chooseDriver').mockReturnValue({ provider, mode: 'mock' });
   const chat = (bound = true) => chatSession(surface, 'native', false, new AbortController().signal,
-    () => view, map, bound ? assistant : undefined);
+    () => screen.current, map, bound ? assistant : undefined);
   const record = onScreenNow(surface.session, ['map', 'trend'], mapSummary(map));
   return { state, packet, call, chat, record, requests };
 }
@@ -89,4 +89,23 @@ it.each([false, true])('checks the picture before the first mutation after Back 
   expect(reply.transcript.at(-1)).toMatchObject(seek
     ? { role: 'error', text: expect.stringContaining('dashboard changed') }
     : { role: 'analyst', text: 'Done' });
+});
+
+it('retires a reply when a confirmed action is followed by a new presentation at the same chart address', async () => {
+  const screen = {
+    current: { companion: 'kinds', presentation: 'kinds-dot', readOnly: false },
+    afterCommit: vi.fn().mockImplementationOnce(() => {
+      screen.current = { ...screen.current, presentation: 'kinds-diamond' };
+    }),
+  };
+  const { state, call, chat } = fixture(screen);
+  const desk = chat();
+  const reply = await desk.send('select');
+  expect(screen.afterCommit).toHaveBeenCalledOnce();
+  expect(state.cursor).toBe('s2');
+  expect(call).toHaveBeenCalledOnce();
+  expect(reply.transcript.at(-1)).toMatchObject({ role: 'error', text: expect.stringContaining('dashboard changed') });
+  const fresh = await desk.send('what changed?');
+  expect(fresh.transcript.at(-1)).toMatchObject({ role: 'analyst', text: 'Done' });
+  expect(call).toHaveBeenCalledOnce();
 });

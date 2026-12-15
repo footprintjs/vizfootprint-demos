@@ -26,21 +26,25 @@ export type MapStore = ReturnType<typeof mapStore>;
  * reporting areas have no geometry. Do not turn a blank into a measured zero. */
 export function mapLeader({ rows, regions }: NndssMapFrame): Leader | null {
   const shapes = new Set(regions);
+  if (shapes.size !== regions.length) return null;
   const seen = new Set<string>();
+  let displayed = 0;
   let name = '';
   let count = 0;
   let tied = false;
   for (const entry of rows) {
-    if (!shapes.has(entry.region) || entry.value <= 0) continue;
+    if (!shapes.has(entry.region)) continue;
     if (seen.has(entry.region) || !Number.isSafeInteger(entry.value)) return null;
     seen.add(entry.region);
+    if (entry.value <= 0) continue;
+    displayed++;
     if (entry.value > count) {
       name = entry.region;
       count = entry.value;
       tied = false;
     } else if (entry.value === count) tied = true;
   }
-  return name ? { name, count, tied, displayed: seen.size, total: shapes.size } : null;
+  return name ? { name, count, tied, displayed, total: shapes.size } : null;
 }
 
 /** Only the mounted map knows which selections reached it. A disease on an

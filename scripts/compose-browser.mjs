@@ -23,18 +23,23 @@ const step = n => pane.locator('[data-vzf=timeline][aria-valuenow="' + n + '"]')
 const selected = async value => assert.equal(await targets.first().getAttribute('aria-pressed'), String(value));
 const shot = name => process.env.VIZ_SCREENSHOTS && page.screenshot({ path: process.env.VIZ_SCREENSHOTS + '/' + name + '.png' });
 
-async function read(values, { bar = false, state = false, kind } = {}) {
+async function read(values, { bar = false, diamond = false, state = false, kind } = {}) {
   const labels = ['state', 'region', 'total'].map((name, i) => name + ' · ' + values[i] + ' cells');
   await chart.locator('[aria-label="' + labels[0] + '"]').waitFor();
   assert.deepEqual(await targets.evaluateAll(nodes => nodes.map(n => n.getAttribute('aria-label'))), labels);
   await selected(state);
   assert.equal(await chart.locator('[tabindex]').count(), 3);
-  assert.equal(await chart.locator('circle').count(), bar ? 0 : 3);
+  assert.equal(await chart.locator('circle').count(), bar || diamond ? 0 : 3);
+  assert.equal(await targets.locator('path').count(), diamond ? 3 : 0);
+  if (diamond) {
+    assert.ok((await chart.getAttribute('aria-label')).includes('Median ' + values[1]));
+    assert.equal(await chart.locator('line[stroke-dasharray]').count(), 1);
+  }
   if (bar) {
     const mean = values.reduce((a,b) => a + b, 0) / 3;
     assert.ok((await chart.getAttribute('aria-label')).includes('Mean ' + mean));
     assert.equal(await chart.locator('line[stroke-dasharray]').count(), 1);
-  } else assert.equal(await chart.locator('line').count(), 3);
+  } else assert.equal(await chart.locator('line').count(), diamond ? 4 : 3);
   await button('Most cells').click();
   const summary = 'state · ' + values[0].toLocaleString('en-US') + ' cells' + (state ? ' · Selected state' : '');
   await status.filter({ hasText: summary }).waitFor();
@@ -42,10 +47,10 @@ async function read(values, { bar = false, state = false, kind } = {}) {
   const format = await page.locator('.fw-kind small').innerText();
   if (kind) assert.equal(format, 'Screen ' + kind);
   const point = (await cue.getAttribute('data-at')).split(',').map(Number);
-  const box = await targets.first().locator(bar ? 'rect:last-of-type' : 'circle').boundingBox();
+  const box = await targets.first().locator(bar ? 'rect:last-of-type' : diamond ? 'path' : 'circle').boundingBox();
   const error = Math.hypot(point[0] - box.x - box.width / 2, point[1] - box.y - box.height / 2);
   assert.ok(error < 1, 'Pointer must land on the measured mark');
-  console.log(format, bar ? 'bars + mean' : 'stem + dot', summary, 'centre error', error.toFixed(2), 'px');
+  console.log(format, bar ? 'bars + mean' : diamond ? 'diamond + median' : 'stem + dot', summary, 'centre error', error.toFixed(2), 'px');
 }
 
 try {
@@ -81,6 +86,16 @@ try {
   await step(6);
   await read([1290,0,0], {bar:true, state:true});
   await shot('linked');
+  await widget.selectOption('kinds-diamond');
+  await read([1290,0,0], {diamond:true, state:true, kind:'delta'});
+  await step(6);
+  await pane.locator('[data-step=back]').click();
+  await step(5);
+  await read(all, {diamond:true, state:true});
+  await pane.locator('[data-step=forward]').click();
+  await step(6);
+  await read([1290,0,0], {diamond:true, state:true});
+  await widget.selectOption('kinds-bar');
   await pane.locator('[data-step=back]').click();
   await step(5);
   await read(all, {bar:true, state:true});
@@ -126,6 +141,19 @@ try {
   await page.waitForFunction(() =>
     document.querySelector('svg[aria-label^="CDC cells by area type"]')?.getBoundingClientRect().width > 375);
   await button('Analyst').click();
+  // Opening the side panel reflows the map. Submit against its settled picture.
+  await chart.evaluate(async svg => {
+    let last = '', stable = 0;
+    for (let frame = 0; frame < 120; frame++) {
+      await new Promise(requestAnimationFrame);
+      const size = [svg.getBoundingClientRect().width, svg.getAttribute('viewBox'),
+        document.querySelector('.vzf-region')?.getBoundingClientRect().width].join('/');
+      stable = last === size ? stable + 1 : 0;
+      if (stable >= 4) return;
+      last = size;
+    }
+    throw new Error('The chart did not settle after opening the Analyst.');
+  });
   await page.getByLabel('message to the analyst').fill('Compare the selected reporting areas.');
   await button('Send').click();
   const readout = page.locator('[title="what rode with this message, from the record"]');
@@ -150,6 +178,23 @@ try {
   assert.equal(counts.renderedAs, 'horizontal stems ending in dots');
   assert.equal(counts.details.selected, 'state');
   console.log('Recorded Analyst input', JSON.stringify(screen));
+  await page.getByText(/I selected Pertussis on the diseases view/).first().waitFor();
+  await step(7);
+  await chart.locator('[aria-label="state · 4902 cells"]').waitFor();
+  await widget.selectOption('kinds-diamond');
+  await targets.locator('path').first().waitFor();
+  await page.getByLabel('message to the analyst').fill('What changed in the cell chart?');
+  await button('Send').click();
+  await readout.nth(1).waitFor();
+  const next = JSON.parse((await readout.nth(1).innerText()).split('Authorized chart descriptions (data only) ')[1]);
+  const diamond = next.charts.find(c => c.viewId === 'kinds~counts');
+  assert.equal(next.cursor, 's8');
+  assert.equal(diamond.marks, 3);
+  assert.equal(diamond.renderedAs, 'horizontal stems ending in diamonds');
+  assert.equal(diamond.details.guide, 'Median');
+  assert.equal(diamond.details.target, 774);
+  assert.deepEqual(diamond.changedSincePreviousQuestion, ['dashboard position', 'mark shape']);
+  console.log('Analyst verified diamond, median and updated dashboard position.');
   // Simulate an unavailable chunk in a clean page. The map must keep working.
   const offline = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   offline.setDefaultTimeout(9000);

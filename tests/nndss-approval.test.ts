@@ -79,3 +79,29 @@ it('retains the picture check after a read, a bookmark, a refusal and an unchang
   await expect(checked.port.call('viz.dispatch', { verb: 'select' })).rejects.toThrow(/dashboard changed/);
   expect(call).toHaveBeenCalledTimes(4);
 });
+
+it('does not dispatch the same map selection twice after a confirmed result on this turn', async () => {
+  const {checked, call, approve} = fixture(true);
+  const pick = {verb:'select', viewId:'map', field:'jurisdiction', value:'Ohio'};
+  checked.begin();
+  await checked.port.call('viz.dispatch', pick);
+  await checked.port.call('viz.whats_here');
+  const repeat = () => checked.port.call('viz.dispatch', {...pick, intent:'Reconfirm', asOf:'b'});
+  expect(await repeat()).toMatchObject({ok:false, reason:'ALREADY_SELECTED'});
+  expect(approve).toHaveBeenCalledOnce();
+  expect(call).toHaveBeenCalledTimes(2);
+  checked.begin();
+  expect(await repeat()).toMatchObject({ok:true});
+  expect(approve).toHaveBeenCalledTimes(2);
+});
+
+it('permits a distinct pick and forgets a prior pick after another commit', async () => {
+  let id = 0;
+  const current = () => 's' + id;
+  const call = vi.fn(async () => ({ok:true, commit:{id:'s' + (++id)}}));
+  const {port} = checkedPort({tools: () => [], call}, current, new AbortController().signal, () => true);
+  for (const value of ['Ohio','Florida','Ohio']) {
+    expect(await port.call('viz.dispatch', {verb:'select', viewId:'map', field:'jurisdiction', value})).toMatchObject({ok:true});
+  }
+  expect(id).toBe(3);
+});

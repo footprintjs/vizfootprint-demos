@@ -41,7 +41,7 @@ export function StaticNndssDesk({ booted, sheet, toolbar, active = true, framewo
     const cells = useNndssCells(desk, area ? {
       ...data,
       renderArea: props => <Suspense fallback={<span role="status">Loading chart…</span>}>
-        <AreaPlot {...props} assistant={sheet.assistant} bars={companion === 'kinds-bar'} />
+        <AreaPlot {...props} assistant={sheet.assistant} chart={companion} />
       </Suspense>,
     } : data);
     return compareCharts(cells, displayed);
@@ -76,7 +76,7 @@ export function StaticNndssDesk({ booted, sheet, toolbar, active = true, framewo
       }}
       story={{ declared: rows.declared?.dashboard, author: 'the desk', emptyNote: 'No bookmarks named on this lineage yet — name a bookmark in the time strip and it becomes a section here.' }}
       // The analyst shares the chart session, including its commit history.
-      aside={[{ id: 'analyst', label: '🧭 Analyst', title: 'Analyst', render: (projection) => !active ? <p>Activate this sheet to ask a question.</p> : <BrowserAnalyst assistant={sheet?.assistant} map={store} companion={displayed} key={sdk} sdk={sdk} surface={surface} desk={projection} /> }]}
+      aside={[{ id: 'analyst', label: '🧭 Analyst', title: 'Analyst', render: (projection) => !active ? <p>Activate this sheet to ask a question.</p> : <BrowserAnalyst assistant={sheet?.assistant} map={store} companion={displayed} presentation={companion} key={sdk} sdk={sdk} surface={surface} desk={projection} /> }]}
       reports={(desk, own) => [
         {
           id: 'grammar',

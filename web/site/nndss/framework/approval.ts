@@ -18,8 +18,19 @@ function decide(name: string, input: Input, approve: Request) {
   return description.length <= 650 && approve('Allow ' + name + ' on this dashboard?\n' + description);
 }
 
+// A repeat should not add a step or ask twice for approval. Compare typed
+// targets after a confirmed commit, ignoring a rephrased intent or fresh asOf.
+function pointKey(name: string, input: Input) {
+  const { verb, viewId, field, value } = input;
+  if (name !== 'viz.dispatch' || verb !== 'select' || typeof viewId !== 'string' ||
+      typeof field !== 'string' || 'seed' in input || 'values' in input) return;
+  if (typeof value === 'string' || typeof value === 'boolean' || Number.isFinite(value))
+    return JSON.stringify([viewId, field, value]);
+}
+
 export function checkedPort(source: VizToolsPort, cursor: () => At, signal: AbortSignal, approve?: Request, stable: () => boolean = () => true) {
   let expected = cursor();
+  let confirmedPoint: string | undefined;
   let initialPicture: (() => boolean) | undefined;
   const current = () => !signal.aborted && stable() && cursor() === expected && (!initialPicture || initialPicture());
   const check = () => {
@@ -29,6 +40,9 @@ export function checkedPort(source: VizToolsPort, cursor: () => At, signal: Abor
     tools: () => source.tools(),
     async call(name, input = {}, ctx) {
       check();
+      const target = pointKey(name, input as Input);
+      if (target && target === confirmedPoint)
+        return { ok: false, reason: 'ALREADY_SELECTED', detail: 'This point was selected earlier this turn. No new step was added.' };
       if (approve && !decide(name, input as Input, approve))
         return { ok: false, reason: 'DECLINED', detail: 'This action was not approved. Nothing changed.' };
       check();
@@ -39,6 +53,7 @@ export function checkedPort(source: VizToolsPort, cursor: () => At, signal: Abor
       if (id?.trim() && id !== expected && id === cursor() &&
           ['viz.dispatch', 'viz.declare_analysis', 'viz.propose_chart'].includes(name)) {
         expected = id;
+        confirmedPoint = target;
         initialPicture = undefined;
       }
       check();
@@ -48,6 +63,7 @@ export function checkedPort(source: VizToolsPort, cursor: () => At, signal: Abor
   function begin(matchesPicture?: () => boolean) {
     signal.throwIfAborted();
     expected = cursor();
+    confirmedPoint = undefined;
     initialPicture = matchesPicture;
     check();
   }

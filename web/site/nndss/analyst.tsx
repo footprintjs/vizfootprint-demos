@@ -12,17 +12,18 @@ import { sdks, type Sdk } from './framework/port.js';
 
 import type { MapStore } from './framework/map.js';
 
-type Props = { assistant?: WorkspaceSheetAssistant; map: MapStore; surface: NndssSurface; desk: DeskProjection; sdk: Sdk; companion: string };
+type Props = { assistant?: WorkspaceSheetAssistant; map: MapStore; surface: NndssSurface; desk: DeskProjection; sdk: Sdk; companion: string; presentation: string };
 
-export function BrowserAnalyst({ assistant, map, surface, desk, sdk, companion }: Props): JSX.Element {
+export function BrowserAnalyst({ assistant, map, surface, desk, sdk, companion, presentation }: Props): JSX.Element {
   const [live, setLive] = useState(false);
   const [host, setHost] = useState<AnalystHost>();
   const [cleanup, setCleanup] = useState('');
   const model = localModel();
-  const screen = useRef({ companion, readOnly: desk.readOnly });
+  // The area charts share the 'kinds' address. A style switch still changes the screen.
+  const screen = useRef({ companion, presentation, readOnly: desk.readOnly });
   useLayoutEffect(() => {
-    screen.current = { companion, readOnly: desk.readOnly };
-  }, [companion, desk.readOnly]);
+    screen.current = { companion, presentation, readOnly: desk.readOnly };
+  }, [companion, presentation, desk.readOnly]);
   useLayoutEffect(() => {
     const controller = new AbortController();
     const chat = chatSession(surface, sdk, live, controller.signal, () => screen.current, map, assistant);
