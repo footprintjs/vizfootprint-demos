@@ -39,7 +39,23 @@ goal.commit({
 
 let chart: ReturnType<Renderer> | undefined
 let read: Read | undefined
-// Renderer-owned draws (e.g. a resize) can retire a mark even when its value is unchanged.
+let drawing = false
+let needsFull = false
+// Availability alone misses redraws that only change a value or an axis.
+// Observe the same committed frames the assistant receives, including recovery.
+function watchMarks(viewId: string) {
+  const screen = marks(viewId)
+  return {
+    attach: screen.attach,
+    changed() {
+      screen.changed?.()
+      if (chart && !drawing) {
+        connection.invalidate()
+        void refresh()
+      }
+    },
+  }
+}
 connection.onBindings(() => { if (read) void refresh() })
 let ticket = 0
 let selectedEngine: Engine
@@ -59,20 +75,24 @@ const buttons = document.querySelectorAll<HTMLButtonElement>('button[data-engine
 const tick = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
 async function refresh(draw?: () => void, fresh = false) {
   const current = ++ticket
+  needsFull ||= fresh
   retire()
   if (draw) {
     connection.invalidate()
-    draw()
+    drawing = true
+    try { draw() } finally { drawing = false }
   }
   await tick()
   await tick()
   if (current !== ticket) return
-  const result = context.read().omittedCharts ? undefined : await connection.receive(fresh).catch(() => undefined)
+  const result = context.read().omittedCharts ? undefined : await connection.receive(needsFull).catch(() => undefined)
   if (current !== ticket) return
   if (!result) {
+    region.replaceChildren()
     status.textContent = 'Chart unavailable. Read again after it finishes drawing.'
     return
   }
+  needsFull = false
   read = result
   const { picture, structure, packet } = result
   el('structure').textContent = structure.kind === 'full' ? 'Full' : structure.changed.length + ' changed'
@@ -96,15 +116,16 @@ async function choose(engine: Engine) {
   selectedEngine = engine
   const id = ++ticket
   retire()
-  chart?.dispose()
+  const previous = chart
   chart = undefined
+  previous?.dispose()
   for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.engine === engine))
   try {
     const mount = await engines[engine]()
     if (ticket !== id) return
     await refresh(() => {
       chart = mount(el('chart') as HTMLDivElement, adapter =>
-        bindChartContext(context, { viewId: 'sales', marks, adapter }), rows())
+        bindChartContext(context, { viewId: 'sales', marks: watchMarks, adapter }), rows())
     }, true)
   } catch {
     if (selectedEngine === engine) {
