@@ -51,7 +51,7 @@ export async function load(): Promise<Renderer> {
         },
       }
     }))
-    zoom.hidden = false
+    zoom.hidden = rows.length <= 2
     // Use the panel's actual layout instead of a delayed window resize timer.
     const resize = new ResizeObserver(() => {
       const { clientWidth, clientHeight } = container
@@ -61,8 +61,10 @@ export async function load(): Promise<Renderer> {
     })
     resize.observe(container)
     return {
-      update(next) {
+      update(next, options) {
         binding.invalidate()
+        if (options?.resetZoom && zoomed()) axis.setExtremes(undefined, undefined, false, false)
+        zoom.hidden = next.length <= 2
         axis.setCategories(next.map(row => row.name), false)
         chart.series[0]!.setData(next.map(row => row.value), false)
         chart.redraw(false)

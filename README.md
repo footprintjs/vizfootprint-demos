@@ -16,6 +16,13 @@ The [four renderer examples](web/site/recipes/binding/README.md) run the
 same local assistant tools without a model call. They use sample orders.
 Highcharts loads from jsDelivr only when selected.
 
+[Try History Binding](https://footprintjs.github.io/vizfootprint-demos/recipes/binding/?history)
+with the same four renderers. Choose **East & West**, then **Scripted agent · Below goal**.
+Go **Back** and select **West & South**. The **Path** menu now takes you
+between two different versions of step 3. Match each step's ID to the
+assistant's context update, or open **Explore earlier steps** to read the
+current path two records at a time. [How replay works](web/site/recipes/binding/README.md#history-binding).
+
 ## Explore 37 custom charts
 
 [Open the chart catalog](https://footprintjs.github.io/vizfootprint-demos/recipes/catalog/).
@@ -388,7 +395,7 @@ The separate legacy Analyst and Lens keep their own compatible engine.
 git clone https://github.com/footprintjs/vizfootprint.git
 git clone https://github.com/footprintjs/storydeck.git
 git clone https://github.com/footprintjs/vizfootprint-demos.git vizfootprint-demo
-git -C vizfootprint checkout 941789d0fce5da7121c622c6c98b9a86465ecaf2
+git -C vizfootprint checkout a90ea0cad10e4223016688e9393de008f3f4240f
 git -C storydeck checkout 246d187467d8ca9d20e94b9901f5ad06faf104f9
 cd vizfootprint && npm ci && npm run build && npm run build:ui && npm run build -w vizfootprint-studio
 cd ../storydeck && npm install

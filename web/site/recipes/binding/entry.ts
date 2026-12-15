@@ -1,8 +1,8 @@
 import 'vizfootprint-ui/styles.css'
 import './style.css'
-import { bindChartContext, expectDashboardCharts } from 'vizfootprint-ui/binding'
+import { bindChartContext, expectDashboardCharts, setDashboardPosition } from 'vizfootprint-ui/binding'
 import { connectScreen, type Read } from '../screenConnection'
-import type { Renderer } from './model'
+import type { Renderer, Row } from './model'
 
 const embedded = window.self !== window.top
 if (embedded) document.body.classList.add('embedded')
@@ -20,7 +20,8 @@ const status = el('screen-status')
 const point = el('point') as HTMLButtonElement
 const orders = ['East', 'West', 'South', 'North'].map((name, i) => ({ name, value: [19, 34, 23, 42][i]! }))
 let north = true
-const rows = () => north ? orders : orders.slice(0, 3)
+let replay: { rows: readonly Row[]; cursor: string | null } | undefined
+const rows = () => replay?.rows ?? (north ? orders : orders.slice(0, 3))
 
 const connection = connectScreen('sample-orders', [
   { viewId: 'goal', title: 'Regional goal', field: 'goal', unit: 'orders' },
@@ -80,7 +81,10 @@ async function refresh(draw?: () => void, fresh = false) {
   if (draw) {
     connection.invalidate()
     drawing = true
-    try { draw() } finally { drawing = false }
+    try {
+      draw()
+      if (replay) setDashboardPosition(context, { dataVersion: 'sample-orders-v1', cursor: replay.cursor })
+    } finally { drawing = false }
   }
   await tick()
   await tick()
@@ -172,4 +176,31 @@ point.onclick = async () => {
   status.dataset.pointed = String(shown)
   point.disabled = region.disabled = false
 }
-void choose('d3')
+
+async function startReplay() {
+  const mode = el('mode') as HTMLAnchorElement
+  mode.href = './'
+  mode.textContent = 'Try Context Binding →'
+  const guide = el('guide') as HTMLAnchorElement
+  guide.href = 'https://github.com/footprintjs/vizfootprint/tree/main/ui/src/history'
+  guide.textContent = 'History guide ↗'
+  document.title = 'History Binding · VizFootprint'
+  document.querySelector('h1')!.textContent = 'History Binding'
+  document.querySelector('p')!.textContent = 'Choose East & West, then ask the scripted agent to show regions below goal. Go back and choose West & South to explore a second path.'
+  el('filter').hidden = el('change').hidden = true
+  el('forget').textContent = 'Read full context'
+  for (const button of buttons) button.disabled = true
+  try {
+    const { followOrders } = await import('./historyPanel')
+    await followOrders(orders, async (next, cursor) => {
+      replay = { rows: next, cursor }
+      if (chart) await refresh(() => chart!.update(next, { resetZoom: true }))
+      else if (!selectedEngine) await choose('d3')
+    })
+    for (const button of buttons) button.disabled = false
+  } catch {
+    status.textContent = 'Could not open the local session. Reload this page to try again.'
+  }
+}
+if (new URLSearchParams(location.search).has('history')) void startReplay()
+else void choose('d3')

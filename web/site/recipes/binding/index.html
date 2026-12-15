@@ -7,7 +7,7 @@
 </head>
 <body>
   <main>
-    <nav><a href="../../">← VizFootprint gallery</a><a href="https://github.com/footprintjs/vizfootprint/tree/main/ui/src/binding">Adapter guide ↗</a></nav>
+    <nav><a href="../../">← VizFootprint gallery</a><a id="mode" href="?history">Try History Binding →</a><a id="guide" href="https://github.com/footprintjs/vizfootprint/tree/main/ui/src/binding">Adapter guide ↗</a></nav>
     <h1>One dashboard, four renderers</h1>
     <p>Change the data, then point to a region. Inspect what a dashboard assistant receives after each draw.</p>
     <div class="engines" role="group" aria-label="Chart renderer">
@@ -15,6 +15,22 @@
       <button data-engine="echarts">ECharts</button><button data-engine="highcharts">Highcharts</button>
     </div>
     <small>Highcharts loads from jsDelivr when selected. The other renderers load from this site.</small>
+    <section id="history" aria-labelledby="history-title" hidden>
+      <div class="actions">
+        <h2 id="history-title">Session history</h2>
+        <span id="position" role="status"></span>
+        <button id="back">← Back</button><button id="forward">Forward →</button>
+        <label>Path <select id="paths"></select></label>
+      </div>
+      <div id="steps" role="group" aria-label="Jump to a step"></div>
+      <div class="actions" role="group" aria-label="Replace the current selection">
+        <strong id="filter-label">Apply a filter</strong>
+        <button id="all">All regions</button><button id="east-west">East &amp; West</button>
+        <button id="west-south">West &amp; South</button><button id="agent">Scripted agent · Below goal</button>
+      </div>
+      <small id="hint"></small>
+      <div id="refusal" role="alert"></div>
+    </section>
     <div class="grid">
       <section>
         <h2>Orders by region</h2>
@@ -36,6 +52,7 @@
       </section>
     </div>
     <details><summary>Inspect the last context update</summary><pre id="packet"></pre></details>
+    <details id="history-reader" hidden><summary>Explore earlier steps</summary><div id="history-page"></div></details>
     <footer>Sample orders · The buttons call the local assistant tools directly. No model or API key required.</footer>
   </main>
   <script type="module" src="./entry.ts"></script>

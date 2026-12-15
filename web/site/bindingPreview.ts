@@ -1,7 +1,7 @@
 // Keep the gallery light. Mount the full example only while it is open.
 const button = document.querySelector<HTMLButtonElement>('#binding button')!
 const preview = document.getElementById('live-binding')!
-const link = document.querySelector<HTMLAnchorElement>('#binding a')!
+const link = document.querySelector<HTMLAnchorElement>('#binding .binding-links a')!
 let observer: ResizeObserver | undefined
 
 button.onclick = () => {

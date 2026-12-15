@@ -20,3 +20,34 @@ The inspector refreshes on each committed draw so you can watch the packets chan
 Follow the [repository setup](../../../../README.md) to build the site. Run `npm run gallery:check` to exercise all four renderers in Chromium. The [browser check](../../../../scripts/binding-browser.mjs) compares the visible pointer ring with the rendered SVG element and checks refusal after the element becomes hidden.
 
 The public demo requests the pinned Highcharts script from jsDelivr with an integrity check when you choose Highcharts. Local browser tests serve the same bytes from the installed package. Check the applicable [Highcharts terms](https://www.highcharts.com/license) for your use.
+
+## History Binding
+
+[Replay the orders dashboard](https://footprintjs.github.io/vizfootprint-demos/recipes/binding/?history).
+Select **East & West**, then **Scripted agent · Below goal**. Each choice replaces
+the current filter. The local agent asks for all regions below 40 orders, so
+South joins East and West. Go **Back**, try **Forward**, then go **Back** again
+and choose **West & South**. Use **Path** to switch between the original and
+the new result. The two third steps have different IDs.
+
+The [history panel](historyPanel.ts) loads only in this mode. A real local
+Viz session starts with a system selection of all four regions. Separate
+user and agent views write to that same session. `historyActions(view)`
+requests each move and `timeTravelOf(view.getState())` supplies the steps,
+cursor and writers. The controls display refusals from the session.
+
+On each accepted move, `session.viewQuery({})` reads the filtered rows.
+The [page](entry.ts) redraws the chosen chart and calls `setDashboardPosition`
+with the stable sample version and the confirmed step ID. Open **Inspect the
+last context update** to compare `descriptions.cursor` with the displayed ID.
+Pointing, resizing, switching renderers and Highcharts zoom leave the path
+alone. Moving to another step resets the local zoom.
+
+Open **Explore earlier steps** to load [the reader](earlier.ts). It uses
+`openHistoryPages` from `vizfootprint/session` to read the current step
+and its ancestors two at a time. The timeline itself uses the session view's
+full in-memory history. Reloading the demo starts a new session.
+
+The [history browser check](../../../../scripts/binding-history.mjs) runs
+under `npm run gallery:check` and compares the chart, assistant receipts
+and cursor across all four renderers and both paths.
