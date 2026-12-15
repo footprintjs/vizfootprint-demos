@@ -275,7 +275,7 @@ describe.skipIf(CHROME !== undefined && !existsSync(CHROME))('the protein desk f
           (id) => {
             const el = document.querySelector(`[data-chart="${id}"]`);
             const drawn = Math.round(el?.querySelector('.vzf-chart-frame')?.getBoundingClientRect().height ?? 0);
-            const texts = el?.querySelectorAll('svg text').length ?? 0;
+            const texts = el?.querySelectorAll('svg text:not(.vzf-brush-help[display="none"])').length ?? 0;
             return drawn > 0 && (drawn < 170 ? texts === 0 : texts > 0);
           },
           RAMA_VIEW,
@@ -286,9 +286,17 @@ describe.skipIf(CHROME !== undefined && !existsSync(CHROME))('the protein desk f
           const frame = el?.querySelector('.vzf-chart-frame');
           const dots = [...(el?.querySelectorAll('circle.vzf-dot') ?? [])];
           const tops = dots.map((d) => d.getBoundingClientRect().top);
+          // Keyboard instructions are linked from the brush even when no axes fit.
+          // Only that hidden instruction is exempt from the no-visible-text rule.
+          const help = el?.querySelector('svg text.vzf-brush-help');
+          const brush = el?.querySelector('.vzf-brush-start');
           return {
+            brushHelp: help?.textContent?.trim(),
+            described: !!help && !!help.id && brush?.getAttribute('aria-describedby') === help.id,
+            hidden: !!help && getComputedStyle(help).display === 'none' && help.getClientRects().length === 0,
+            visibleTicks: [...(el?.querySelectorAll('svg text.vzf-tick') ?? [])].filter((tick) => tick.getClientRects().length > 0).length,
             drawn: Math.round(frame?.getBoundingClientRect().height ?? 0),
-            texts: el?.querySelectorAll('svg text').length ?? 0,
+            texts: el?.querySelectorAll('svg text:not(.vzf-brush-help[display="none"])').length ?? 0,
             marks: dots.length,
             band: dots.length < 2 ? 0 : Math.round(Math.max(...tops) - Math.min(...tops)),
           };
@@ -309,8 +317,16 @@ describe.skipIf(CHROME !== undefined && !existsSync(CHROME))('the protein desk f
         expect(now.band).toBeGreaterThan(40);
         // at 1280 the pane is under the threshold and draws none; at 1440 it is
         // over it and draws its own axes — the same rule, two answers
-        if (pane.drawn < 170) expect(texts).toBe(0);
-        else expect(texts).toBeGreaterThan(0);
+        expect(now.brushHelp).toBeTruthy();
+        expect(now.described).toBe(true);
+        expect(now.hidden).toBe(true);
+        if (pane.drawn < 170) {
+          expect(texts).toBe(0);
+          expect(now.visibleTicks).toBe(0);
+        } else {
+          expect(texts).toBeGreaterThan(0);
+          expect(now.visibleTicks).toBeGreaterThan(0);
+        }
       });
 
       it('KEEPS EVERY COUNT the deleted facts band used to carry, on the cards themselves', async () => {

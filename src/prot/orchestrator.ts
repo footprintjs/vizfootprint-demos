@@ -46,7 +46,7 @@
  * makes the narrative readable — a sentence about `interactionPairs` rather
  * than about an object nobody can print.
  */
-import { flowChart } from 'footprintjs';
+import { flowChart } from 'viz-engine';
 import type { InteractionSession } from 'vizfootprint/agent';
 import type { Cause } from 'vizfootprint/cause';
 import { ANNOTATION_ACT, CONSERVATION_ACT, CONTACTS_ACT, PAIRS_ACT, PROT_STAGES, SURFACE_ACT, type AnnotationOutput, type ConservationOutput, type ContactsOutput, type PairsOutput, type SurfaceOutput } from './analyses.js';
@@ -130,7 +130,12 @@ export async function landAct(session: InteractionSession, act: string, intent: 
     const answer = await session.declareAnalysis(act, { cause: causeFor(intent) });
     const materialized = answer.materialized ?? [];
     if (!answer.result.ok) {
-      const why = answer.result.reason === 'unavailable' ? `the rows could not be read: ${answer.result.rejection.detail ?? answer.result.rejection.reason}` : `${answer.result.reason} at ${String(answer.result.n)} rows`;
+      const result = answer.result;
+      const why = result.reason === 'guard-failed'
+        ? result.detail
+        : result.reason === 'unavailable'
+          ? `the rows could not be read: ${result.rejection.detail ?? result.rejection.reason}`
+          : `${result.reason} at ${String(result.n)} rows`;
       return { commit: answer.commit?.id ?? null, refusal: `act "${act}" landed nothing — ${why}`, materialized, output: null };
     }
     // A LANDED RESULT CAN STILL CARRY A GAP, and this is the one place that
@@ -188,7 +193,7 @@ interface StageSummary {
  * shared between two sessions would be a chart pointing at the wrong one.
  */
 export async function runProtStages(session: InteractionSession, watch?: ProtRunWatch): Promise<ProtRun> {
-  const { narrative } = await import('footprintjs/recorders');
+  const { narrative } = await import('viz-engine/recorders');
   /**
    * What the stages produced, gathered OUTSIDE the chart's state — see the file
    * header: the summaries go on the trace, the rows come back to the caller. A

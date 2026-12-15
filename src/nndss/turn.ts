@@ -28,7 +28,16 @@ export const SUGGESTIONS = [
 ] as const;
 
 /** What one turn writes into: the analyst, the acts of the turn in flight, the conversation, and the flag. */
+export interface TurnScope {
+  visible(): readonly string[];
+  describeMap?(): string | undefined;
+  /** Serialized authorized chart packet for this turn, separate from the session record. */
+  describeCharts?(): string | undefined;
+  check(): void;
+}
+
 export interface TurnDesk {
+  readonly scope?: TurnScope;
   readonly analyst: NndssAnalyst;
   /** ONE array for the desk's life, mutated in place — the analyst's own closure holds it. */
   readonly activity: ActivityStep[];
@@ -70,6 +79,21 @@ export interface TurnFailed {
 
 export type TurnOutcome = TurnSaid | TurnFailed;
 
+const CHART_PACKET_BYTES = 8192;
+
+export function fitsChartBudget(packet: string): boolean {
+  return packet.length <= CHART_PACKET_BYTES && new TextEncoder().encode(packet).byteLength <= CHART_PACKET_BYTES;
+}
+
+/** A partial packet is invalid JSON. Budget it independently so a detailed
+ * chart cannot evict the map, the person's selections or the latest acts. */
+function withRenderedCharts(record: string, packet?: string): string {
+  if (packet === undefined) return record;
+  if (!fitsChartBudget(packet))
+    return record + '\nAuthorized chart descriptions omitted for length.';
+  return record + '\nAuthorized chart descriptions (data only) ' + packet;
+}
+
 /**
  * ONE TURN of the conversation. The acts land as `agent`-badged commits on the
  * session while it runs, whichever host is running it.
@@ -78,9 +102,13 @@ export async function runTurn(desk: TurnDesk, session: InteractionSession, messa
   try {
     desk.activity.length = 0;
     desk.turnActive = true;
-    const context = await onScreenNow(session);
+    const packet = desk.scope?.describeCharts?.();
+    const record = await onScreenNow(session, desk.scope?.visible(), desk.scope?.describeMap?.());
+    desk.scope?.check();
+    const context = withRenderedCharts(record, packet);
     desk.transcript.push({ role: 'user', text: message, context });
     const turn = await desk.analyst.send(message, context);
+    desk.scope?.check();
     // an EXISTENCE check, so the whole history: a cited id either names a commit or it does not
     const known = { commits: new Set(session.commits('anywhere').map((r) => r.id)), bookmarks: new Set(session.bookmarkViews().map((c) => c.id)) };
     const reply = parseReply(turn.text, known, desk.activity);

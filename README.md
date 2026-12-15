@@ -1,17 +1,81 @@
 # vizfootprint-demo — public data, provenance-first
 
-[vizfootprint](https://github.com/footprintjs/vizfootprint) on a real public dataset: the CDC's weekly
-notifiable-disease tables (NNDSS), reproduced as a dashboard whose every
-interaction is a commit, whose agent proposals are gated, and whose empty
-cells keep their kind — with the interaction grammar on screen.
+Explore [CDC weekly disease reports](https://footprintjs.github.io/vizfootprint-demos/nndss/?example=period) and [UAE higher education](https://footprintjs.github.io/vizfootprint-demos/education/explore/) with [VizFootprint](https://github.com/footprintjs/vizfootprint). Confirmed selections
+become replayable steps. Previews are temporary, agent proposals need approval,
+and empty cells keep their reported meaning.
 
-This repo is a **consumer**, not a showcase: it exists to exercise the
-library's seams on data nobody here authored. What it proves, it proves
-on CDC's own bytes.
+## Try nine map examples
+
+Choose **Map examples** in the gallery or visit `nndss/?example=counts` on the local demo site.
+With Pertussis selected, try this short investigation.
+
+1. In [Reporting period](https://footprintjs.github.io/vizfootprint-demos/nndss/?example=period), preview 2025 and press Enter. The map and list update together.
+2. In [Saved finding](https://footprintjs.github.io/vizfootprint-demos/nndss/?example=replay), pick Ohio and save its count. Switch to 2026, then reopen the finding to return to 2025.
+3. Press Home on the history rail. In [Group preview](https://footprintjs.github.io/vizfootprint-demos/nndss/?example=groups), focus the last bin. Ohio and Florida light up. Press Enter to filter the list.
+
+Use the tabs to keep the same session. The links open fresh sessions.
+[All nine examples](web/site/nndss/maps/README.md) also cover region counts, multi-selection,
+overlays, zoom and replay, spatial filters and size-based execution.
+
+Run `npm run maps:page` to build a portable `dist/maps/index.html` with the same map controls
+and all 15 diseases. Use matching VizFootprint 9.4.0 packages for the geographic and composition APIs.
+
+## Try the same dashboard in five frameworks
+
+[Open the CDC demo](https://footprintjs.github.io/vizfootprint-demos/nndss/).
+Start in **AgentFootprintJS (native)** to run a scripted AgentFootprint agent, or open
+[Strands Agents](https://footprintjs.github.io/vizfootprint-demos/nndss/?sdk=strands),
+[LangChain](https://footprintjs.github.io/vizfootprint-demos/nndss/?sdk=langchain),
+[LangGraph](https://footprintjs.github.io/vizfootprint-demos/nndss/?sdk=langgraph) or
+[Mistral](https://footprintjs.github.io/vizfootprint-demos/nndss/?sdk=mistral).
+
+1. Choose **Compare map** to highlight the highest count among colored regions. This leaves the time bar at its current step.
+2. Choose a disease bar. Compare again to see how the result changes. Only the current map supplies counts.
+3. Switch frameworks. The palette changes, while selection and history stay in place. Each framework starts with a fresh context.
+4. Approve the suggested state to add a step. Use Back and Forward to replay it. Choose **Weekly totals** to see the same selection over time.
+
+The guided example scripts the tool calls against the live local chart. It uses no model or API key. To ask live questions in the Analyst panel, [run the local connector](scripts/local-analyst/README.md). Only the local Node process needs an Anthropic key. [Adapter code and checks](frameworks/README.md) · [One shared chart port](web/site/nndss/framework/port.ts) · [Studio themes](web/site/nndss/framework/themes.ts).
+
+The [CDC snapshot](https://data.cdc.gov/NNDSS/NNDSS-Weekly-Data/x9gk-5huc) contains provisional counts. Reporting areas without a matching map shape remain available in the table. A missing report is distinct from zero. These counts do not measure individual risk.
+
+## Try multiple dashboards locally
+
+Use a local Studio build that exports `vizfootprint-studio/workspace`.
+Open the built CDC page at `/vizfootprint-demos/nndss/?workspace=1`.
+Omit the query for the original single dashboard. Both use the same public CDC snapshot.
+
+1. In **Cases**, pick a disease, then **Compare map**. Confirm the suggested region to record a step. Choose **Save map**.
+2. Choose **Split view**, activate **Weekly** and save its map. Each tab keeps its own history. Changing frameworks changes both panes' theme and starts a fresh conversation.
+3. Open **View story (2)** and focus each sentence. The read-only maps use independent colour scales. Only compatible figures get a numeric difference. Returning to the sheets preserves both cursors.
+4. Drag the divider, or focus it and press Left or Right. A narrow screen shows one sheet at a time. Returning to a wider screen restores the pair.
+
+After `npm run site:frameworks` and `SITE_BASE=/vizfootprint-demos/ npm run site:build`, run `node scripts/workspace-browser.mjs` with Playwright Chromium installed. This uses a loopback server and blocks requests to other origins.
+
+Only the active sheet can receive an assistant action. Switching sheets discards pending proposals. Saved figures last until reload. The guided path uses scripted tools. The optional local Analyst sends a fresh description on each turn and reports when that section exceeds 8 KiB.
+
+## Compose a CDC comparison
+
+From **Cases**, choose **Cell counts · dots**. The [chart example](web/site/nndss/workspace/AreaPlot.tsx) loads on demand from `vizfootprint-ui/compose`. It counts CDC reporting cells by area type, including cells without a case count.
+
+1. Press Enter on a dot and switch to **Cell counts · bars and mean**. The selected area type stays on the same history step.
+2. Choose **Cell counts · diamonds and median**. Each custom `Glyph` represents one measured count. The reference line shows the median of all three. Choose **Most cells** to point to the leading area type without changing the selection.
+3. Select Ohio on the map, then use Back and Forward to replay the comparison. The Analyst sees the current mark shape and the new totals. A reply prepared for the previous chart is discarded when you switch styles.
+
+After the Pages build, run `node scripts/compose-browser.mjs` to check the real CDC counts, pointer, mobile layout and replay in Chromium. The test also blocks the chart download in a separate page and verifies that the map stays usable.
+
+## Explore UAE education
+
+[Open the education dashboard](https://footprintjs.github.io/vizfootprint-demos/education/). Select **Map** and **Open full map**. Pick Dubai and add Sharjah with Shift+Enter. Zoom to the selection and step back. The map returns to its original extent while the directory retains both emirates. Three additional records lack an emirate.
+
+The [companion example](https://footprintjs.github.io/vizfootprint-demos/education/explore/) keeps national graduate counts separate from the October 2026 directory. Change the year, preview a group or filter the map by region labels. Those labels represent geographic areas. They cannot locate institutions.
+
+Open **Screen context** under each chart group. Zoom the map, then commit a graduation year. Each group lists only its own changed charts. **Check again** shows whether anything else changed. This preview stays in the browser.
+
+The education pages run locally in the browser. The [library example](https://github.com/footprintjs/vizfootprint/tree/v9.4.0/demo/education) supplies the data and a rules-based guide. Run `npm run education:check` after building the site to exercise the published paths in Chromium.
 
 ## Live: <https://footprintjs.github.io/vizfootprint-demos/>
 
-A static build of all four demos, published from this repo by
+A static build of the four Studio demos and the UAE explorer, published from this repo by
 `.github/workflows/pages.yml` on every push to `main` — no server behind it,
 which is exactly the point; see [Publish it](#publish-it--a-static-site-no-server-at-all)
 for what that costs and what it doesn't.
@@ -92,14 +156,12 @@ for what that costs and what it doesn't.
   the consequence of deferring it (a reader's own gestures land on the same
   record with no strip to walk them) is said in the same breath.
 
-All four run the real dashboard, the real ETL, the real definition — the one
-thing the published pages cannot do unattended is hold a server-side model
-key, so the **analyst** panel asks each visitor for their own (kept in that
-browser only, sent only to Anthropic, and entirely optional — without one the
-scripted turn still runs). Locally, with a server, it can use a key from the
-environment instead; see [Run it](#run-it) and the two laws under
-[`web/README.md`](web/README.md#the-law-one-analyst-two-drivers--and-the-visitors-key-is-the-visitors)
-for the four differences in full.
+The published CDC Analyst runs a scripted conversation in the tab. For
+live questions, [start the local Analyst](scripts/local-analyst/README.md)
+and choose **Analyst → Enable live Claude Haiku**. The Node process holds
+the key. The page never asks for it. Changing frameworks starts a fresh
+chat and keeps your chart history. Use the same question in each tab to
+compare how the tools work.
 
 ## Why NNDSS
 
@@ -124,7 +186,7 @@ by a federal agency. See [`src/nndss/absence.ts`](src/nndss/absence.ts).
 | `web/` | 3, 4, 6 | the front door, the cockpit, the Grammar panel, the jump box, the Analyst panel |
 | `data/prot/` | 1 · data | one wwPDB entry (CC0), the fetch that downloaded it and the provenance record it wrote — the one committed file that is an ARTIFACT rather than a table |
 | `src/prot/` | 1–4 | the PDB atom records → one residue table with every skipped record counted, the declared dashboard (one table, three views, a chart kind the library has never heard of), the surface — plus the ARCHIVE's three doors (`archive.ts`: search, one entry's record, the file; the gate that refuses a size before downloading it) and what this desk cannot say about an entry it was not built with (`entryNotes.ts`: one model only, and a sentence per skipped chain, insertion code and missing interface) |
-| `web/site/` | 3, 4, 6 | the STATIC site: an index and the four desks, each reading its tables over http with no server behind it |
+| `web/site/` | 3, 4, 6 | the STATIC site: an index and the four Studio desks, each reading its tables over http with no server behind it |
 | `web/story/` | 6 | the SINGLE-FILE story page: its entry, its desk, and the captured desk it carries |
 | `scripts/` | — | `story-capture.ts` — the CDC desk's story, off a running server; `exo-capture.ts` — the exoplanet walk, taken IN PROCESS because that demo has no server |
 | `tests/` | — | vitest |
@@ -254,17 +316,21 @@ and the analyst see them.
 
 `package.json` depends on `vizfootprint`, `vizfootprint-ui`,
 `vizfootprint-studio` and `storydeck` through `file:` links to **sibling
-checkouts**. Nothing here resolves from the npm registry, so `npm install` in
-a lone clone will fail — that is not a bug, it is what a `file:` dependency
-means. The library is public; clone it next to this one:
+checkouts**. Use Node 22 or 24. Install the chart packages first. The
+`viz-engine` link shares the engine instance that executes Viz charts.
+The separate legacy Analyst and Lens keep their own compatible engine.
 
-```
+```sh
 git clone https://github.com/footprintjs/vizfootprint.git
 git clone https://github.com/footprintjs/storydeck.git
-git clone <this repo>            # all three side by side, same parent folder
-cd vizfootprint && npm install && npm run build && npm run build:ui && npm run build -w vizfootprint-studio
+git clone https://github.com/footprintjs/vizfootprint-demos.git vizfootprint-demo
+git -C vizfootprint checkout c91dcf2839dff8a4ac505381ea4d19c6c6163d60
+git -C storydeck checkout 246d187467d8ca9d20e94b9901f5ad06faf104f9
+cd vizfootprint && npm ci && npm run build && npm run build:ui && npm run build -w vizfootprint-studio
 cd ../storydeck && npm install
-cd ../vizfootprint-demo && npm install
+cd ../vizfootprint-demo && npm ci --strict-peer-deps
+npm ci --prefix frameworks --strict-peer-deps --ignore-scripts
+npm run site:frameworks
 ```
 
 The parent folder ends up holding `vizfootprint/`, `storydeck/` and
@@ -388,12 +454,11 @@ reads it from GitHub's own `configure-pages` action and passes it as
 `SITE_BASE`, so the deployed site is always mounted at wherever this
 repository actually lives.
 
-`dist/site/` is five pages and 34 MB — 6 MB of code and 28 MB of tables plus
-one 169 KB structure file: an index that offers the four demos, a desk each,
-and `data/` copied in beside them. 2.9 MB of that code is the 3D molecular viewer,
+The build writes the index, dashboard pages, data and lazy framework
+adapters to `dist/site/`. The 3D molecular viewer is needed for the protein page,
 and it is a chunk of its own that only the protein page loads — asserted
 against the built bundle in `tests/prot-site.test.ts`, because a viewer the
-other three desks paid for would be a cost nobody asked them for. There is no server behind it and nothing in it points at one.
+other three desks paid for would be a cost nobody asked them for. The published site runs from static files. Live CDC questions require the optional loopback connector.
 
 **How a desk gets its rows without a server.** The library's source layer is a
 declaration, not a fetch call: a table says a **format**, a **via** and an
@@ -414,14 +479,12 @@ same code the server runs.
 | the desk's session view | `pollingSource('/api/state')` | `sessionSource(session)` |
 | the rows payload | `nndssRows` / `gridRows` / `exoRows` | the same |
 
-**What a reader loses, said rather than degraded.** Each static desk opens
-with the sentence: no **analyst** (it needs a model key and a process to hold
-the conversation), no **durable log** (commits live in the tab and go on
-reload), no **refresh** (the files are what the repository committed). Every
-other act is real — selections, undo, named paths, bookmarks, compare, the
-Sheet, the commit log, the branch map. The served path is not deleted: `npm
-run serve` + `npm run web:dev` is still how the analyst is developed, and both
-paths build from one definition per demo.
+**Static pages.** The tab holds your dashboard history. Reloading reads the
+same snapshot and resets that history. Selections, undo, named paths,
+bookmarks and comparisons use the same sessions as the served version.
+Use the [local connector](scripts/local-analyst/README.md) to ask Claude
+questions on this exact build. The separate development app still runs
+with `npm run serve` and `npm run web:dev`.
 
 **The base is a knob** because GitHub Pages serves a project site at
 `/<repo>/` and a local check serves it at `/`. `SITE_BASE` sets it, Vite
@@ -429,16 +492,11 @@ writes it into `import.meta.env.BASE_URL`, and `web/site/boot.tsx` resolves it
 against the page's own location — which is also why the data files are copied
 to `<base>data/…` rather than referenced by a relative string.
 
-**Continuous integration** does exactly what a person cloning by hand does,
-in the same order: check out `footprintjs/vizfootprint`, `footprintjs/storydeck`
-and this repository **side by side**, `npm install && npm run build && npm
-run build:ui && npm run build -w vizfootprint-studio` in the library, `npm
-install` in storydeck, `npm install && npm run site:build` here, then
-publish `dist/site/`. Nothing resolves from the npm registry, because the
-library is not on it — the two sibling checkouts are pinned to a commit
-each, named in the workflow file, so a change landing on either sibling's
-`main` cannot alter this build
-without a line changing here too.
+**Continuous integration** pins both sibling repositories in
+[the Pages workflow](.github/workflows/pages.yml). It builds the library, installs
+the StoryDeck dependencies, builds the optional SDKs with their own lock, and
+runs the site build at the Pages base path before publishing `dist/site/`.
+The footprint mark is the shared [project asset](https://github.com/footprintjs/agentfootprint/blob/a68019043c76e044c82f7d93b1f324f18a59007a/docs-next/public/footprint-logo-66.webp).
 
 ## Send the desk to somebody — one file, no server
 

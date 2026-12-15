@@ -1,0 +1,119 @@
+/* Map examples live on their own lazy route. Keep these styles inside the example. */
+body:has(.map-lab) { background: #f7f7f5; margin: 0 }
+.map-lab.vzf {
+  --vzf-seq-1: #dae8fa; --vzf-seq-2: #9bbff0; --vzf-seq-3: #588fdb; --vzf-seq-4: #305fb0; --vzf-seq-5: #183873;
+  --vzf-paper: #f7f7f5; --vzf-surface: white; --vzf-line: #dedfdf;
+  --vzf-ink: #17202d; --vzf-ink-soft: #475568; --vzf-ink-faint: #4d5e70;
+  --vzf-brand: #284f95; --vzf-brand-deep: #183873; --vzf-brand-tint: #eaf2ff;
+  --vzf-on-brand: white; --vzf-map-empty: #e3e3e3;
+  color-scheme: light; color: var(--vzf-ink); width: min(94%, 1190px);
+  font: 15px/1.45 system-ui, sans-serif; margin: auto; padding-bottom: 24px;
+}
+.map-lab * { box-sizing: border-box }
+.map-lab :is(p,h1,h2,h3) { margin: 0 }
+.map-lab h1 { font-size: clamp(25px,3vw,36px); letter-spacing: -.045em; line-height: 1.15 }
+.map-lab h2,.map-lab h3 { font-size: 17px; letter-spacing: -.025em }
+.map-lab :is(button,select) { font: inherit; color: inherit; cursor: pointer }
+.map-lab button:disabled { opacity: .5; cursor: default }
+.map-lab :focus-visible { outline: 3px solid #966302; outline-offset: 2px }
+.map-lab a,.map-top button,.map-context button { color: #184a99 }
+.map-head,.map-heading,.map-top,.map-tally,.map-context,.geo-engine-options {
+  display: flex; gap: 8px 14px; align-items: center; flex-wrap: wrap;
+}
+.map-head,.map-heading { justify-content: space-between }
+.map-head { border-bottom: 1px solid #d5d9de; padding: 14px 0; color: var(--vzf-ink-soft); font-size: 14px }
+.map-brand span { letter-spacing: -.6px; color: #626673; font-size: 19px; margin-right: 6px }
+.map-brand b { color: #161a20; box-shadow: inset 0 -4px #ffc700 }
+.map-heading { padding: 20px 0 16px; gap: 16px; align-items: end }
+.map-heading :is(p,label) { color: #485566; font-size: 13px; font-weight: 550; margin-bottom: 4px }
+.map-heading label { width: min(100%, 290px); min-width: 0 }
+.map-heading select {
+  display: block; margin-top: 4px; padding: 8px 12px; border: 1px solid #c7cdd5;
+  background: #fff; border-radius: 8px; color: #17202d; width: 100%; text-overflow: ellipsis;
+}
+.map-lab nav { display: grid; grid-template-columns: repeat(9, minmax(0,1fr)); border-bottom: 1px solid #d3d8dd }
+.map-lab nav button,.geo-engine-options button {
+  font-size: 14px; font-weight: 600; background: transparent; border: none; padding: 10px 4px;
+}
+.map-lab nav button { color: #49596c }
+.map-lab nav button:hover { background: #eeeff1 }
+.map-lab nav [aria-pressed=true] { box-shadow: inset 0 -4px #ffc700; color: #162033; background: #fff }
+.map-lab .map-instruction { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; padding: 12px 0 16px; font-size: 14px; color: #36445a }
+.map-instruction span { flex: 1 1 480px }
+.map-instruction b { color: #244e92; font-size: 13px; font-variant-numeric: tabular-nums }
+.map-panel,.geo-engine {
+  background: white; min-width: 0; padding: 16px; border: 1px solid #dfe3e8;
+  border-radius: 14px; box-shadow: 0 2px 4px #17202d05;
+}
+.map-panels { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(315px,1fr); gap: 16px }
+.map-top h2 { margin-right: auto }
+.map-top button,.map-context button { background: none; font-weight: 600; border: none; padding: 4px 0; font-size: 13px }
+.map-lab [data-picked] { color: #455675; font-size: 14px; margin: 2px 0 9px; min-height: 20px }
+.map-stage { min-height: 100px }
+.map-stage .vzf-map { border-radius: 8px; background: #f5f8fc }
+.map-stage .vzf-region.vzf-selected { stroke: #db4d14; stroke-width: 2.6 }
+.map-stage .vzf-geo-nav,.map-stage .vzf-spatial { gap: 5px; margin-top: 10px }
+.map-stage button.vzf-control,.geo-engine-options button {
+  font-size: 13px; min-height: 32px; padding: 5px 9px; white-space: normal;
+  background: #f6f8fc; border: 1px solid #dee4ec; border-radius: 7px;
+}
+.map-stage button.vzf-control:enabled:hover,.map-stage .vzf-spatial button[aria-pressed=true],
+.geo-engine-options button[aria-pressed=true] { border-color: #4773b6; background: #e6eeff }
+.map-stage .vzf-geo-nav output { font-size: 14px; width: 45px; text-align: center; font-variant-numeric: tabular-nums }
+.map-stage .vzf-spatial input { border: 1px solid #89919d; padding: 5px; border-radius: 6px; max-width: 100% }
+.map-lab .map-note,.map-lab footer,.map-context,.map-tally span { color: #4d5b6f; font-size: 13px }
+.map-lab .map-note { margin-top: 10px }
+.map-lab [role=alert] { color: #962c30 }
+.map-panels aside { display: flex; flex-direction: column }
+.map-tally { border-bottom: 1px solid #e5e7eb; padding: 8px 0; align-items: baseline; column-gap: 9px }
+.map-tally strong { font-size: 28px; letter-spacing: -.04em; font-variant-numeric: tabular-nums }
+#ranked { flex: 1 0 0; height: 0; min-height: 280px; overflow-y: auto; scrollbar-width: thin; padding: 6px 6px 6px 2px }
+#ranked button {
+  display: grid; grid-template-columns: 1fr auto auto; width: 100%; background: transparent;
+  border: none; border-radius: 6px; padding: 7px; gap: 5px 12px; text-align: left; font-size: 14px; align-items: baseline;
+}
+#ranked button:focus-visible { outline-offset: -3px }
+#ranked button:hover { background: #f0f4fa }
+#ranked button[aria-pressed=true] { background: #fff1df }
+#ranked small { color: #586674 }
+#ranked b { font-variant-numeric: tabular-nums }
+#ranked i { grid-column: 1/-1; display: block; background: #3d71bd; border-radius: 4px; height: 5px }
+#ranked [aria-pressed=true] i { background: #db4d14 }
+.map-history { margin-top: 14px; padding: 10px 16px }
+.map-history h2 { font-size: 15px; padding-bottom: 4px }
+.map-context { padding: 10px 14px }
+.map-context strong { color: #183873 }
+.map-context button { margin-left: auto }
+.map-lab footer { border-top: 1px solid #d5d9de; padding: 14px 0 0 }
+.geo-engine { margin-bottom: 14px; font-size: 14px }
+.geo-engine p { margin: 4px 0 10px; color: #40516a }
+.geo-engine-options { gap: 8px; margin-bottom: 12px }
+.geo-engine label { margin-right: 18px }
+.geo-engine output { font-weight: 650; display: inline-block; color: #183873 }
+.map-period { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; align-items: center; margin-bottom: 14px }
+.map-period label { font-weight: 650 }
+.map-period input[type=range] { width: 100%; margin: 10px 0 }
+.map-period small,.map-finding [data-finding] { color: #415376; font-size: 14px }
+.map-finding [data-finding] { font-weight: 600; margin: 8px 0 }
+.map-period [data-annual] svg,.map-lab [data-groups] svg { display: block; width: 100%; max-width: 360px; height: auto }
+.map-lab [data-groups] h3 { margin: 8px 0 2px; font-size: 14px; color: #475568 }
+#ranked [data-vzf-preview] { background: #fff4cb; box-shadow: inset 0 0 0 2px #956a00 }
+@media (max-width: 1050px) {
+  .map-lab nav { grid-template-columns: repeat(3, minmax(0,1fr)) }
+}
+@media (max-width: 880px) {
+  .map-panels { grid-template-columns: minmax(0,1fr) }
+  .map-period { grid-template-columns: minmax(0,1fr) }
+  .map-panel { padding: 12px }
+  .map-heading { padding: 14px 0 8px; gap: 8px }
+  .map-context { padding-inline: 0 }
+}
+@media (max-width: 450px) {
+  .map-head { font-size: 12px }
+  .map-brand span { font-size: 16px }
+  .map-heading label { width: 100% }
+  .map-lab nav button { font-size: 13px }
+  .map-stage button.vzf-control { padding: 5px 7px }
+  .map-history { padding: 8px }
+  .map-lab .map-instruction { min-height: 90px }
+}

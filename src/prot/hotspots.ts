@@ -46,7 +46,7 @@
  * module names no environment variable and would not know one if it saw it.
  */
 import { Agent, defineTool, isPaused, type FindingsLedger } from 'agentfootprint';
-import { flowChart } from 'footprintjs';
+import { flowChart } from 'viz-engine';
 import { mock, type LLMProvider, type LLMRequest, type LLMResponse } from 'agentfootprint/providers';
 import { mockClassifier, type Classifier, type ClassifyRequest, type ClassifyResult } from 'agentfootprint/classify';
 import type { AnalysisDef, AnalysisResult, ColumnsOutput } from 'vizfootprint/analysis';
@@ -66,7 +66,6 @@ import {
   RELATIVE_SASA_COLUMN,
   SASA_COLUMN,
   SURFACE_ACT,
-  libraryChart,
 } from './analyses.js';
 import type { ActOutcome, ProtRun } from './orchestrator.js';
 import { watchTheAsk, type ReportAsk } from './streamReports.js';
@@ -1144,7 +1143,7 @@ export interface HotspotSlot {
 export function hotspotSlot(): HotspotSlot {
   let offered: HotspotAnswered | null = null;
   const slot = {
-    analysis: hotspotsAnalysis(() => offered) as unknown as AnalysisSlot,
+    analysis: hotspotsAnalysis(() => offered),
     offer: (answer: HotspotAnswered): void => void (offered = answer),
     get offered(): HotspotAnswered | null {
       return offered;
@@ -1212,35 +1211,33 @@ function hotspotsAnalysis(answer: () => HotspotAnswered | null): AnalysisDef<rea
         'It is a reading of evidence and not a measurement of the entry: there is no probe to roll and no contact to count here, and two models shown the same ledger may answer differently.',
     },
     build: () =>
-      libraryChart(
-        flowChart<HotspotState>(
-          'Land the model’s ranking, with the fact ids behind every one of them',
-          (scope: { $getArgs(): unknown; $setValue(key: string, value: unknown): void }) => {
-            const args = scope.$getArgs() as HotspotArgs;
-            const byResidue = new Map(args.ranked.map((pick) => [pick.residue, pick]));
-            const counts = { ranked: args.ranked.length, refused: args.refused, served: args.served };
-            scope.$setValue('counts', counts);
-            if (args.ranked.length === 0) {
-              scope.$setValue('refusals', [NO_ANSWER_YET]);
-              return;
-            }
-            scope.$setValue(
-              HOTSPOT_RANK_COLUMN,
-              args.residueKeys.map((key) => byResidue.get(key)?.rank ?? null),
-            );
-            scope.$setValue(
-              HOTSPOT_CITES_COLUMN,
-              args.residueKeys.map((key) => byResidue.get(key)?.cites.join(' ') ?? null),
-            );
-            scope.$setValue(
-              HOTSPOT_REASON_COLUMN,
-              args.residueKeys.map((key) => byResidue.get(key)?.reason ?? null),
-            );
-            scope.$setValue('refusals', []);
-          },
-          'land-the-ranking',
-        ).build(),
-      ),
+      flowChart<HotspotState>(
+        'Land the model’s ranking, with the fact ids behind every one of them',
+        (scope: { $getArgs(): unknown; $setValue(key: string, value: unknown): void }) => {
+          const args = scope.$getArgs() as HotspotArgs;
+          const byResidue = new Map(args.ranked.map((pick) => [pick.residue, pick]));
+          const counts = { ranked: args.ranked.length, refused: args.refused, served: args.served };
+          scope.$setValue('counts', counts);
+          if (args.ranked.length === 0) {
+            scope.$setValue('refusals', [NO_ANSWER_YET]);
+            return;
+          }
+          scope.$setValue(
+            HOTSPOT_RANK_COLUMN,
+            args.residueKeys.map((key) => byResidue.get(key)?.rank ?? null),
+          );
+          scope.$setValue(
+            HOTSPOT_CITES_COLUMN,
+            args.residueKeys.map((key) => byResidue.get(key)?.cites.join(' ') ?? null),
+          );
+          scope.$setValue(
+            HOTSPOT_REASON_COLUMN,
+            args.residueKeys.map((key) => byResidue.get(key)?.reason ?? null),
+          );
+          scope.$setValue('refusals', []);
+        },
+        'land-the-ranking',
+      ).build(),
     toRunInput: (rows): HotspotArgs => {
       const offered = answer();
       return {

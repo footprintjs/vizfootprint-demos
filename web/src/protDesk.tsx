@@ -62,7 +62,6 @@ import {
   Sheet,
   framePad,
   sessionSheetData,
-  themeAttr,
   useSessionView,
   type SessionView,
   type SheetSessionLike,
@@ -110,6 +109,7 @@ import {
   columnTracks,
   dividerFloors,
   dividerValues,
+  markFloor,
   narrowingSaid,
   parseSplit,
   promoteCardLabel,
@@ -1367,6 +1367,10 @@ export function ProtDesk({ view, data, run, outcomes, checks, session, table, ro
    * and it costs nobody else's pane a pixel.
    */
   const wide = slots.strip.flatMap(paneOf);
+  // At the narrowest stop four equal slots left 65 px for each live drawing.
+  // Apply the same plot floor as the rail, plus ChartTile's padding and border.
+  // Scroll just the strip when needed. A thumbnail would disable selection.
+  const stripSlotWidth = markFloor(chartPad).width + 2 * (8 + 1);
   const tall = slots.column.flatMap(paneOf);
   /**
    * AND THE COLUMN'S OWN TRACKS: a pane that DRAWS takes `1fr`, the one that
@@ -1390,7 +1394,6 @@ export function ProtDesk({ view, data, run, outcomes, checks, session, table, ro
     <div
       ref={root}
       className="vzf pw-scope"
-      data-theme={themeAttr(undefined)}
       style={{
         fontFamily: 'var(--pw-font-sans)',
         fontSize: 13,
@@ -1754,7 +1757,12 @@ export function ProtDesk({ view, data, run, outcomes, checks, session, table, ro
             and a page scrollbar narrows the whole instrument by its own width,
             which moves every pane. Measured exactly that way once the strip
             became a grid: a column pane at x=974 came back at x=962. */}
-        <div style={{ gridColumn: 1, gridRow: 3, minWidth: 0, minHeight: 0, overflow: 'hidden', display: 'grid', gap: 10, gridTemplateColumns: `repeat(${String(Math.max(1, wide.length))}, minmax(0, 1fr))`, alignItems: 'stretch' }}>
+        <div style={{
+          gridColumn: 1, gridRow: 3, minWidth: 0, minHeight: 0, overflow: 'auto',
+          display: 'grid', gap: 10, alignItems: 'stretch',
+          gridTemplateColumns: `repeat(${String(Math.max(1, wide.length))}, minmax(${String(stripSlotWidth)}px, 1fr))`,
+          gridTemplateRows: `minmax(${String(floors.strip.far)}px, 1fr)`,
+        }}>
           {wide.map((c) => tile(c, true))}
         </div>
         {/*

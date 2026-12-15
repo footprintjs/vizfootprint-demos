@@ -71,6 +71,12 @@ export async function loadNndssOverHttp(base: string | URL): Promise<{ readonly 
   };
 }
 
+// The map examples need just the weekly cells, without the graph or population tables.
+export async function loadWeeklyOverHttp(base: string | URL) {
+  const { rows } = await carried(base, NNDSS_FILES.snapshot, 'cells', 'csv');
+  return nndssTablesFromRows(rows);
+}
+
 /**
  * The map's shapes. A FeatureCollection is ONE ROW and the declaration says so
  * (`options: { as: 'one-row' }`) — the same words the server's geo door uses.

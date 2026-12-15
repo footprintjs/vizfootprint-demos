@@ -179,7 +179,7 @@ function PageFoot({ booted }: { readonly booted: Booted }): JSX.Element {
                 </>
               )}
               {' '}
-              And one thing that is missing from a PICTURE rather than from the build. <b>The scatter draws no x axis</b>, and that is a refusal rather than an oversight: the chart library labels a scatter&rsquo;s x ticks as whole numbers, so on a 0&hellip;1 score the five ticks at 0, 0.25, 0.5, 0.75 and 1 would read <code style={{ background: 'var(--pw-glass-button)', border: '1px solid var(--pw-rule-button)', borderRadius: 4, padding: '.1rem .3rem' }}>0 0 1 1 1</code> — three of the five naming a value that is not under them. This desk keeps the law its own small panes already keep — <i>an illegible label is not a label</i> — so the axis is left undrawn rather than wrong, and the y axis, which the same library prints unrounded, is drawn in full. <b>The cost, named:</b> an axis title is also that channel&rsquo;s encoding picker, so the scatter&rsquo;s <i>across</i> channel cannot be re-encoded from the picture while this stands; what it shows is in the picture&rsquo;s own full note. The library needs one line for it to come back — the same rounding its line and bar charts already use for their own ticks.
+              <b>Reading the scatter plot.</b> Both axes run from 0 to 1. In a short pane the points stay visible. Enlarge the pane to see the axes and their field pickers.
               {problems.length > 0 && (
                 <>
                   {' '}

@@ -19,7 +19,7 @@
 import type { ReactNode } from 'react';
 import type { GeoFeatureCollection } from 'vizfootprint-ui';
 import { Desk, DeskFigure, type DeskProjection } from 'vizfootprint-studio/desk';
-import type { StoryLens } from 'vizfootprint-ui/story/page';
+import type { StoryLens } from 'vizfootprint-studio/story';
 import { STORY_FIGURE, useNndssCells, type NndssDeskData } from '../src/cells.js';
 import { ABSENCE_FIELD, ABSENCE_STATES } from '../../src/nndss/absence.js';
 import type { NndssTables } from '../../src/nndss/etl.js';

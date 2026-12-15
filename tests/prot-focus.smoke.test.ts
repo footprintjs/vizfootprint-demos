@@ -460,18 +460,50 @@ describe.skipIf(CHROME !== undefined && !existsSync(CHROME))('the stepper respon
       const drawn = await page.evaluate((selector) => {
         const host = document.querySelector(selector);
         if (host === null) return null;
+        const axis = (orient: 'bottom' | 'left') => {
+          const part = host.querySelector(`.vzf-axis-part[data-axis-orient="${orient}"]`);
+          const line = part?.querySelector<SVGLineElement>(':scope > line.vzf-axis');
+          if (!part || !line) throw new Error(`Missing ${orient} axis`);
+          const horizontal = orient === 'bottom';
+          return {
+            lo: horizontal ? line.x1.baseVal.value : line.y2.baseVal.value,
+            hi: horizontal ? line.x2.baseVal.value : line.y1.baseVal.value,
+            ticks: [...part.querySelectorAll<SVGLineElement>(':scope > g > line.vzf-axis')].map((tick) => ({
+              label: tick.parentElement?.querySelector('text.vzf-tick')?.textContent,
+              position: horizontal ? tick.x1.baseVal.value : tick.y1.baseVal.value,
+            })),
+          };
+        };
         return {
-          zero: host.querySelectorAll('line.vzf-zero').length,
-          ticks: [...host.querySelectorAll('text.vzf-tick')].map((t) => t.textContent ?? ''),
+          x: axis('bottom'), y: axis('left'),
+          guides: [...host.querySelectorAll<SVGLineElement>('line.vzf-zero')].map((line) => ({
+            x1: line.x1.baseVal.value, x2: line.x2.baseVal.value,
+            y1: line.y1.baseVal.value, y2: line.y2.baseVal.value,
+          })),
           dots: host.querySelectorAll('circle.vzf-dot').length,
         };
       }, `[data-chart="${RAMA_VIEW}"][data-focused="true"]`);
-      say(`  the backbone-angle plot: ${String(drawn?.zero)} zero lines, ${String(drawn?.dots)} dots, ticks ${(drawn?.ticks ?? []).join('/')}`);
-      // ONE PER AXIS — φ = 0 and ψ = 0, which is what makes a quadrant readable
-      expect(drawn?.zero).toBe(2);
-      expect(drawn?.dots).toBeGreaterThan(100);
-      // …and the box is the real square, not the extent of these residues
-      for (const edge of ['-180', '180', '0']) expect(drawn?.ticks).toContain(edge);
+      if (!drawn) throw new Error('Missing focused Ramachandran plot');
+      const { x, y, dots, guides } = drawn;
+      say(`  the backbone-angle plot: ${String(guides.length)} zero lines, ${String(dots)} dots, ticks ${[...x.ticks, ...y.ticks].map((tick) => tick.label).join('/')}`);
+      expect(guides).toHaveLength(2);
+      expect(dots).toBeGreaterThan(100);
+      expect(x.hi).toBeGreaterThan(x.lo);
+      expect(y.hi).toBeLessThan(y.lo);
+      // Viz 8 draws round interior ticks. Check the declared ±180° limits
+      // by projecting each tick onto the full span of its rendered axis.
+      for (const { lo, hi, ticks } of [x, y]) {
+        expect(ticks.map((tick) => tick.label)).toEqual(['-100', '0', '100']);
+        for (const tick of ticks) {
+          expect(tick.position).toBeCloseTo(lo + ((Number(tick.label) + 180) / 360) * (hi - lo), 2);
+        }
+      }
+      const midX = (x.lo + x.hi) / 2;
+      const midY = (y.lo + y.hi) / 2;
+      expect(guides).toEqual(expect.arrayContaining([
+        { x1: midX, x2: midX, y1: y.hi, y2: y.lo },
+        { x1: x.lo, x2: x.hi, y1: midY, y2: midY },
+      ]));
     }, 120_000);
   });
 

@@ -3,100 +3,121 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>vizfootprint on public data — four desks</title>
-    <meta name="description" content="Four dashboards over public data, where every interaction is a commit and every silence keeps its kind." />
+    <title>vizfootprint on public data — five dashboards</title>
+    <meta name="description" content="Five interactive dashboards for exploring public data. Compare reported cases on a US map, trace a selection and replay your steps." />
     <link rel="canonical" href="https://footprintjs.github.io/vizfootprint-demos/" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="vizfootprint on public data — four desks" />
-    <meta property="og:description" content="Four dashboards over public data, where every interaction is a commit and every silence keeps its kind." />
+    <meta property="og:title" content="vizfootprint on public data — five dashboards" />
+    <meta property="og:description" content="Five interactive dashboards for exploring public data. Compare reported cases on a US map, trace a selection and replay your steps." />
     <meta property="og:url" content="https://footprintjs.github.io/vizfootprint-demos/" />
     <meta property="og:image" content="https://footprintjs.github.io/assets/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="vizfootprint on public data — four desks" />
-    <meta name="twitter:description" content="Four dashboards over public data, where every interaction is a commit and every silence keeps its kind." />
+    <meta name="twitter:title" content="vizfootprint on public data — five dashboards" />
+    <meta name="twitter:description" content="Five interactive dashboards for exploring public data. Compare reported cases on a US map, trace a selection and replay your steps." />
     <meta name="twitter:image" content="https://footprintjs.github.io/assets/og.png" />
-    <style>
-      :root { color-scheme: light; }
-      html { box-sizing: border-box; }
-      *, *::before, *::after { box-sizing: inherit; }
-      body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1c2530; background: #f4f6f9; }
-      main { max-width: 52rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
-      h1 { font-size: 1.6rem; margin: 0 0 .5rem; letter-spacing: -.01em; }
-      .lede { color: #4a5462; margin: 0 0 2rem; }
-      .desks { display: flex; flex-wrap: wrap; gap: .75rem; margin: 0 0 1.5rem; }
-      a.desk { text-decoration: none; color: inherit; background: #fff; border: 1px solid #dfe4ea; border-radius: 10px; padding: .6rem 1rem; font-weight: 600; }
-      a.desk:hover { border-color: #9fb3c8; }
-      .gallery { margin: 0 0 1.5rem; }
-      .gallery > p.about { margin: 0 0 1rem; font-size: .9rem; color: #37414d; }
-      .note { margin: .75rem 0 0; font-size: .85rem; color: #6b7684; }
-      .note.broken { color: #8a2b2b; background: #fff5f5; border: 1px solid #e6b4b4; border-radius: 8px; padding: .6rem .8rem; }
-      section { background: #fff; border: 1px solid #dfe4ea; border-radius: 10px; padding: 1.1rem 1.2rem; margin: 0 0 1rem; }
-      section h2 { font-size: .95rem; margin: 0 0 .5rem; }
-      section p { margin: 0 0 .6rem; font-size: .9rem; color: #37414d; }
-      section p:last-child { margin-bottom: 0; }
-      ul { margin: 0 0 .6rem; padding-left: 1.1rem; font-size: .9rem; color: #37414d; }
-      code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85em; background: #eef1f5; padding: .1em .35em; border-radius: 4px; }
-      footer { font-size: .8rem; color: #6b7684; margin-top: 2rem; }
-      footer a { color: #40566d; }
-    </style>
+    <link rel="stylesheet" href="./home.css" />
   </head>
   <body>
-    <main>
-      <h1>vizfootprint, on public data</h1>
-      <p class="lede">
-        Four dashboards over data nobody here authored. Every interaction is a commit you can travel back to, every proposal an agent makes is judged before it lands, and every empty cell keeps its kind — a withheld number, a bound and a real zero are never the same silence.
-      </p>
+    <header class="masthead">
+      <div class="wrap">
+        <div class="brand">
+          <img src="./footprint-logo.webp" width="50" height="66" alt="" />
+          <span>viz<b>footprint</b></span>
+        </div>
+        <span class="page-name">Demos</span>
+        <a href="https://github.com/footprintjs/vizfootprint">GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
 
-      <nav class="desks" aria-label="the four desks">
-        <a class="desk" href="./nndss/">The CDC weekly desk →</a>
-        <a class="desk" href="./grid/">The US grid desk →</a>
-        <a class="desk" href="./exo/">The exoplanet desk →</a>
-        <a class="desk" href="./prot/">The protein desk →</a>
+    <main class="wrap">
+      <h1>Explore <span>public data</span></h1>
+      <p class="lede">Choose a dashboard, make a selection and replay your steps. The charts distinguish withheld values, bounds and true zeros.</p>
+
+      <nav class="desks" aria-label="Dashboards">
+        <a class="desk featured" href="./nndss/">
+          <span class="intro">
+            <span class="kicker">CDC NNDSS · VizFootprint Studio</span>
+            <strong>Weekly disease reports</strong>
+            <span>Pick a disease and compare reported cases on the US map. Review a suggested selection, then approve or dismiss it.</span>
+            <span class="open">Open CDC dashboard <span aria-hidden="true">→</span></span>
+          </span>
+          <span class="guide">
+            <b>One map, five frameworks</b>
+            <span>Start with AgentFootprintJS (native) or switch between Strands Agents, LangChain, LangGraph and Mistral. Your charts and history stay in place.</span>
+            <span class="caution">The guided comparison is scripted. It uses no AI model or API key.</span>
+          </span>
+        </a>
+        <div class="sample-links">
+          <strong>Try a CDC feature</strong>
+          <a href="./nndss/?example=counts">Map examples</a>
+          <a href="./nndss/?example=replay">Replay a finding</a>
+          <a href="./nndss/?example=period">Change the year</a>
+          <a href="./nndss/?example=groups">Preview a group</a>
+          <a href="./nndss/?example=filter">Draw a filter</a>
+          <a href="./nndss/?example=engine">Plan a large query</a>
+          <a href="./nndss/?workspace=1">Sheets and charts</a>
+        </div>
+        <a class="desk featured" href="./education/">
+          <span class="intro">
+            <span class="kicker">UAE · Education</span>
+            <strong>Schools, graduates and institutions</strong>
+            <span>Explore the national graduate trend or choose two emirates on the map and replay your steps.</span>
+            <span class="open">Open UAE dashboard <span aria-hidden="true">→</span></span>
+          </span>
+          <span class="guide">
+            <b>Try the institution directory</b>
+            <span>Open Map, then Open full map. Pick Dubai and Shift-click Sharjah. Zoom to selection and step back. The directory keeps all 62 listings.</span>
+            <span class="caution">A local guide answers preset questions without calling a model.</span>
+          </span>
+        </a>
+        <div class="sample-links">
+          <strong>Explore the UAE data</strong>
+          <a href="./education/explore/">Year, group and map filters</a>
+        </div>
+        <a class="desk" href="./grid/">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2 3 14h8l-1 8 11-12h-8z"/></svg>
+          <strong>US electric grid</strong>
+          <span>Follow electricity demand and exchanges between regions, hour by hour.</span>
+        </a>
+        <a class="desk" href="./exo/">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M5 11C-8 23 18 15 22 7q1-3-5-2"/></svg>
+          <strong>Exoplanets</strong>
+          <span>Compare measurements of the same planet across two NASA tables.</span>
+        </a>
+        <a class="desk" href="./prot/">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="16" r="3"/><circle cx="12" cy="6" r="3"/><circle cx="19" cy="16" r="3"/><path d="m7 13 3-4m4 0 3 4M8 16h8"/></svg>
+          <strong>Protein structures</strong>
+          <span>Explore a structure in 3D alongside charts of the same entry.</span>
+        </a>
       </nav>
 
       <div class="gallery">
-        <p class="about">
-          Every chip on the cards below was <b>read off the surface it names</b> — off the built definition, off the one recorded walk, or off the one table a person had to write — and each card says which. Nothing here was typed into this page. The CDC demo is two cards because it is two builds: the desk published here, with the disease co-occurrence graph, and the story page, built without it, which carries the only recorded walk this repository has. That page is its own build (<code>npm run story:page</code>) and is not published on this site.
-        </p>
+        <p class="about">Choose a feature to find matching Studio dashboards. The standalone UAE explorer has its own guide above. Each card identifies what the build declares, what a recorded walk shows and which gestures someone documented by hand.</p>
+        <p class="about">The CDC desk includes a disease co-occurrence graph. Its separate story page has the recorded CDC walk, without that graph. The story page is built with <code>npm run story:page</code> and isn’t published here.</p>
         <div id="gallery"></div>
       </div>
 
-      <section>
-        <h2>What this build is, and is not</h2>
-        <p>
-          These pages are <b>static</b>. There is no server: each desk fetches the repository's own committed CSV files over http, runs the same shaping code the served version runs, and builds its dashboard in your browser. The first load of either desk therefore carries the whole snapshot, and it is not small.
-        </p>
-        <p>Because nothing runs on the other end, three things are missing, and each desk says so on its own page:</p>
-        <ul>
-          <li>the <b>analyst</b> — it needs a model key and a process to hold the conversation;</li>
-          <li>a <b>durable log</b> — your commits live in the tab and are gone when you reload;</li>
-          <li>a <b>refresh</b> — the files are what the repository committed, and re-reading them answers the same bytes.</li>
-        </ul>
-        <p>Everything else is the real thing: selections, acts, undo, named paths, bookmarks, compare, the Sheet, the commit log and the branch map.</p>
+      <section class="facts">
+        <h2>How the demos run</h2>
+        <div>
+          <p>These are static pages. Each desk downloads its full snapshot on first load, which can take time. Your browser uses the same data preparation code as the server version.</p>
+          <p>Selections, actions, undo, named paths, bookmarks, comparisons, the Sheet, commit log and branch map run in the browser. You can step back through saved changes in this tab. Reloading clears that history and reads the same snapshot. There is no server log or live refresh.</p>
+          <p>The site has no server-side analyst. The CDC desk’s separate Analyst panel starts with a scripted example. For live questions, <a href="https://github.com/footprintjs/vizfootprint-demos/tree/main/scripts/local-analyst">run the local connector</a> with your own Anthropic account.</p>
+        </div>
       </section>
 
-      <section>
+      <section class="facts">
         <h2>Where the data comes from</h2>
-        <p>
-          <b>Disease counts:</b> <a href="https://data.cdc.gov/NNDSS/NNDSS-Weekly-Data/x9gk-5huc">NNDSS Weekly Data</a> on data.cdc.gov — a work of the United States Government, public domain. Using this material does not mean the CDC, the agency that published these tables, the Department of Health and Human Services or the United States government endorses this site or anything said on it. The same tables are available from the CDC itself, free of charge, at that link; the copy here is a convenience slice, not a source of record.
-        </p>
-        <p>
-          <b>Grid data:</b> Source: U.S. Energy Information Administration, Hourly Electric Grid Monitor, six-month file for January–June 2025 (retrieved September 2026). Public domain; EIA's logo and seal are trademarks and are not reproduced here.
-        </p>
-        <p>
-          <b>Exoplanets:</b> This research has made use of the NASA Exoplanet Archive, which is operated by the California Institute of Technology, under contract with the National Aeronautics and Space Administration under the Exoplanet Exploration Program. Two tables are used: the Planetary Systems Table (<code>10.26133/NEA12</code>) and the Planetary Systems Composite Parameters Table (<code>10.26133/NEA13</code>). The archive publishes no licence for them; it asks for the acknowledgement above, and for work using a specific literature reference to cite that reference directly. The slice here is a convenience snapshot for a demo, not a source of record.
-        </p>
-        <p>
-          <b>Protein structure:</b> one entry from the RCSB Protein Data Bank's copy of the wwPDB archive (<code>1AY7</code>, <a href="https://files.rcsb.org/download/1AY7.pdb">files.rcsb.org</a>) — the committed one, and the desk's example; its search box opens any other entry in the archive, fetched in the browser from the same archive and credited the same way, out of that file's own header records. wwPDB releases its data files into the public domain under the CC0 1.0 Universal dedication, which asks for nothing; the archive asks that a structure's depositors and its primary citation be credited, and that desk prints both, read out of the file's own header records. The 3D picture is drawn by <a href="https://molstar.org/">Mol*</a> (MIT), which is somebody else's code joined to this interaction grammar through the library's renderer contract — not a chart this project wrote.
-        </p>
-        <p>
-          <b>Map shapes:</b> U.S. Census Bureau cartographic boundaries — public domain geometry — packaged by the ISC-licensed <code>us-atlas</code>, Copyright 2013-2019 Michael Bostock.
-        </p>
+        <div>
+          <p><b>Disease counts.</b> <a href="https://data.cdc.gov/NNDSS/NNDSS-Weekly-Data/x9gk-5huc">NNDSS Weekly Data</a> on data.cdc.gov is a public domain work of the United States Government. Counts are provisional. They describe reported cases and cannot establish individual risk. Using this material does not mean the CDC, the agency that published these tables, the Department of Health and Human Services or the United States government endorses this site or anything said on it. The linked CDC tables are free and remain the source of record. This demo uses a snapshot.</p>
+          <p><b>UAE education.</b> The <a href="https://www.mohesr.gov.ae/EN/OpenData/Pages/home.aspx">Ministry of Higher Education and Scientific Research</a> provides school totals and the institution directory. <a href="https://uaestat.fcsc.gov.ae/vis?df%5Bag%5D=FCSA&amp;df%5Bds%5D=FCSC-RDS&amp;df%5Bid%5D=DF_HE_GRADUATES">UAE.Stat</a> provides national graduate counts. The map uses <a href="https://www.naturalearthdata.com/">Natural Earth</a> boundaries. Its region labels do not locate individual campuses.</p>
+          <p><b>Grid data.</b> The U.S. Energy Information Administration’s Hourly Electric Grid Monitor supplied the six-month file for January–June 2025, retrieved September 2026. The data is in the public domain. EIA’s logo and seal are trademarks and are omitted here.</p>
+          <p><b>Exoplanets.</b> This research has made use of the NASA Exoplanet Archive, which is operated by the California Institute of Technology, under contract with the National Aeronautics and Space Administration under the Exoplanet Exploration Program. We use the Planetary Systems Table (<code>10.26133/NEA12</code>) and the Planetary Systems Composite Parameters Table (<code>10.26133/NEA13</code>). The archive publishes no licence for them. It requests this acknowledgement and direct citations to any specific literature used. Consult the archive for the source of record. This demo uses a snapshot.</p>
+          <p><b>Protein structure.</b> The example is entry <code>1AY7</code> from the RCSB Protein Data Bank’s copy of the wwPDB archive (<a href="https://files.rcsb.org/download/1AY7.pdb">files.rcsb.org</a>). Searching for another entry fetches it from the same archive in your browser. The desk reads the depositors and primary citation from each file’s header and credits both as the archive requests. The wwPDB data files are in the public domain under CC0 1.0 Universal, which requires no credit. <a href="https://molstar.org/">Mol*</a> (MIT) draws the 3D view through VizFootprint’s renderer interface.</p>
+          <p><b>Map shapes.</b> U.S. Census Bureau cartographic boundaries are public domain geometry, packaged by the ISC-licensed <code>us-atlas</code>, Copyright 2013-2019 Michael Bostock.</p>
+        </div>
       </section>
-
-      <footer>
-        Built with <a href="https://github.com/footprintjs/vizfootprint">vizfootprint</a>. The code on this site is MIT; the data is not ours to license and each folder in the repository names whose it is.
-      </footer>
+      <footer>Built with VizFootprint. The site code is MIT licensed. Each dataset has its own terms and credits in its repository folder.</footer>
     </main>
     <script type="module" src="./gallery.tsx"></script>
   </body>

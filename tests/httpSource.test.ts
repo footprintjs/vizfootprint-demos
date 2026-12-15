@@ -85,7 +85,9 @@ describe('the http carrier reads a declared table', () => {
 
   it('hashes the bytes only when the server vouches for nothing', async () => {
     const snap = (await read(`${base}/plain.csv`)) as { version: string };
-    expect(snap.version.startsWith('hash:')).toBe(true);
+    const digest = createHash('sha256').update('vizfootprint:data\0').update(CSV).digest('hex');
+    expect(snap.version).toBe('data-sha256:' + digest);
+    expect(await read(base + '/plain.csv', snap.version)).toEqual({ unchanged: true, version: snap.version });
   });
 
   it('answers a version it already holds with `unchanged`, not a second copy of the rows', async () => {

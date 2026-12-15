@@ -134,30 +134,26 @@ describe.skipIf(CHROME !== undefined && !existsSync(CHROME))('the fifth desk, in
     expect(said).toContain('swallow 23 residues that are NOT in it');
   });
 
-  /**
-   * THE TWO PICTURES OF ONE COLUMN MUST AGREE — the regression guard for a real
-   * defect, caught in a browser before anything was pushed.
-   *
-   * The scatter and the bar chart both draw `hotspot_structural`. The scatter
-   * was drawing every one of its 168 dots inside 63px of a 968px plot — an
-   * apparent ceiling of 0.49 — while the bars beside it drew peaks of 0.75 and
-   * the extent rule selected the 15 residues above 0.5. Neither picture was
-   * wrong about the DATA (measured: all 15 high-structural residues carry a
-   * prior score and are in the scatter, max 0.7457). The chart was drawing
-   * against its own data extent PADDED BY 5 IN THE COLUMN'S OWN UNITS, so the
-   * domain was [-4.96, 5.75] and a 0…1 score occupied 6.6% of its axis
-   * (`vizfootprint/ui` · `VizScatter`, `padFor(xKind, 5)`).
-   *
-   * The fix is a DECLARED domain — the fixed weight budget both scores are
-   * scored on (`web/src/hot/cells.tsx` · `SCORE_DOMAIN`) — and these are the
-   * three things a browser can check about it.
-   */
+  // An earlier automatic x extent compressed the dots into 6.6% of the plot.
+  // Check the plotted spread as well as the visible scale on each axis.
   it('DRAWS BOTH SCORES ON THEIR DECLARED 0…1 BUDGET — the scatter and the bars agree about one column', async () => {
     const seen = await page.evaluate((id) => {
       const pane = document.querySelector(`[data-chart="${id}"]`);
       if (pane === null) return null;
-      const svg = [...pane.querySelectorAll('svg')].sort((a, b) => b.getBoundingClientRect().width - a.getBoundingClientRect().width)[0];
-      if (svg === undefined) return null;
+      const svg = pane.querySelector('svg.vzf-scatter');
+      if (!svg) return null;
+      // Measure each tick against the rendered axis line. Vertical values increase upwards.
+      const ticksOn = (side: 'bottom' | 'left') => {
+        const axis = svg.querySelector(`[data-axis-orient="${side}"]`);
+        const rule = axis?.querySelector(':scope > line.vzf-axis')?.getBoundingClientRect();
+        if (!axis || !rule) throw new Error(`Missing ${side} axis`);
+        return [...axis.querySelectorAll('text.vzf-tick')].map((label) => {
+          const tick = label.parentElement?.querySelector('line.vzf-axis')?.getBoundingClientRect();
+          if (!tick || !label.getBoundingClientRect().width) throw new Error(`Missing ${side} tick or label`);
+          const at = side === 'bottom' ? (tick.left - rule.left) / rule.width : (rule.bottom - tick.top) / rule.height;
+          return { label: label.textContent, at };
+        });
+      };
       const box = svg.getBoundingClientRect();
       const dots = [...pane.querySelectorAll('circle.vzf-dot')].map((d) => {
         const r = d.getBoundingClientRect();
@@ -167,7 +163,8 @@ describe.skipIf(CHROME !== undefined && !existsSync(CHROME))('the fifth desk, in
       return {
         dots: dots.length,
         spreadOfSvg: (Math.max(...cx) - Math.min(...cx)) / box.width,
-        ticks: [...pane.querySelectorAll('text.vzf-tick')].map((t) => t.textContent),
+        x: ticksOn('bottom'),
+        y: ticksOn('left'),
         // the 15 rightmost dots — the residues with the highest structural score
         rightmostFills: [...dots].sort((a, b) => b.cx - a.cx).slice(0, 15).map((d) => d.fill),
         // …and the 15 leftmost, so the test can prove it can TELL the two apart
@@ -175,23 +172,14 @@ describe.skipIf(CHROME !== undefined && !existsSync(CHROME))('the fifth desk, in
       };
     }, TOGETHER_VIEW);
     expect(seen).not.toBeNull();
-    console.log(`the scatter: ${String(seen!.dots)} dots spanning ${(seen!.spreadOfSvg * 100).toFixed(1)}% of its box; ticks ${seen!.ticks.join(' ')}`);
-
-    // 1 · THE MARKS USE THE AXIS. 63px of 1,150 was 5.5%; anything under 40%
-    // means a domain far wider than the budget has come back.
     expect(seen!.spreadOfSvg).toBeGreaterThan(0.4);
 
-    // 2 · THE DECLARED BUDGET IS ON SCREEN. Before the fix these read
-    // `0 0 0 0 0`, because an undeclared domain sent the tick VALUES through a
-    // ceil/floor that collapsed them.
-    expect(seen!.ticks).toEqual(['0', '0.25', '0.5', '0.75', '1']);
-
-    // 3 · AND NO X TICK IS DRAWN, which is a refusal rather than an omission:
-    // this library labels a scatter's x ticks `Math.round(v)`, so on a 0…1
-    // column they would read `0 0 1 1 1` — three of five naming a value that is
-    // not under them (`web/src/hot/cells.tsx` argues it in full). Five labels,
-    // and they are the y axis's.
-    expect(seen!.ticks).toHaveLength(5);
+    // At the fixed desktop viewport both axes have space for fifths. A repeated
+    // integer label, an omitted axis or a stretched domain must fail independently.
+    for (const ticks of [seen!.x, seen!.y]) {
+      expect(ticks.map((tick) => tick.label)).toEqual(['0', '0.2', '0.4', '0.6', '0.8', '1.0']);
+      for (const tick of ticks) expect(tick.at).toBeCloseTo(Number(tick.label), 4);
+    }
 
     // 4 · THE TWO PICTURES AGREE. The bar chart draws exactly the residues
     // scoring above the extent floor; on a 0…1 axis those are the rightmost

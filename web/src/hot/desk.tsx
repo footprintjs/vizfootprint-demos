@@ -57,7 +57,6 @@ import {
   cellOrderFromLayoutValue,
   framePad,
   sessionSheetData,
-  themeAttr,
   useSessionView,
   type SessionView,
   type SheetSessionLike,
@@ -529,7 +528,6 @@ export function HotDesk({ view, session, tables, seed, data, run, outcomes, chec
     <div
       ref={root}
       className="vzf pw-scope"
-      data-theme={themeAttr(undefined)}
       style={{
         fontFamily: 'var(--pw-font-sans)',
         fontSize: 13,

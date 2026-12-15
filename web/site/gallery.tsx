@@ -54,7 +54,7 @@ function Gallery(): JSX.Element {
   if (state.status === 'broken') {
     return (
       <p className="note broken" role="alert">
-        The gallery could not read its cards — {state.sentence}. The three desks above still open; nothing here was going to be typed in the cards' place.
+        The gallery could not read its cards — {state.sentence}. You can still open the dashboards above.
       </p>
     );
   }

@@ -1,9 +1,9 @@
-# THE DEPLOY — the three demos as a static site on GitHub Pages.
+# THE DEPLOY — the dashboard gallery as a static site on GitHub Pages.
 #
 # This repository depends on `vizfootprint` through `file:` links to a SIBLING
 # checkout, so the job's first act is to put that sibling where the links say
-# it is. Nothing here resolves from the npm registry: the library is public on
-# GitHub and is not published to npm, which is why the checkout is the install.
+# it is. The chart packages use pinned sibling builds. Other dependencies
+# resolve from the package locks, including the isolated SDK example.
 #
 # The order is the same one README.md gives a person cloning by hand:
 #   1. the three repositories, side by side under the same parent
@@ -60,7 +60,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: footprintjs/vizfootprint
-          ref: 889e7bdbc29289b4dbfb0f6010a50f34a87bc11b
+          ref: c91dcf2839dff8a4ac505381ea4d19c6c6163d60
           path: vizfootprint
 
       # the Story tab's scroll lens, the third `file:` sibling — `npm install`
@@ -75,7 +75,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       # runs before the build so its `base_path` output can tell the build
       # where this site is actually mounted
@@ -85,7 +85,7 @@ jobs:
       - name: build the library, its ui and its studio
         working-directory: vizfootprint
         run: |
-          npm install
+          npm ci
           npm run build
           npm run build:ui
           npm run build -w vizfootprint-studio
@@ -99,12 +99,19 @@ jobs:
         working-directory: storydeck
         run: npm install
 
+      # The optional SDKs have their own lock. No model credentials enter Pages.
+      - name: build the CDC framework examples
+        working-directory: vizfootprint-demo
+        run: |
+          npm ci --prefix frameworks --strict-peer-deps --ignore-scripts
+          npm run site:frameworks
+
       - name: build the site
         working-directory: vizfootprint-demo
         env:
           SITE_BASE: ${{ steps.pages.outputs.base_path }}
         run: |
-          npm install
+          npm ci --strict-peer-deps
           npm run site:build
 
       - uses: actions/upload-pages-artifact@v3
