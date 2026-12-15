@@ -118,7 +118,7 @@ jobs:
       - name: Check the lazy chart gallery in Chromium
         working-directory: vizfootprint-demo
         run: |
-          npm test -- --project unit tests/recipe-ranges.test.ts
+          npm test -- --project unit tests/recipe-ranges.test.ts tests/catalog
           npx --no-install playwright-core install --with-deps chromium-headless-shell
           npm run gallery:check
 

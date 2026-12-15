@@ -28,7 +28,7 @@ export default memo(function MeasuredWeek({ style, rows, width, height, selected
   function target(i: number, x: number, y: number) {
     const { label, value, color } = rows[i]!;
     return <MeasuredDot key={label} {...{ refs, label, x, y, color, select, selected }}
-      measure={value} money={'$' + value + 'k'}/>;
+      measure={value} formatted={'$' + value + 'k'}/>;
   }
   return <svg width={width} height={height} ref={refs?.root} data-chart={style} role="group"
     aria-label={name + ' · daily sales in thousands of US dollars'}>

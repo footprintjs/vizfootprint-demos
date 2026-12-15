@@ -4,13 +4,23 @@ Explore [CDC weekly disease reports](https://footprintjs.github.io/vizfootprint-
 become replayable steps. Previews are temporary, agent proposals need approval,
 and empty cells keep their reported meaning.
 
+## Explore 37 custom charts
+
+[Open the chart catalog](https://footprintjs.github.io/vizfootprint-demos/recipes/catalog/).
+Choose a dot, edit a measurement and ask the screen tool to point somewhere else.
+Try [a Sankey diagram](https://footprintjs.github.io/vizfootprint-demos/recipes/catalog/#sankey),
+[tied percentiles](https://footprintjs.github.io/vizfootprint-demos/recipes/catalog/#errorbar)
+or [a survey in two projections](https://footprintjs.github.io/vizfootprint-demos/recipes/catalog/#scatter3d).
+The demos use synthetic samples and the real VizFootprint screen tools. No model key is required.
+[Read the examples and reuse the shared chart component](web/site/recipes/catalog/README.md).
+
 ## Try eight custom sales charts
 
 [One week, eight views](https://footprintjs.github.io/vizfootprint-demos/recipes/custom/) follows the same
 five daily sales figures through area, spline, area spline, lollipop, waterfall, treemap, pie and donut views. Choose Tuesday,
 raise sales by $1,000, change chart style and point to Tuesday again. [See the common component](web/site/recipes/custom/MeasuredWeek.tsx)
 and [the examples](web/site/recipes/custom/README.md). Use `npm run custom:page` and `npm run custom:check`
-for the portable version. After `npm run site:build`, `npm run gallery:check` checks all four chart pages.
+for the portable version. After `npm run site:build`, `npm run gallery:check` checks all five chart pages.
 
 ## Compare four range charts
 

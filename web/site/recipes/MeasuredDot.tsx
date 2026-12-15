@@ -4,7 +4,7 @@ interface Props {
   refs: ReturnType<typeof useCustomChart>;
   label: string;
   measure: number;
-  money: string;
+  formatted: string;
   x: number;
   y: number;
   color: string;
@@ -13,9 +13,9 @@ interface Props {
 }
 
 /** Only the visible dot supplies evidence. The larger hit region and selection ring are decoration. */
-export function MeasuredDot({ refs, label, measure, money, x, y, color, selected, select }: Props) {
+export function MeasuredDot({ refs, label, measure, formatted, x, y, color, selected, select }: Props) {
   const active = selected === label;
-  return <g role="button" aria-pressed={active} aria-label={label + ', ' + money}
+  return <g role="button" aria-pressed={active} aria-label={label + ', ' + formatted}
     tabIndex={0} transform={`translate(${x} ${y})`} onClick={() => select(label)}
     onKeyDown={e => {
       if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); select(label); }
