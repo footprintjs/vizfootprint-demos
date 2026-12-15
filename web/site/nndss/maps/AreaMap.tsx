@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import type { GeoFeatureCollection } from 'vizfootprint-ui';
+import { useViewInteractions, type GeoFeatureCollection } from 'vizfootprint-ui';
 import { GeoMap, type GeoFrame, type SpatialRequest } from 'vizfootprint-ui/geo';
-import type { MapSession } from './session.js';
+import { usePeriod, type MapSession } from './session.js';
 
 interface Props {
   session: MapSession;
@@ -22,7 +22,9 @@ export function AreaMap({ geo, session, kept, picked, dots, apply }: Props) {
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
-  const { data, view, disease } = session;
+  const { view, disease, observations } = session;
+  const { data, period } = usePeriod(session);
+  const map = useViewInteractions(view, 'Map');
   function markers(frame: GeoFrame) {
     return data.layer.records.map(({ key, geometry }) => {
       const [cx, cy] = frame.project(geometry.coordinates);
@@ -33,7 +35,7 @@ export function AreaMap({ geo, session, kept, picked, dots, apply }: Props) {
   }
   return <div ref={stage} className="map-stage">
     {width > 0 && <GeoMap view={view} viewId="Map" geo={geo} coordinates="planar"
-      ariaLabel={disease + ' cases by reporting area'} data={data.rows} sourceRevision={data.revision}
+      ariaLabel={disease + ' cases by reporting area · ' + period} data={observations.filter(map.keep)} sourceRevision={data.revision}
       regionField="region" valueKind="metric" valueLabel="cases" width={width}
       height={Math.round(52 + (width - 24) * 415 / 756)}
       layers={dots ? markers : undefined}

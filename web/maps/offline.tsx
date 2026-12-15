@@ -1,9 +1,9 @@
 import { createRoot } from 'react-dom/client';
 import 'vizfootprint-ui/styles.css';
 import { MapLab, type MapSource } from '../site/nndss/maps/MapLab.js';
-import type { PreparedMap } from '../site/nndss/maps/prepare.js';
+import type { MapSeries } from '../site/nndss/maps/periods.js';
 
-type Payload = Omit<MapSource, 'load'> & { prepared: Record<string, PreparedMap> };
+type Payload = Omit<MapSource, 'load'> & { prepared: Record<string, MapSeries> };
 const data: Payload = JSON.parse(document.getElementById('cdc-maps')!.textContent!);
 const source: MapSource = {
   ...data,

@@ -5,7 +5,7 @@ import type { SpatialPoint } from 'vizfootprint-ui/geo';
 import type { NndssCellRow } from '../../../src/cells.js';
 import { labelPoint } from './labels.js';
 
-type WeeklyCell = Pick<NndssCellRow, 'kind' | 'disease' | 'jurisdiction' | 'cases' | 't'>;
+export type WeeklyCell = Pick<NndssCellRow, 'kind' | 'disease' | 'jurisdiction' | 'cases' | 't'>;
 
 /** value sums reported cases. cells counts distinct reporting weeks with a measurement, including zero. */
 export type MapRow = { region: string; value: number; cells: number };

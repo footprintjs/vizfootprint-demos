@@ -3,7 +3,7 @@ import type { GeoFeatureCollection } from 'vizfootprint-ui';
 import { loadGeoOverHttp, loadWeeklyOverHttp } from '../../../../src/nndss/http.js';
 import { Broken, Reading, sentenceOf, siteBase, type BootState } from '../../boot.js';
 import { MapLab, type MapSource } from './MapLab.js';
-import { prepareMap } from './prepare.js';
+import { preparePeriods } from './periods.js';
 
 async function openSource(): Promise<MapSource> {
   const base = siteBase();
@@ -11,7 +11,7 @@ async function openSource(): Promise<MapSource> {
   const geo = boundaries as unknown as GeoFeatureCollection;
   return {
     geo, diseases: tables.diseases, weeks: tables.weeks,
-    load: disease => prepareMap(geo, tables.cells, disease),
+    load: disease => preparePeriods(geo, tables.cells, disease),
   };
 }
 

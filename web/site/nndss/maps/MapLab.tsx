@@ -5,14 +5,14 @@ import { LiveGuide } from './LiveGuide.js';
 import { EngineExample } from './EngineExample.js';
 import { Explorer } from './Explorer.js';
 import { openMap, type MapSession } from './session.js';
-import type { PreparedMap } from './prepare.js';
+import type { MapSeries } from './periods.js';
 import './maps.css';
 
 export type MapSource = {
   geo: GeoFeatureCollection;
   diseases: readonly string[];
   weeks: readonly string[];
-  load: (disease: string) => Promise<PreparedMap>;
+  load: (disease: string) => Promise<MapSeries>;
 };
 
 function initialExample() {
@@ -68,7 +68,7 @@ function Dashboard({ source, disease, example }: { source: MapSource; disease: s
     async function load() {
       const prepared = await source.load(disease);
       if (closed) return;
-      if (!prepared.rows.length) throw Error('No mapped area has a reported count for this disease.');
+      if (!prepared.overall.rows.length) throw Error('No mapped area has a reported count for this disease.');
       const opened = await openMap(prepared, disease);
       if (closed) return opened.close();
       current = opened;
@@ -84,6 +84,6 @@ function Dashboard({ source, disease, example }: { source: MapSource; disease: s
   return <>
     <LiveGuide example={example} session={session} />
     {example.id === 'engine' && <EngineExample />}
-    <Explorer session={session} geo={source.geo} />
+    <Explorer session={session} geo={source.geo} example={example} />
   </>;
 }

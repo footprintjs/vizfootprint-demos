@@ -1,4 +1,5 @@
 // Open the portable build with no server. All fifteen diseases must work after download.
+import { checkActivities } from './maps-activities.mjs';
 import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';
 
@@ -71,6 +72,13 @@ try {
     assert.equal(await page.locator('#ranked button').count(), areas);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   }
+  await disease.selectOption({ label: 'Pertussis' });
+  await page.getByRole('group', { name: 'Pertussis cases by reporting area' }).waitFor();
+  await checkActivities(page, async (n, expected) => {
+    await step(n);
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    assert.equal(await count(), expected);
+  }, () => {});
   assert.deepEqual(errors, []);
   console.log('Offline map passed.', { diseases: labels.length, box, lasso, externalRequests: 0 });
 } finally { await browser.close(); }

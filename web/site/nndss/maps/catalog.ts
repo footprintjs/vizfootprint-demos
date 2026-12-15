@@ -12,6 +12,12 @@ export const examples = [
     hint: 'Draw a box, lasso or radius around the dots, then apply the filter. Filter to view uses the current map bounds.' },
   { id: 'engine', task: 'F35', name: 'Data size',
     hint: 'Change the estimated size or available engines. This plan leaves the current chart and its history intact.' },
+  { id: 'replay', task: 'F27', name: 'Saved finding',
+    hint: 'Pick one region, save its count, then change the reporting period. Reopen the finding to revisit the cited map.' },
+  { id: 'period', task: 'F28', name: 'Reporting period',
+    hint: 'Preview a year with the arrow keys. Press Enter to update the map and comparison together. The year totals keep both years.' },
+  { id: 'groups', task: 'F29', name: 'Group preview',
+    hint: 'Hover or focus the rightmost bin to outline its areas. Press Enter to filter the comparison. Step back to restore it.' },
 ] as const;
 
 export type Example = typeof examples[number];

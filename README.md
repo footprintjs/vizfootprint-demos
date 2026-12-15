@@ -1,21 +1,25 @@
 # vizfootprint-demo — public data, provenance-first
 
-[vizfootprint](https://github.com/footprintjs/vizfootprint) on a real public dataset: the CDC's weekly
-notifiable-disease tables (NNDSS), reproduced as a dashboard whose every
-interaction is a commit, whose agent proposals are gated, and whose empty
-cells keep their kind — with the interaction grammar on screen.
+Explore the CDC’s weekly notifiable disease reports (NNDSS) with
+[VizFootprint](https://github.com/footprintjs/vizfootprint). Confirmed selections
+become replayable steps. Previews are temporary, agent proposals need approval,
+and empty cells keep their reported meaning.
 
-## Try six map examples
+## Try nine map examples
 
 Choose **Map examples** in the gallery or visit `nndss/?example=counts` on the local demo site.
-Select Ohio, zoom in, then apply **Filter to view**. Step back to see what changed.
-The six [interactive examples](web/site/nndss/maps/README.md) cover region counts, multi-selection,
-overlays, zoom and replay, spatial filters and size-based execution. Each has its own link.
-The current chart and history stay in place when switching examples.
+With Pertussis selected, try this short investigation.
+
+1. In [Reporting period](https://footprintjs.github.io/vizfootprint-demos/nndss/?example=period), preview 2025 and press Enter. The map and list update together.
+2. In [Saved finding](https://footprintjs.github.io/vizfootprint-demos/nndss/?example=replay), pick Ohio and save its count. Switch to 2026, then reopen the finding to return to 2025.
+3. Press Home on the history rail. In [Group preview](https://footprintjs.github.io/vizfootprint-demos/nndss/?example=groups), focus the last bin. Ohio and Florida light up. Press Enter to filter the list.
+
+Use the tabs to keep the same session. The links open fresh sessions.
+[All nine examples](web/site/nndss/maps/README.md) also cover region counts, multi-selection,
+overlays, zoom and replay, spatial filters and size-based execution.
 
 Run `npm run maps:page` to build a portable `dist/maps/index.html` with the same map controls
-and all 15 diseases. The example requires the pinned library source with `vizfootprint-ui/geo`.
-The original 9.3.0 release alone lacks that export.
+and all 15 diseases. Use matching VizFootprint 9.4.0 packages for the geographic and composition APIs.
 
 ## Try the same dashboard in five frameworks
 

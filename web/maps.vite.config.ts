@@ -5,7 +5,7 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
 import react from '@vitejs/plugin-react';
 import { nndssTables } from '../src/nndss/etl.js';
 import { NNDSS_FILES } from '../src/data/files.js';
-import { prepareMap } from './site/nndss/maps/prepare.js';
+import { preparePeriods } from './site/nndss/maps/periods.js';
 
 const here = (file: string) => fileURLToPath(new URL(file, import.meta.url));
 const input = (name: string) => readFileSync(here('../' + name), 'utf8');
@@ -19,7 +19,7 @@ function snapshot(): Plugin {
       const geo = JSON.parse(input(NNDSS_FILES.geo));
       const { cells, diseases, weeks } = nndssTables(input(NNDSS_FILES.snapshot));
       const entries = [];
-      for (const disease of diseases) entries.push([disease, await prepareMap(geo, cells, disease)]);
+      for (const disease of diseases) entries.push([disease, await preparePeriods(geo, cells, disease)]);
       const json = JSON.stringify({ geo, diseases, weeks, prepared: Object.fromEntries(entries) });
       const payload = json.replaceAll('<', '\\u003c');
       return html.replace('</head>', () => '<script id="cdc-maps" type="application/json">' + payload + '</script></head>');

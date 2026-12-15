@@ -31,7 +31,7 @@ body:has(.map-lab) { background: #f7f7f5; margin: 0 }
   display: block; margin-top: 4px; padding: 8px 12px; border: 1px solid #c7cdd5;
   background: #fff; border-radius: 8px; color: #17202d; width: 100%; text-overflow: ellipsis;
 }
-.map-lab nav { display: grid; grid-template-columns: repeat(6, 1fr); border-bottom: 1px solid #d3d8dd }
+.map-lab nav { display: grid; grid-template-columns: repeat(9, minmax(0,1fr)); border-bottom: 1px solid #d3d8dd }
 .map-lab nav button,.geo-engine-options button {
   font-size: 14px; font-weight: 600; background: transparent; border: none; padding: 10px 4px;
 }
@@ -90,9 +90,20 @@ body:has(.map-lab) { background: #f7f7f5; margin: 0 }
 .geo-engine-options { gap: 8px; margin-bottom: 12px }
 .geo-engine label { margin-right: 18px }
 .geo-engine output { font-weight: 650; display: inline-block; color: #183873 }
+.map-period { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; align-items: center; margin-bottom: 14px }
+.map-period label { font-weight: 650 }
+.map-period input[type=range] { width: 100%; margin: 10px 0 }
+.map-period small,.map-finding [data-finding] { color: #415376; font-size: 14px }
+.map-finding [data-finding] { font-weight: 600; margin: 8px 0 }
+.map-period [data-annual] svg,.map-lab [data-groups] svg { display: block; width: 100%; max-width: 360px; height: auto }
+.map-lab [data-groups] h3 { margin: 8px 0 2px; font-size: 14px; color: #475568 }
+#ranked [data-vzf-preview] { background: #fff4cb; box-shadow: inset 0 0 0 2px #956a00 }
+@media (max-width: 1050px) {
+  .map-lab nav { grid-template-columns: repeat(3, minmax(0,1fr)) }
+}
 @media (max-width: 880px) {
   .map-panels { grid-template-columns: minmax(0,1fr) }
-  .map-lab nav { grid-template-columns: repeat(3, minmax(0,1fr)) }
+  .map-period { grid-template-columns: minmax(0,1fr) }
   .map-panel { padding: 12px }
   .map-heading { padding: 14px 0 8px; gap: 8px }
   .map-context { padding-inline: 0 }

@@ -1,5 +1,6 @@
 // Exercise the shipped Pages assets from a nested path. Only the local server is reachable.
 import assert from 'node:assert/strict';
+import { checkActivities } from './maps-activities.mjs';
 import { chromium } from 'playwright-core';
 import { base, server } from './cdc-site.mjs';
 
@@ -59,7 +60,7 @@ async function check(site, width) {
     }
     await context.filter({ hasText: 'Full view' }).waitFor();
     await state(1, 51);
-    assert.equal(await nav.locator('button[data-example]').count(), 6);
+    assert.equal(await nav.locator('button[data-example]').count(), 9);
     assert.equal(await page.locator('#total').innerText(), '11,728');
     assert.match(await page.locator('#ranked button').first().innerText(), /Ohio[\s\S]*1,737/);
     await shot('counts');
@@ -132,6 +133,11 @@ async function check(site, width) {
     await missing.first().press('Enter');
     await state(2, 44);
     assert.match(await page.locator('.map-instruction b').innerText(), /1 without a measurement/);
+    await example('replay');
+    assert.ok(await button('Save finding').isDisabled(), 'missing value');
+    await page.getByLabel('Disease', { exact: true }).selectOption({ label: 'Pertussis' });
+    await state(1, 51);
+    await checkActivities(page, state, shot);
     assert.equal(chunks.length, 1);
     assert.deepEqual(errors, []);
     console.log(width, 'px passed. Filtered areas', filtered, 'lazy asset', chunks[0]);
