@@ -7,7 +7,8 @@ export async function checkHome(page, url) {
   assert.equal(await page.locator('#live-binding iframe').count(), 0);
   const link = await page.locator('#binding .binding-links a').evaluate(el => el.href);
   assert.equal(link, url);
-  assert.equal(await page.locator('#binding a[href$="?history"]').evaluate(el => el.href), url + '?history');
+  assert.equal(await page.locator('#history-binding .binding-links a').evaluate(el => el.href), url + '?history');
+  assert.equal(await page.locator('#live-history iframe').count(), 0);
 
   for (const width of [375, 1180]) {
     await page.setViewportSize({ width, height: 800 });

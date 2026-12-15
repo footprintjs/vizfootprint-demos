@@ -16,12 +16,15 @@ The [four renderer examples](web/site/recipes/binding/README.md) run the
 same local assistant tools without a model call. They use sample orders.
 Highcharts loads from jsDelivr only when selected.
 
-[Try History Binding](https://footprintjs.github.io/vizfootprint-demos/recipes/binding/?history)
-with the same four renderers. Choose **East & West**, then **Scripted agent · Below goal**.
+## Replay a filter with History Binding
+
+[Try it in the gallery](https://footprintjs.github.io/vizfootprint-demos/#history-binding) or [open the full demo](https://footprintjs.github.io/vizfootprint-demos/recipes/binding/?history).
+Choose **East & West**, then **Scripted agent · Below goal**.
 Go **Back** and select **West & South**. The **Path** menu now takes you
 between two different versions of step 3. Match each step's ID to the
 assistant's context update, or open **Explore earlier steps** to read the
-current path two records at a time. [How replay works](web/site/recipes/binding/README.md#history-binding).
+current path two records at a time. Switching renderers keeps your steps.
+Closing the example starts a fresh session next time. [How replay works](web/site/recipes/binding/README.md#history-binding).
 
 ## Explore 37 custom charts
 

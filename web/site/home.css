@@ -87,7 +87,7 @@ code { font: .88em ui-monospace, monospace; overflow-wrap: anywhere; }
 }
 .sample-links a { text-decoration-thickness: 2px; text-underline-offset: 4px; }
 
-#binding { margin: 0 0 18px; border-radius: 14px; border: 1px solid #d6dbed; overflow: hidden; background: white; }
+.binding-demo { margin: 0 0 18px; border-radius: 14px; border: 1px solid #d6dbed; overflow: hidden; background: white; scroll-margin-top: 16px; }
 .binding-card { display: grid; grid-template-columns: 1.35fr 1fr; gap: 24px; padding: clamp(22px, 3vw, 36px); align-items: center; font-size: .9375rem; color: var(--quiet); }
 .binding-card .kicker { color: #34439b; }
 .binding-card h2 { margin: 6px 0; color: var(--ink); font-size: clamp(1.5rem, 3vw, 2.125rem); line-height: 1.18; letter-spacing: -.035em; }
@@ -95,5 +95,8 @@ code { font: .88em ui-monospace, monospace; overflow-wrap: anywhere; }
 .binding-links { display: flex; gap: 12px 20px; align-items: center; flex-wrap: wrap; }
 .binding-links button { font: inherit; font-weight: 650; padding: 11px 16px; border-radius: 8px; border: none; background: var(--yellow); cursor: pointer; color: var(--ink); }
 .binding-links button:hover { background: #ffd333; }
-#live-binding iframe { border: 0; width: 100%; display: block; height: 610px; }
+.binding-demo iframe { border: 0; width: 100%; display: block; height: 610px; }
+.history-guide { margin: 0; padding-left: 1.25em; display: grid; gap: 6px; }
+.history-guide li::marker { color: #34439b; font-weight: 650; }
+.history-guide strong { color: var(--ink); font-weight: 600; }
 @media (max-width: 760px) { .binding-card { grid-template-columns: minmax(0,1fr); gap: 16px; } }
