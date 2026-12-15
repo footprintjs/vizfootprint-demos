@@ -1,0 +1,5 @@
+.recipe-compare .vzf-line-dot,
+.recipe-compare .vzf-line-path { cursor: pointer; }
+.recipe-compare .vzf-line-dot:not(.vzf-selected, .vzf-hovered) { stroke: white; stroke-width: 1.5; }
+.recipe-compare [data-layer="actual"] .vzf-line-path:not(.vzf-hovered) { stroke-width: 2.75; }
+.recipe-compare [data-layer="prior"] .vzf-line-path { stroke-dasharray: 6 4; }

@@ -4,6 +4,22 @@ Explore [CDC weekly disease reports](https://footprintjs.github.io/vizfootprint-
 become replayable steps. Previews are temporary, agent proposals need approval,
 and empty cells keep their reported meaning.
 
+## Compose three charts from the same data
+
+Choose **Chart recipes** in the gallery or open `recipes/` on the local demo site.
+Pick a month and compare the readings. These examples use synthetic monthly sales in thousands of US dollars.
+
+- [Sales and trend](web/site/recipes/trend/index.tsx) uses one `VizFrame` for columns and a line. Each point averages that month's sales and the previous two months. A missing month breaks the line.
+- [Year over year](web/site/recipes/compare/index.tsx) puts both years on one scale. Hover over a month to preview it on both lines.
+- [Variance](web/site/recipes/variance/index.tsx) combines a stem, a custom glyph and a zero rule. A diamond means sales met the goal exactly.
+
+Choose **Mean** or **Median** for a current-year guide on either layered chart. On the variance plot,
+switch the vertical reference from the goal to **+$5k**. The **Show on chart** button points at
+measured marks using the local tool interface. See [how the examples work](web/site/recipes/README.md).
+
+The site loads the recipes on demand. Run `npm run recipes:page` to package the same page in
+`dist/recipes/index.html` for offline use. Run `npm run recipes:check` with Playwright Chromium installed to check that file.
+
 ## Try nine map examples
 
 Choose **Map examples** in the gallery or visit `nndss/?example=counts` on the local demo site.
