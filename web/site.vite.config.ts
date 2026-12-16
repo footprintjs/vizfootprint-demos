@@ -199,6 +199,7 @@ export default defineConfig({
       input: {
         index: path.join(SITE, 'index.html'),
         recipes: path.join(SITE, 'recipes', 'index.html'),
+        accessible: path.join(SITE, 'recipes', 'accessible', 'index.html'),
         ranges: path.join(SITE, 'recipes', 'ranges', 'index.html'),
         binding: path.join(SITE, 'recipes', 'binding', 'index.html'),
         catalog: path.join(SITE, 'recipes', 'catalog', 'index.html'),
