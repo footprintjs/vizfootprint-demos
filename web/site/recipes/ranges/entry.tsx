@@ -35,8 +35,6 @@ function App() {
   }
 
   return <main className="ranges">
-    <header>VizFootprint<span>Chart recipes</span>
-      {location.protocol !== 'file:' && <a href="../prices/">Candlesticks</a>}</header>
     <div className="headline"><h1>Between the low and high</h1><span>Synthetic prices · USD</span></div>
     <nav aria-label="Range chart">
       {(Object.keys(styles) as RangeStyle[]).map(key =>

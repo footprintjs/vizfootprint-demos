@@ -17,18 +17,18 @@ export default function Waterfall({ width, height, rows, target }: Draw) {
   });
 
   return <>
-    <g fill="#54637c" fontSize={12} pointerEvents="none">
+    <g fill="#64626e" fontSize={12} pointerEvents="none">
       <text x={4} y={14}>USD thousands</text>
-      <text x={width - 4} y={14} textAnchor="end" fontWeight={650} fill="#172440">Subtotal ${total}k</text>
+      <text x={width - 4} y={14} textAnchor="end" fontWeight={650} fill="#2a292e">Subtotal ${total}k</text>
       {[0, tick, 2 * tick, 3 * tick, 4 * tick].map(value => <g key={value}>
-        <line x1={30} x2={width - 3} y1={y(value)} y2={y(value)} stroke={value ? '#e1e7f0' : '#97a6bf'}/>
+        <line x1={30} x2={width - 3} y1={y(value)} y2={y(value)} stroke={value ? '#e8e7ea' : '#97a6bf'}/>
         <text x={24} y={y(value) + 4} textAnchor="end">{value}</text>
       </g>)}
     </g>
-    <g aria-hidden="true" pointerEvents="none" textAnchor="middle" fill="#172440">
+    <g aria-hidden="true" pointerEvents="none" textAnchor="middle" fill="#2a292e">
       {bars.map(({ label, color, value, x, top, bottom }, i) => <g key={label}>
         {i > 0 && <line x1={x - step + bar / 2} x2={x - bar / 2} y1={bottom} y2={bottom}
-          stroke="#54637c" strokeDasharray="3 2"/>}
+          stroke="#64626e" strokeDasharray="3 2"/>}
         <rect x={x - bar / 2} y={top} width={bar} height={bottom - top}
           fill={color} fillOpacity={.22} stroke={color} />
         <text x={x} y={top - 7} fontSize={step < 45 ? 11 : 12} fontWeight={600}

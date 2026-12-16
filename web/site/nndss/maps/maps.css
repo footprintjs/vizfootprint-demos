@@ -22,8 +22,6 @@ body:has(.map-lab) { background: #f7f7f5; margin: 0 }
 }
 .map-head,.map-heading { justify-content: space-between }
 .map-head { border-bottom: 1px solid #d5d9de; padding: 14px 0; color: var(--vzf-ink-soft); font-size: 14px }
-.map-brand span { letter-spacing: -.6px; color: #626673; font-size: 19px; margin-right: 6px }
-.map-brand b { color: #161a20; box-shadow: inset 0 -4px #ffc700 }
 .map-heading { padding: 20px 0 16px; gap: 16px; align-items: end }
 .map-heading :is(p,label) { color: #485566; font-size: 13px; font-weight: 550; margin-bottom: 4px }
 .map-heading label { width: min(100%, 290px); min-width: 0 }
@@ -110,7 +108,6 @@ body:has(.map-lab) { background: #f7f7f5; margin: 0 }
 }
 @media (max-width: 450px) {
   .map-head { font-size: 12px }
-  .map-brand span { font-size: 16px }
   .map-heading label { width: 100% }
   .map-lab nav button { font-size: 13px }
   .map-stage button.vzf-control { padding: 5px 7px }

@@ -25,7 +25,7 @@ function Orders({ adapter, rows }: { adapter: VisxContextAdapter; rows: readonly
     viewBox="0 0 560 300" width="100%" height="100%" style={{ background: 'white' }}
     fontFamily="system-ui, sans-serif" fontSize={14} textAnchor="middle" fill="#334155">
     {[0, 10, 20, 30, 40, 50].map(tick => <Fragment key={tick}>
-      <line x1={56} x2={544} y1={y(tick)} y2={y(tick)} stroke={tick === 0 ? '#9daabe' : '#dce2ea'} />
+      <line x1={56} x2={544} y1={y(tick)} y2={y(tick)} stroke={tick === 0 ? '#9daabe' : '#e2e1e5'} />
       <text x={46} y={y(tick) + 5} textAnchor="end">{tick}</text>
     </Fragment>)}
     <text transform="translate(15 132) rotate(-90)">Orders</text>
@@ -33,7 +33,7 @@ function Orders({ adapter, rows }: { adapter: VisxContextAdapter; rows: readonly
     {rows.map(({ name, value }, i) => <Fragment key={name}>
       <text x={center(i)} y={272}>{name}</text>
       <Bar data-region={name} x={center(i) - width / 2} y={y(value)} width={width}
-        height={y(0) - y(value)} fill="#4254bf"
+        height={y(0) - y(value)} fill="#5f42bf"
         innerRef={adapter.bar({ key: name, label: name, measure: value })} />
     </Fragment>)}
   </svg>

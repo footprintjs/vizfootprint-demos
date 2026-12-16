@@ -6,7 +6,7 @@ and empty cells keep their reported meaning.
 
 ## Use your own renderer
 
-[Try Context Binding in the gallery](https://footprintjs.github.io/vizfootprint-demos/#binding) or [open the full demo](https://footprintjs.github.io/vizfootprint-demos/recipes/binding/).
+[Try Context Binding](https://footprintjs.github.io/vizfootprint-demos/recipes/binding/).
 Choose D3, visx, ECharts or Highcharts. Change East from 19 to 27 to see
 one measurement change while the axes stay fixed. Hide North to update
 the description. Pick a region and select **Point on chart** to check its
@@ -18,7 +18,7 @@ Highcharts loads from jsDelivr only when selected.
 
 ## Replay a filter with History Binding
 
-[Try it in the gallery](https://footprintjs.github.io/vizfootprint-demos/#history-binding) or [open the full demo](https://footprintjs.github.io/vizfootprint-demos/recipes/binding/?history).
+[Try History Binding](https://footprintjs.github.io/vizfootprint-demos/recipes/binding/?history).
 Choose **East & West**, then **Scripted agent · Below goal**.
 Go **Back** and select **West & South**. The **Path** menu now takes you
 between two different versions of step 3. Match each step's ID to the
@@ -473,7 +473,7 @@ data from the repository itself:
 ```
 npm run data:exo        # the two TAP queries → data/exo/{ps.csv, pscomppars.csv, FETCH.json}
 npm run exo:generate    # read them back through the ETL → data/exo/PROVENANCE.json
-npm run exo:capture     # walk the desk in process → web/site/exo/walk.json (the card's `walked` reader)
+npm run exo:capture     # walk the desk in process → web/site/exo/walk.json (the recorded review)
 npm run exo:dev         # http://localhost:5294/exo/
 ```
 
@@ -581,7 +581,8 @@ to `<base>data/…` rather than referenced by a relative string.
 [the Pages workflow](.github/workflows/pages.yml). It builds the library, installs
 the StoryDeck dependencies, builds the optional SDKs with their own lock, and
 runs the site build at the Pages base path before publishing `dist/site/`.
-The footprint mark is the shared [project asset](https://github.com/footprintjs/agentfootprint/blob/a68019043c76e044c82f7d93b1f324f18a59007a/docs-next/public/footprint-logo-66.webp).
+The logo is one file, `scripts/brand/logo.svg`. The build puts it on top of every page and in the browser tab
+(`scripts/brand/brand.mjs`), so a demo never draws a logo of its own.
 
 ## Send the desk to somebody — one file, no server
 

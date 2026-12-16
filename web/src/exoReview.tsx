@@ -75,7 +75,7 @@ export function ExoReview({ surface, review, busy, status, onChange, onReplay, o
   return (
     <main className="exo-review" aria-busy={busy}>
       <header className="exo-review-hero">
-        <div className="exo-review-brand"><a href="../">VIZFOOTPRINT.JS</a><span>PUBLIC DATA · INSPECTABLE ANALYSIS</span></div>
+        <div className="exo-review-note"><span>PUBLIC DATA · INSPECTABLE ANALYSIS</span></div>
         <div className="exo-review-kicker">NASA EXOPLANET ARCHIVE / AN INDEPENDENT DEMONSTRATION</div>
         <h1>One planet.<br />Several published values.</h1>
         <p className="exo-review-lede">Follow a number back to its paper. Read the uncertainty.<br className="exo-desktop-break" /> Rebuild the same review from a shared link.</p>

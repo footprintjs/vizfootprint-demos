@@ -21,7 +21,7 @@ export function MeasuredDot({ refs, label, measure, formatted, x, y, color, sele
       if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); select(label); }
     }}>
     <circle r={12} fill="transparent"/>
-    {active && <circle r={8} fill="none" stroke="#112342" strokeWidth={2}/>}
+    {active && <circle r={8} fill="none" stroke="#28272c" strokeWidth={2}/>}
     <circle ref={refs?.mark({ key: label, label, measure, outline: active ? 'selected' : 'none' })}
       data-measure={label} r={5} fill={color} stroke="white" strokeWidth={2}/>
   </g>;

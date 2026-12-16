@@ -7,8 +7,8 @@ export default function Area(props: Draw) {
   const area = `${line} V${baseline} H${points[0]!.x} Z`;
   return <>
     {axes}
-    <path d={area} fill="#3454c5" fillOpacity={.12} pointerEvents="none"/>
-    <path d={line} fill="none" stroke="#3454c5" strokeWidth={2.75} strokeLinejoin="round" pointerEvents="none"/>
+    <path d={area} fill="#5634c5" fillOpacity={.12} pointerEvents="none"/>
+    <path d={line} fill="none" stroke="#5634c5" strokeWidth={2.75} strokeLinejoin="round" pointerEvents="none"/>
     {markers}
   </>;
 }

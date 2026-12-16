@@ -54,7 +54,7 @@ export default {
           </text>
           {[9, 11, 13, 15, 17].map((t) => (
             <g key={t}>
-              <line x1={x(t)} x2={x(t)} y1={38} y2={310} stroke="#dce4f2" strokeDasharray="4 4" />
+              <line x1={x(t)} x2={x(t)} y1={38} y2={310} stroke="#e1dcf2" strokeDasharray="4 4" />
               <text x={x(t)} y={24} textAnchor="middle">
                 {String(t).padStart(2, '0')}:00
               </text>

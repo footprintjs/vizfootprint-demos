@@ -25,7 +25,7 @@ export default function Treemap({ width, height, rows, target }: Draw) {
   });
 
   return <>
-    <g aria-hidden="true" pointerEvents="none" fill="#172440" dominantBaseline="middle">
+    <g aria-hidden="true" pointerEvents="none" fill="#2a292e" dominantBaseline="middle">
       {tiles.map(({ label, value, color, x, y, w, h, cx, cy }) => {
         // Keep the centre clear for the measured marker, even in short or narrow tiles.
         const side = h < 56;

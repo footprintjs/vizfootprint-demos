@@ -40,9 +40,8 @@
  * acts that never happened. The REFUSAL of step 0 is recorded there for the
  * same reason — it landed nothing either, and it is the point of the step.
  *
- * Output: `web/site/exo/walk.json` — read by `src/site/cards.ts` (`exoWalk`),
- * which runs `logFeatures` over the log so the demo's card can say what
- * somebody really DID, not only what the def declares.
+ * Output: `web/site/exo/walk.json` — the recorded review, kept
+ * beside the page it was made on.
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';

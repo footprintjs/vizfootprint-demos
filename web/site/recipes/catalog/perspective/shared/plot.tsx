@@ -1,6 +1,6 @@
 import { colors } from '../../contract.js';
 
-export const ink = '#112342';
+export const ink = '#28272c';
 export const muted = '#455b76';
 export const rule = '#d9e3ee';
 

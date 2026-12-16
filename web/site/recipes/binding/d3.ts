@@ -22,7 +22,7 @@ export const mount: Renderer = (container, bind, rows) => {
 
   for (const tick of [0, 10, 20, 30, 40, 50]) {
     svg.append('line').attr('x1', 56).attr('x2', 544).attr('y1', y(tick)).attr('y2', y(tick))
-      .attr('stroke', tick === 0 ? '#9daabe' : '#dce2ea')
+      .attr('stroke', tick === 0 ? '#9daabe' : '#e2e1e5')
     svg.append('text').attr('x', 46).attr('y', y(tick) + 5).attr('text-anchor', 'end').text(tick)
   }
   svg.append('text').attr('transform', 'translate(15 132) rotate(-90)').text('Orders')
@@ -38,7 +38,7 @@ export const mount: Renderer = (container, bind, rows) => {
     labels.selectAll<SVGTextElement, Row>('text').data(next, row => row.name).join('text')
       .attr('x', (_, i) => center(i)).attr('y', 272).text(row => row.name)
     const bars = svg.selectAll<SVGRectElement, Row>('rect').data(next, row => row.name).join('rect')
-      .attr('data-region', row => row.name).attr('fill', '#4254bf')
+      .attr('data-region', row => row.name).attr('fill', '#5f42bf')
       .attr('x', (_, i) => center(i) - width / 2).attr('width', width)
       .attr('y', row => y(row.value)).attr('height', row => y(0) - y(row.value))
     settle(svg.node(), bars, { channels: channels(next) })

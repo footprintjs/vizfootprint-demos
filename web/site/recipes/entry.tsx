@@ -87,10 +87,6 @@ function App() {
     setRows(old => old.map(row => row.id === selected ? { ...row, actual: row.actual + amount } : row));
   }
   return <main>
-    <header><svg width="27" height="27" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <rect x="1" y="11" width="5" height="11" rx="1.5"/><rect x="9" y="5" width="5" height="17" rx="1.5"/>
-      <rect x="17" y="9" width="5" height="13" rx="1.5"/><circle cx="19.5" cy="3" r="2.5" fill="#e45b29"/>
-    </svg>VizFootprint<span>{location.protocol === 'file:' ? 'Chart recipes' : <a href="./prices/">Candlesticks ↗</a>}</span></header>
     <div className="headline"><h1>Sales explorer</h1><span>Sample data · USD thousands</span></div>
     <nav aria-label="Chart recipes">{(Object.keys(recipes) as Recipe[]).map(key =>
       <button key={key} data-recipe={key} aria-pressed={recipe === key} onClick={() => pick(key)}>{recipes[key].name}</button>)}</nav>

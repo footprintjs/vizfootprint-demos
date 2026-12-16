@@ -1,18 +1,14 @@
 .cdc-workspace {
-  height:100vh; height:100dvh; display:grid;
+  height:100vh; height:calc(100dvh - var(--brand-bar, 0px)); display:grid;
   grid-template: auto minmax(0,1fr) / minmax(0,1fr);
   color:var(--vzf-ink); background:var(--vzf-paper);
 }
 .cdc-workspace > .vzf-cockpit-root { height:100%; min-height:0; min-width:0 }
 .framework { font:14px/1.45 system-ui,sans-serif; border-bottom:1px solid var(--vzf-line); position:relative; z-index:4 }
 .framework * { box-sizing:border-box }
-.fw-top,.fw-action,.fw-brand,.fw-tabs,.fw-options,.fw-picker { display:flex; align-items:center; gap:10px }
+.fw-top,.fw-action,.fw-tabs,.fw-options,.fw-picker { display:flex; align-items:center; gap:10px }
 .fw-top,.fw-action { justify-content:space-between; padding:8px clamp(12px,2vw,32px); min-height:60px }
-.fw-brand { color:#68686f; text-decoration:none }
-.fw-brand div { display:grid; line-height:1.2 }
-.fw-brand span { font-size:19px; font-weight:500; letter-spacing:-.6px }
-.fw-brand b { color:var(--vzf-ink) }
-.fw-brand small { font-size:12px; margin-top:2px; color:var(--vzf-ink-soft) }
+.fw-name { font-size:15px; letter-spacing:-.2px; color:var(--vzf-ink) }
 .fw-tabs { background:#efeeea; padding:4px; border-radius:12px; gap:2px }
 .framework button,.framework summary,.fw-picker select {
   font:600 13px/1.3 system-ui,sans-serif; border:0; background:transparent; color:var(--vzf-ink-soft);
@@ -60,9 +56,7 @@
  .fw-kind { border:none; padding-right:0; min-width:0; white-space:normal }
 }
 @media(max-width:640px) {
- .fw-brand { gap:6px }
- .fw-brand span { font-size:16px }
- .fw-brand small { font-size:10px }
+ .fw-name { font-size:13px }
  .fw-picker { gap:5px }
  .fw-picker select { font-size:12px; width:clamp(96px,35vw,160px) }
  .fw-tabs { padding:2px; gap:0; display:grid; grid-template-columns:1.18fr 1fr 1fr }
@@ -75,7 +69,6 @@
  .cdc-workspace .vzf-cockpit-cell .vzf-chart-caption { font-size:12px; max-height:5.1em; overflow:auto }
 }
 @media(max-width:360px) {
- .fw-brand img { width:18px; height:auto }
  .fw-action { min-height:122px }
  .fw-kind { flex:1 }
  .fw-picker select { width:110px }
@@ -90,7 +83,6 @@
 .framework .fw-chat { color:var(--vzf-brand-deep); background:var(--vzf-brand-tint); padding:8px 10px }
 @media(max-width:475px) {
  .fw-picker { flex:1; justify-content:flex-end }
- .fw-brand div { display:none }
  .framework .fw-chat { padding:8px; font-size:12px }
  .fw-action .fw-kind { font-size:10px; flex:1 }
 }

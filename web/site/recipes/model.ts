@@ -23,7 +23,7 @@ export const recipes = {
   },
   variance: {
     name: 'Variance', title: 'Sales minus goal', Chart: lazy(() => import('./variance/index.js')),
-    legend: [['Above', colors.positive, 'right'], ['Below', colors.negative, 'left'], ['On goal', '#52637a', 'diamond']],
+    legend: [['Above', colors.positive, 'right'], ['Below', colors.negative, 'left'], ['On goal', '#62606c', 'diamond']],
     fields: ['variance'],
     tip: 'Arrows show the distance from the monthly goal. A diamond marks an exact match.',
   },

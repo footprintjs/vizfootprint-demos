@@ -96,7 +96,7 @@ export function SearchForm({ value, placeholder, fieldLabel, submitLabel, compac
 /** The empty state: everything centred in a 600px column. */
 export function SearchHero({ title, children }: { readonly title: string; readonly children: ReactNode }): JSX.Element {
   return (
-    <div style={{ minHeight: '100vh', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '3rem 1.25rem 4rem' }}>
+    <div style={{ minHeight: 'calc(100vh - var(--brand-bar, 0px))', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '3rem 1.25rem 4rem' }}>
       <div style={{ width: '100%', maxWidth: 600 }}>
         <h1 style={{ margin: 0, textAlign: 'center', fontFamily: 'var(--pw-font-serif)', fontSize: 38, fontWeight: 400, letterSpacing: '-0.02em', lineHeight: 1.15, color: 'var(--pw-ink)' }}>{title}</h1>
         {children}

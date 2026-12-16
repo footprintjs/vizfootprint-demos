@@ -45,9 +45,6 @@ function App() {
   }
 
   return <main className="week">
-    <header>VizFootprint<span>Chart recipes</span>
-      {location.protocol !== 'file:' && <a href="../">Sales explorer</a>}
-    </header>
     <div className="headline"><h1>Five days of prices</h1><span>Synthetic data · USD</span></div>
     <div className="workspace">
       <section className="card" aria-label="Price chart">

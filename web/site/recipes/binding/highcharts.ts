@@ -25,7 +25,7 @@ export async function load(): Promise<Renderer> {
       title: { text: '' }, legend: { enabled: false }, accessibility: { enabled: false },
       xAxis: { categories: rows.map(row => row.name), minRange: 1, title: { text: 'Region' } },
       yAxis: { min: 0, max: 50, tickInterval: 10, title: { text: 'Orders' } },
-      series: [{ type: 'column', color: '#4254bf', animation: false, name: 'Orders', data: rows.map(row => row.value) }],
+      series: [{ type: 'column', color: '#5f42bf', animation: false, name: 'Orders', data: rows.map(row => row.value) }],
     })
     container.setAttribute('role', 'img')
     container.setAttribute('aria-label', 'Orders by region')

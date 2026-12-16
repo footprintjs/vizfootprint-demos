@@ -534,7 +534,7 @@ export function HotDesk({ view, session, tables, seed, data, run, outcomes, chec
         color: 'var(--pw-ink)',
         // THE INSTRUMENT FITS THE WINDOW — `height`, never `min-height`
         // (`web/src/protDesk.tsx` carries the measurement that made it so).
-        height: '100dvh',
+        height: 'calc(100dvh - var(--brand-bar, 0px))',
         display: 'grid',
         gridTemplateRows: 'auto auto auto minmax(160px, 1fr)',
         position: 'relative',

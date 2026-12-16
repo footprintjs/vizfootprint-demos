@@ -37,7 +37,7 @@ export default {
       line.push(x + ',' + y(percent / 2));
       return (
         <g key={name}>
-          <rect x={x - 0.32 * step} y={y(n)} width={0.64 * step} height={y(0) - y(n)} fill="#8fabe6" rx={3} />
+          <rect x={x - 0.32 * step} y={y(n)} width={0.64 * step} height={y(0) - y(n)} fill="#a490e5" rx={3} />
           <text textAnchor="middle" x={x} y={320}>
             {name}
           </text>

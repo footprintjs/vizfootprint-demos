@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
+import { brand } from '../scripts/brand/brand.mjs';
 
 const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
@@ -19,7 +20,7 @@ export default defineConfig(({ mode }) => {
   const [root, dist] = folders[Object.hasOwn(folders, mode) ? mode as keyof typeof folders : 'recipes'];
   return {
     root: here('./' + root + '/'),
-    plugins: [react(), viteSingleFile()],
+    plugins: [react(), brand({ offline: true }), viteSingleFile()],
     resolve: { dedupe: ['react', 'react-dom'] },
     build: { outDir: here('../dist/' + dist + '/'), emptyOutDir: true },
   };

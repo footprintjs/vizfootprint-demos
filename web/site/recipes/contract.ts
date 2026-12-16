@@ -22,5 +22,5 @@ export interface RecipeProps {
 }
 
 export const colors = {
-  actual: '#3452c5', trend: '#ce4b18', prior: '#098575', positive: '#098575', negative: '#c04424',
+  actual: '#5634c5', trend: '#ce4b18', prior: '#098575', positive: '#098575', negative: '#c04424',
 };
