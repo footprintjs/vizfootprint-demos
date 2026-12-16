@@ -43,7 +43,8 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Match Viz checks. The Ubuntu 26 image failed to install the locked browser prerequisites.
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       pages: read
