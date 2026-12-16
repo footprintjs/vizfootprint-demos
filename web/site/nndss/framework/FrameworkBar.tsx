@@ -119,10 +119,7 @@ export function FrameworkBar({ assistant, onChat, port, store, view: desk, compa
   const canChoose = active && !active.snapshot.frame.readOnly && !active.selected && !active.leader.tied;
   return <section className="framework" aria-label="Compare dashboard frameworks">
     <div className="fw-top">
-      <a className="fw-brand" href="../" aria-label="VizFootprint demos">
-        <img width="23" height="30" src={new URL('../../footprint-logo.webp', import.meta.url).href} alt="" />
-        <div><span>viz<b>footprint</b></span><small>CDC weekly reports</small></div>
-      </a>
+      <strong className="fw-name">CDC weekly reports</strong>
       <div role="group" aria-label="Tool framework" className="fw-tabs">
         {Object.entries(sdks).map(([id, label]) => <button key={id} type="button" disabled={busy}
           data-sdk={id} aria-pressed={sdk === id} onClick={() => known(id) && choose(id)}>{label}</button>)}

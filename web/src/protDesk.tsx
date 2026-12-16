@@ -1413,7 +1413,7 @@ export function ProtDesk({ view, data, run, outcomes, checks, session, table, ro
           and the PAGE scrolls, which is honest degradation — clipping a picture
           to nothing would not be.
         */
-        height: '100dvh',
+        height: 'calc(100dvh - var(--brand-bar, 0px))',
         display: 'grid',
         gridTemplateRows: 'auto auto auto minmax(160px, 1fr)',
         // the record drawer is absolutely positioned at the bottom edge of THIS

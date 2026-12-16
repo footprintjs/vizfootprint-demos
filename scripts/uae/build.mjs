@@ -2,6 +2,7 @@ import { createRequire } from 'node:module';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { brandPage } from '../brand/brand.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -30,6 +31,6 @@ export async function buildExplorer(root, target = resolve(root, 'dist/site/educ
 <style>${asset('.css')}</style></head>
 <body><main id="explore"></main><script>${asset('.js').replace(/<\/script/gi, '<\\/script')}</script></body></html>`;
   await mkdir(target, { recursive: true });
-  await writeFile(resolve(target, 'index.html'), html);
+  await writeFile(resolve(target, 'index.html'), brandPage(html));
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) await buildExplorer(resolve(here, '../..'));

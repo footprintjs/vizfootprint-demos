@@ -1,4 +1,3 @@
-.custom header a { margin-left: auto; font-size: 14px; letter-spacing: 0; text-underline-offset: 4px; }
 .custom .plot { min-height: 300px; margin-block: 14px; }
 .custom .plot g[role="button"] { cursor: pointer; }
 .custom .tip { font-size: 15px; min-height: 62px; }
@@ -11,7 +10,6 @@
 .day-list b { margin-left: auto; font-variant-numeric: tabular-nums; }
 .day-list [aria-pressed="true"] { background: #f8f8f8; border-color: #7e65ce; }
 @media(max-width: 760px) {
-  .custom header span { display: none; }
   .custom nav { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 0 2px; align-items: stretch; }
   .custom nav button { min-height: 44px; line-height: 1.3; padding: 6px 0; }
   .custom .tip { font-size: 14px; }

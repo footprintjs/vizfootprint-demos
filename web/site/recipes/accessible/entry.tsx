@@ -39,9 +39,6 @@ function App() {
   const { read, missing } = useScreen(connection, morning, selected?.toString() ?? null, width, hour.time);
 
   return <main>
-    <header>VizFootprint <span>Chart recipes</span>
-      {location.protocol !== 'file:' && <a href="https://footprintjs.github.io/vizfootprint/demos/">All demos</a>}
-    </header>
     <p className="source">Synthetic station readings</p>
     <h1>Harbor Park bike share</h1>
     <p className="intro">Compare an empty rack at 9 am with an offline counter at 10 am.</p>

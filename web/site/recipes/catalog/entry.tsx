@@ -105,17 +105,6 @@ function App() {
   }, []);
   return (
     <>
-      <header>
-        <div className="brand">
-          <svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true">
-            <rect width="32" height="32" rx="8" fill="#5634c5" />
-            <path d="M7 9l8 14 10-17" fill="none" stroke="white" strokeWidth="3" strokeLinejoin="round" />
-            <circle cx="23" cy="23" r="3" fill="#96eed9" />
-          </svg>
-          VizFootprint <span>Chart catalog</span>
-        </div>
-        {location.protocol !== 'file:' && <a href="https://footprintjs.github.io/vizfootprint/demos/">All demos</a>}
-      </header>
       <main>
         <Navigation entry={entry} />
         <View key={entry.id} entry={entry} sharing={sharing} share={share} />

@@ -7,11 +7,7 @@
 * { box-sizing: border-box; }
 body, h1, h2, p { margin: 0; }
 main { max-width: 1210px; margin: auto; padding: 0 36px 36px; }
-header, .row, .headline, nav, .legend, .legend span, .stepper, #point, summary { display: flex; align-items: center; }
-header { gap: 9px; min-height: 76px; border-bottom: 1px solid var(--line); font-size: 18px; font-weight: 700; letter-spacing: -.5px; }
-header a { color: var(--blue); }
-header svg { color: var(--blue); }
-header span { margin-left: 6px; padding-left: 15px; font-size: 14px; font-weight: 500; color: var(--muted); letter-spacing: 0; border-left: 1px solid #c7c6cd; }
+.row, .headline, nav, .legend, .legend span, .stepper, #point, summary { display: flex; align-items: center; }
 .headline, .row, summary { justify-content: space-between; gap: 10px; }
 .headline { margin: 32px 0 17px; }
 .headline span { color: var(--muted); font-size: 14px; }
@@ -72,7 +68,6 @@ pre { background: #2c2b30; border-radius: 8px; color: #eeebfa; padding: 18px; ma
   .card, aside, .context { padding: 16px; }
 }
 @media(max-width:760px) {
-  header { min-height: 56px; font-size: 16px; }
   .workspace { display: flex; flex-direction: column; }
   .headline { display: block; margin: 18px 0 7px; }
   .headline span { font-size: 13px; }

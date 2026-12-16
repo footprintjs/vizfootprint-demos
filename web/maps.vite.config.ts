@@ -6,6 +6,7 @@ import react from '@vitejs/plugin-react';
 import { nndssTables } from '../src/nndss/etl.js';
 import { NNDSS_FILES } from '../src/data/files.js';
 import { preparePeriods } from './site/nndss/maps/periods.js';
+import { brand } from '../scripts/brand/brand.mjs';
 
 const here = (file: string) => fileURLToPath(new URL(file, import.meta.url));
 const input = (name: string) => readFileSync(here('../' + name), 'utf8');
@@ -29,7 +30,7 @@ function snapshot(): Plugin {
 
 export default defineConfig({
   root: here('./maps/'),
-  plugins: [react(), snapshot(), viteSingleFile()],
+  plugins: [react(), snapshot(), brand({ offline: true }), viteSingleFile()],
   resolve: { dedupe: ['react', 'react-dom'] },
   build: { outDir: here('../dist/maps/'), emptyOutDir: true },
 });

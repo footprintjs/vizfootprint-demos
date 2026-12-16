@@ -31,7 +31,7 @@ export function MapLab({ source, offline = false }: { source: MapSource; offline
   }
   return <main className="vzf map-lab">
     <header className="map-head">
-      <span className="map-brand"><span>viz<b>footprint</b></span> / Map examples</span>
+      <strong>Map examples</strong>
       {!offline && <a href="./">CDC dashboard ↗</a>}
     </header>
     <div className="map-heading">

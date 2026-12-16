@@ -581,7 +581,8 @@ to `<base>data/…` rather than referenced by a relative string.
 [the Pages workflow](.github/workflows/pages.yml). It builds the library, installs
 the StoryDeck dependencies, builds the optional SDKs with their own lock, and
 runs the site build at the Pages base path before publishing `dist/site/`.
-The footprint mark is the shared [project asset](https://github.com/footprintjs/agentfootprint/blob/a68019043c76e044c82f7d93b1f324f18a59007a/docs-next/public/footprint-logo-66.webp).
+The logo is one file, `scripts/brand/logo.svg`. The build puts it on top of every page and in the browser tab
+(`scripts/brand/brand.mjs`), so a demo never draws a logo of its own.
 
 ## Send the desk to somebody — one file, no server
 

@@ -190,7 +190,7 @@ export function ProtLanding({ name, claim, caption, doors, refusal, onOpen }: Pr
 
   // ── asked: the header form, then whatever came back ───────────────────────
   return (
-    <div style={{ minHeight: '100vh' }}>
+    <div style={{ minHeight: 'calc(100vh - var(--brand-bar, 0px))' }}>
       <SearchHeader title={name}>{form(true)}</SearchHeader>
       <SearchColumn>
         {asked.status === 'searching' ? (

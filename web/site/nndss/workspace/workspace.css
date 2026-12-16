@@ -1,4 +1,4 @@
-.cdc-book { display:grid; height:100dvh; grid-template:auto minmax(0,1fr)/minmax(0,1fr); color:var(--vzf-ink); background:var(--vzf-paper); }
+.cdc-book { display:grid; height:calc(100dvh - var(--brand-bar, 0px)); grid-template:auto minmax(0,1fr)/minmax(0,1fr); color:var(--vzf-ink); background:var(--vzf-paper); }
 .cdc-book .cdc-workspace { height:100%; grid-template-rows:minmax(0,1fr) }
 .cdc-book .vzfw-content { container: cdc / inline-size }
 .cdc-book .vzfw-bar { padding-inline:clamp(10px,2vw,32px) }

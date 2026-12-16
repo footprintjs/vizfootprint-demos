@@ -47,6 +47,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_DATA_FILES } from '../src/data/files.js';
+import { brand } from '../scripts/brand/brand.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..');
@@ -140,7 +141,7 @@ function committedData(): Plugin {
 export default defineConfig({
   root: SITE,
   base: BASE,
-  plugins: [react(), committedData()],
+  plugins: [react(), committedData(), brand()],
   // Every `file:` sibling keeps its own React for its own tests, and storydeck's
   // components run inside ours. Two copies of React is the classic hook crash.
   resolve: { dedupe: ['react', 'react-dom'] },

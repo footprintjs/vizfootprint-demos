@@ -39,7 +39,7 @@ export function sentenceOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-const SHELL: React.CSSProperties = { font: '14px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif', color: '#1c2530', background: '#f7f8fa', minHeight: '100vh', display: 'grid', placeItems: 'center', padding: '2rem', margin: 0 };
+const SHELL: React.CSSProperties = { font: '14px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif', color: '#1c2530', background: '#f7f8fa', minHeight: 'calc(100vh - var(--brand-bar, 0px))', display: 'grid', placeItems: 'center', padding: '2rem', margin: 0 };
 const CARD: React.CSSProperties = { maxWidth: '46rem', background: '#fff', border: '1px solid #dfe4ea', borderRadius: 10, padding: '1.5rem 1.75rem' };
 
 /**

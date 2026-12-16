@@ -6,8 +6,7 @@
 }
 * { box-sizing: border-box; }
 body, h1, h2, p { margin: 0; }
-body { padding-inline: clamp(12px, 3vw, 52px); }
-#root { max-width: 1490px; margin: auto; }
+#root { box-sizing: content-box; max-width: 1490px; margin: auto; padding-inline: clamp(12px, 3vw, 52px); }
 a { color: var(--blue); text-underline-offset: 4px; }
 input, select, button { color: inherit; background: white; font: inherit; border: 1px solid #d8d7dc; border-radius: 8px; }
 input, select { padding: 10px; width: 100%; min-width: 0; font-size: 14px; }
@@ -16,12 +15,8 @@ button { font-size: 14px; font-weight: 600; padding: 10px 16px; }
 button:disabled { opacity: .5; cursor: default; }
 button:enabled:hover, select:enabled:hover { border-color: var(--blue); color: var(--blue); }
 :focus-visible { outline: 3px solid #ad5105; outline-offset: 2px; }
-header, .brand, .row, .heading, .sharing, .controls, #point, summary, nav label { display: flex; align-items: center; gap: 10px; }
-header, .heading, .row, nav label { justify-content: space-between; }
-header { min-height: 76px; border-bottom: 1px solid var(--edge); }
-header a { font-size: 14px; }
-.brand { font-size: 19px; font-weight: 700; letter-spacing: -.65px; }
-.brand span { color: var(--muted); font-size: 15px; font-weight: 500; letter-spacing: 0; padding-left: 18px; margin-left: 8px; border-left: 1px solid #c2c0c8; }
+.row, .heading, .sharing, .controls, #point, summary, nav label { display: flex; align-items: center; gap: 10px; }
+.heading, .row, nav label { justify-content: space-between; }
 main { display: grid; grid-template-columns: 218px minmax(0, 1fr); gap: clamp(24px,3vw,44px); padding: 28px 0 48px; }
 .picker { display: none; }
 nav { position: sticky; top: 16px; align-self: start; }
@@ -78,10 +73,8 @@ pre { max-height: 340px; overflow: auto; padding: 18px; color: #ece8f9; backgrou
 }
 @media (max-width:760px) {
   .workspace { grid-template-columns: minmax(0,1fr); }
-  .brand span, .sample { display: none; }
-  .brand { font-size: 16px; }
+  .sample { display: none; }
   .paper, .context { padding: 14px; }
-  header { min-height: 58px; }
   .controls { margin: 14px 0; gap: 6px; }
   .controls button { font-size: 13px; padding: 9px; }
   .selected { min-height: 0; margin: 8px 0 12px; }

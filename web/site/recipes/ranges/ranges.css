@@ -1,4 +1,3 @@
-.ranges header a { margin-left: auto; font-size: 14px; letter-spacing: 0; text-underline-offset: 4px; }
 .ranges .legend { margin: 0; gap: 10px; }
 .ranges .legend i { border-radius: 50%; width: 9px; height: 9px; }
 .ranges .low { background: #007776; }
@@ -13,7 +12,6 @@
 .ranges select { width: 100%; padding: 8px; }
 .ranges .adjust { margin: 12px 0 16px; }
 @media(max-width:760px) {
-  .ranges header span { display: none; }
   .ranges nav { justify-content: space-between; gap: 2px; }
   .ranges .plot { margin-top: 12px; }
   .ranges #screen-status { margin-top: 6px; }

@@ -10,8 +10,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; }
 main { max-width: 64rem; margin: auto; padding: 0 clamp(1rem, 5vw, 3rem) 2rem; }
-header { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem 1rem; padding-block: 1rem; border-bottom: 1px solid var(--line); font-weight: 700; }
-header span, .hint, .context p { font-size: .9375rem; font-weight: 400; color: var(--muted); }
+.hint, .context p { font-size: .9375rem; font-weight: 400; color: var(--muted); }
 a { color: inherit; text-underline-offset: .25em; margin-left: auto; }
 .source { margin: 0; padding-top: clamp(1.5rem, 5vw, 2.5rem); font-weight: 650; color: #09695b; }
 h1 { font-size: clamp(2rem, 5vw, 3.125rem); line-height: 1.08; letter-spacing: -.045em; margin: .25em 0; }

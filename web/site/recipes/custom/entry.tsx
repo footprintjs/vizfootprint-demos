@@ -20,8 +20,6 @@ function App() {
     setRows(previous => previous.map(day => day.label === selected ? { ...day, value: day.value + by } : day));
   }
   return <main className="custom">
-    <header>VizFootprint<span>Chart recipes</span>
-      {location.protocol !== 'file:' && <a href="https://footprintjs.github.io/vizfootprint/demos/">All demos</a>}</header>
     <div className="headline"><h1>One week, eight views</h1><span>Synthetic sales · USD thousands</span></div>
     <nav aria-label="Chart style">
       {(Object.keys(gallery) as Style[]).map(key =>
