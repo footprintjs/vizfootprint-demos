@@ -69,7 +69,7 @@ export const Chart = memo(function Chart({
           label={p.label}
           measure={p.value}
           formatted={format(p, unit)}
-          color={p.color ?? '#3555bb'}
+          color={p.color ?? '#5435bb'}
           selected={selected}
           select={select}
         />

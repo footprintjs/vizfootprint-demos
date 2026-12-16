@@ -1,6 +1,6 @@
 import { colors, type Point } from '../contract.js';
 
-export const ink = '#172440';
+export const ink = '#2a292e';
 export const total = (items: readonly { value: number }[]) => items.reduce((sum, item) => sum + item.value, 0);
 
 // Keep layout-only fields (SVG paths, adjacency lists, child rows) out of the measurements.

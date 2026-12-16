@@ -25,8 +25,8 @@ export function Smooth({ area, ...props }: Draw & { area: boolean }) {
   const line = spline(points);
   return <>
     {axes}
-    {area && <path d={`${line} V${baseline} H${points[0]!.x} Z`} fill="#3454c5" fillOpacity={.12} pointerEvents="none"/>}
-    <path d={line} fill="none" stroke="#3454c5" strokeWidth={2.75} pointerEvents="none"/>
+    {area && <path d={`${line} V${baseline} H${points[0]!.x} Z`} fill="#5634c5" fillOpacity={.12} pointerEvents="none"/>}
+    <path d={line} fill="none" stroke="#5634c5" strokeWidth={2.75} pointerEvents="none"/>
     {markers}
   </>;
 }

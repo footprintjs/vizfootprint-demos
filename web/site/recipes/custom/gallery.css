@@ -9,7 +9,7 @@
 .day-list button { text-align: left; display: flex; align-items: center; gap: 10px; padding: 8px 11px; }
 .day-list i { width: 10px; height: 10px; border-radius: 50%; }
 .day-list b { margin-left: auto; font-variant-numeric: tabular-nums; }
-.day-list [aria-pressed="true"] { background: #f1f4ff; border-color: #657ece; }
+.day-list [aria-pressed="true"] { background: #f8f8f8; border-color: #7e65ce; }
 @media(max-width: 760px) {
   .custom header span { display: none; }
   .custom nav { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 0 2px; align-items: stretch; }

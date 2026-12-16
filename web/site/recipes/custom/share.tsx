@@ -28,16 +28,16 @@ export function Share({ width, height, rows, target, donut }: Draw & { donut: bo
   });
 
   return <>
-    <g aria-hidden="true" pointerEvents="none" textAnchor="middle" fill="#172440">
+    <g aria-hidden="true" pointerEvents="none" textAnchor="middle" fill="#2a292e">
       {slices.map(({ label, value, color, path, labelAt: [x, y] }) => <g key={label}>
         <path d={path} fill={color} stroke="white" strokeWidth={2} />
         <text x={x} y={y - 2} fontSize={12} fontWeight={600}>{label}</text>
-        <text x={x} y={y + 12} fontSize={12} fill="#54637c">${value}k</text>
+        <text x={x} y={y + 12} fontSize={12} fill="#64626e">${value}k</text>
       </g>)}
     </g>
     {donut && <g pointerEvents="none" textAnchor="middle">
-      <text x={cx} y={cy - 6} fontSize={11} fill="#54637c">Total</text>
-      <text x={cx} y={cy + 13} fontSize={16} fontWeight={650} fill="#172440">${total}k</text>
+      <text x={cx} y={cy - 6} fontSize={11} fill="#64626e">Total</text>
+      <text x={cx} y={cy + 13} fontSize={16} fontWeight={650} fill="#2a292e">${total}k</text>
     </g>}
     {slices.map(({ anchor }, i) => target(i, ...anchor))}
   </>;

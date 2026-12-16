@@ -1,7 +1,7 @@
 /** Ink common to the survey maps. Keep their class breaks visible even after an edit. */
 export const sea = ['#e1f3f3', '#acdbd8', '#67bebd', '#49a1a7', '#25668b', '#234572'] as const;
 export const grid = '#dce4ef';
-export const ink = '#172440';
+export const ink = '#2a292e';
 
 export function Swatches({ width, title, labels }: { width: number; title: string; labels: readonly string[] }) {
   const spacing = Math.min((width - 100) / labels.length, 80);

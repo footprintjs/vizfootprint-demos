@@ -2,11 +2,9 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright-core';
-import { checkHome } from './binding-home.mjs';
 import { checkAxes } from './binding-axes.mjs';
 import { checkHistory } from './binding-history.mjs';
 import { checkPages } from './history-pages.mjs';
-import { checkHistoryHome } from './history-home.mjs';
 import { verifyPointer } from './chart-pointer.mjs';
 
 const browser = await chromium.launch();
@@ -47,9 +45,6 @@ async function point(engine, name, index) {
 }
 
 try {
-  await checkHome(page, process.argv[2]);
-  assert.deepEqual([...chunks], ['d3']);
-  chunks.clear();
   await page.goto(process.argv[2]);
   const requested = [];
   for (const [engine, selector] of Object.entries(marks)) {
@@ -113,7 +108,6 @@ try {
   assert.equal(loads, 1);
   await checkHistory(page, ready, packet, marks, point, chunks);
   await checkPages(page, process.argv[2]);
-  await checkHistoryHome(page, process.argv[2]);
   assert.deepEqual(errors, []);
 } catch (error) {
   console.error(errors, await page.locator('body').innerText().then(text => text.slice(0, 500)));

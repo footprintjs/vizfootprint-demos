@@ -1,6 +1,6 @@
 :root {
-  --ink: #192848; --muted: #56637d; --blue: #304fc0; --edge: #dce3ef;
-  background: #f5f7fb; color: var(--ink);
+  --ink: #2f2e33; --muted: #656370; --blue: #5230c0; --edge: #e0dcef;
+  background: #fbfaf8; color: var(--ink);
   font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-variant-numeric: tabular-nums;
 }
@@ -9,7 +9,7 @@ body, h1, h2, p { margin: 0; }
 body { padding-inline: clamp(12px, 3vw, 52px); }
 #root { max-width: 1490px; margin: auto; }
 a { color: var(--blue); text-underline-offset: 4px; }
-input, select, button { color: inherit; background: white; font: inherit; border: 1px solid #cdd6e6; border-radius: 8px; }
+input, select, button { color: inherit; background: white; font: inherit; border: 1px solid #d8d7dc; border-radius: 8px; }
 input, select { padding: 10px; width: 100%; min-width: 0; font-size: 14px; }
 button, select, summary, input[type=checkbox], [role=button] { cursor: pointer; }
 button { font-size: 14px; font-weight: 600; padding: 10px 16px; }
@@ -21,7 +21,7 @@ header, .heading, .row, nav label { justify-content: space-between; }
 header { min-height: 76px; border-bottom: 1px solid var(--edge); }
 header a { font-size: 14px; }
 .brand { font-size: 19px; font-weight: 700; letter-spacing: -.65px; }
-.brand span { color: var(--muted); font-size: 15px; font-weight: 500; letter-spacing: 0; padding-left: 18px; margin-left: 8px; border-left: 1px solid #b4bfd4; }
+.brand span { color: var(--muted); font-size: 15px; font-weight: 500; letter-spacing: 0; padding-left: 18px; margin-left: 8px; border-left: 1px solid #c2c0c8; }
 main { display: grid; grid-template-columns: 218px minmax(0, 1fr); gap: clamp(24px,3vw,44px); padding: 28px 0 48px; }
 .picker { display: none; }
 nav { position: sticky; top: 16px; align-self: start; }
@@ -29,13 +29,13 @@ nav label { font-size: 18px; font-weight: 650; letter-spacing: -.45px; }
 nav label span { color: var(--muted); font-weight: 500; font-size: 14px; }
 nav input { margin: 14px 0 10px; }
 .links { max-height: calc(100dvh - 220px); overflow: auto; padding: 3px 10px 6px 3px; overscroll-behavior: contain; }
-.links h2, .eyebrow { color: #536381; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; }
+.links h2, .eyebrow { color: #666470; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; }
 .links h2 { margin: 18px 0 6px 10px; }
-.links a { display: block; text-decoration: none; padding: 8px 12px; border-radius: 7px; font-size: 14px; color: #364664; }
-.links a:hover { background: #e8edf7; }
-.links a[aria-current] { color: #253f9c; font-weight: 650; background: #e1e8ff; box-shadow: inset 3px 0 #3756ba; }
+.links a { display: block; text-decoration: none; padding: 8px 12px; border-radius: 7px; font-size: 14px; color: #4a4852; }
+.links a:hover { background: #efeff0; }
+.links a[aria-current] { color: #41259c; font-weight: 650; background: #ebe7f9; box-shadow: inset 3px 0 #5637ba; }
 .eyebrow { color: var(--blue); }
-.eyebrow span { margin: 0 6px; color: #9fabc0; }
+.eyebrow span { margin: 0 6px; color: #acabb4; }
 h1 { font-size: clamp(30px,3.5vw,45px); line-height: 1.15; letter-spacing: -.045em; text-wrap: balance; }
 .heading { margin-block: 6px 10px; flex-wrap: wrap; }
 .encoding, .explain, .subtle, .off, .context p, .sharing, .sample, aside label, #screen-status { color: var(--muted); }
@@ -43,17 +43,17 @@ h1 { font-size: clamp(30px,3.5vw,45px); line-height: 1.15; letter-spacing: -.045
 .sharing { cursor: pointer; font-size: 14px; gap: 6px; }
 .sharing input { width: 17px; height: 17px; margin: 0; accent-color: var(--blue); }
 .controls { margin: 20px 0; flex-wrap: wrap; }
-.controls .edit { color: var(--blue); border-color: #b5c4ea; }
-.controls [aria-pressed=true] { background: #e8efff; }
+.controls .edit { color: var(--blue); border-color: #c1b5ea; }
+.controls [aria-pressed=true] { background: #f0ecfb; }
 .sample { font-size: 13px; margin-left: auto; }
 .workspace { display:grid; grid-template-columns: minmax(0,1fr) 278px; gap: 16px; }
-.paper, .context { background: white; border: 1px solid var(--edge); box-shadow: 0 2px 6px #19315a06; border-radius: 15px; }
+.paper, .context { background: white; border: 1px solid var(--edge); box-shadow: 0 2px 6px #28195a06; border-radius: 15px; }
 .paper { min-width: 0; padding: 22px; }
 .paper b { font-size: 18px; letter-spacing: -.4px; }
 .plot { min-width: 0; margin: 10px auto; max-width: 760px; min-height: 240px; }
 .plot svg { display: block; color: var(--ink); fill: var(--ink); font-size: 14px; }
 .drawing { pointer-events: none; }
-.explain { font-size: 14px; padding-top: 15px; border-top: 1px solid #e6eaf2; }
+.explain { font-size: 14px; padding-top: 15px; border-top: 1px solid #ebebed; }
 #clear { border: 0; color: var(--blue); padding: 2px 0 2px 8px; }
 .selected { min-height: 76px; margin-top: 12px; overflow-wrap: anywhere; font-size: 14px; color: var(--muted); }
 .selected strong { display: block; color: var(--ink); font-size: 25px; line-height: 1.2; letter-spacing: -.6px; margin-top: 5px; }
@@ -62,14 +62,14 @@ h1 { font-size: clamp(30px,3.5vw,45px); line-height: 1.15; letter-spacing: -.045
 aside p { margin: 6px 0 12px; }
 aside label { display: block; margin-bottom: 4px; font-weight: 600; }
 #point { justify-content: center; background: var(--blue); color: white; width: 100%; margin-top: 14px; padding: 13px 5px; border: none; }
-#point:hover:enabled { background: #213b9b; color: white; }
+#point:hover:enabled { background: #3f2498; color: white; }
 #screen-status { display: block; text-align: center; margin-top: 9px; }
 .context, .off { padding: 18px 22px; margin-top: 18px; min-width: 0; }
 summary::before { content: '›'; font-size: 22px; line-height: 1; color: var(--blue); }
 [open] summary::before { transform: rotate(90deg); }
 summary span { margin-left: auto; font-size: 13px; color: var(--muted); }
 .context p { margin-block: 15px; font-size: 14px; }
-pre { max-height: 340px; overflow: auto; padding: 18px; color: #e2ebff; background: #182644; font-size: 13px; border-radius: 10px; }
+pre { max-height: 340px; overflow: auto; padding: 18px; color: #ece8f9; background: #2c2b31; font-size: 13px; border-radius: 10px; }
 @media (max-width:1100px) {
   .picker { display: block; }
   nav { display: none; }

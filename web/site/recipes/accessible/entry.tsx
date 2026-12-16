@@ -40,7 +40,7 @@ function App() {
 
   return <main>
     <header>VizFootprint <span>Chart recipes</span>
-      {location.protocol !== 'file:' && <a href="../../">All demos</a>}
+      {location.protocol !== 'file:' && <a href="https://footprintjs.github.io/vizfootprint/demos/">All demos</a>}
     </header>
     <p className="source">Synthetic station readings</p>
     <h1>Harbor Park bike share</h1>

@@ -6,7 +6,7 @@ and empty cells keep their reported meaning.
 
 ## Use your own renderer
 
-[Try Context Binding in the gallery](https://footprintjs.github.io/vizfootprint-demos/#binding) or [open the full demo](https://footprintjs.github.io/vizfootprint-demos/recipes/binding/).
+[Try Context Binding](https://footprintjs.github.io/vizfootprint-demos/recipes/binding/).
 Choose D3, visx, ECharts or Highcharts. Change East from 19 to 27 to see
 one measurement change while the axes stay fixed. Hide North to update
 the description. Pick a region and select **Point on chart** to check its
@@ -18,7 +18,7 @@ Highcharts loads from jsDelivr only when selected.
 
 ## Replay a filter with History Binding
 
-[Try it in the gallery](https://footprintjs.github.io/vizfootprint-demos/#history-binding) or [open the full demo](https://footprintjs.github.io/vizfootprint-demos/recipes/binding/?history).
+[Try History Binding](https://footprintjs.github.io/vizfootprint-demos/recipes/binding/?history).
 Choose **East & West**, then **Scripted agent · Below goal**.
 Go **Back** and select **West & South**. The **Path** menu now takes you
 between two different versions of step 3. Match each step's ID to the
@@ -473,7 +473,7 @@ data from the repository itself:
 ```
 npm run data:exo        # the two TAP queries → data/exo/{ps.csv, pscomppars.csv, FETCH.json}
 npm run exo:generate    # read them back through the ETL → data/exo/PROVENANCE.json
-npm run exo:capture     # walk the desk in process → web/site/exo/walk.json (the card's `walked` reader)
+npm run exo:capture     # walk the desk in process → web/site/exo/walk.json (the recorded review)
 npm run exo:dev         # http://localhost:5294/exo/
 ```
 

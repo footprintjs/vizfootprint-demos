@@ -35,7 +35,7 @@ export default memo(function MeasuredRange({ style, width, rows, selected, selec
     const label = endpoint(row.period, bound);
     const measure = row[bound]!;
     return <MeasuredDot key={label} {...{ refs, label, measure, x, y, select, selected }}
-      color={bound === 'low' ? '#007776' : '#3157b7'} formatted={'$' + measure}/>;
+      color={bound === 'low' ? '#007776' : '#5031b7'} formatted={'$' + measure}/>;
   }
   return <svg width={width} height={300} ref={refs?.root} data-chart={style} role="group"
     aria-label={styles[style] + ' · daily low and high prices in dollars · ' + omitted + ' periods omitted'}>

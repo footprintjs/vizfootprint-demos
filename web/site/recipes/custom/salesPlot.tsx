@@ -7,10 +7,10 @@ export function salesPlot({ width, height, rows, target }: Draw) {
   const y = (value: number) => baseline - (baseline - 36) * value / 80;
   const step = (width - 60) / (rows.length - 1);
   const points = rows.map((row, i) => ({ ...row, x: 40 + step * i, y: y(row.value) }));
-  const axes = <g fill="#54637c" fontSize={12} pointerEvents="none">
+  const axes = <g fill="#64626e" fontSize={12} pointerEvents="none">
     <text x={5} y={14} fontWeight={600}>Sales · USD thousands</text>
     {[0, 20, 40, 60, 80].map(value => <g key={value}>
-      <line x1={27} x2={width - 5} y1={y(value)} y2={y(value)} stroke={value ? '#e1e7f0' : '#97a6bf'}/>
+      <line x1={27} x2={width - 5} y1={y(value)} y2={y(value)} stroke={value ? '#e8e7ea' : '#97a6bf'}/>
       <text x={19} y={y(value) + 4} textAnchor="end">{value}</text>
     </g>)}
     {points.map(({ label, x }) => <text key={label} x={x} y={baseline + 21}

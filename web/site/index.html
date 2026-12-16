@@ -3,177 +3,52 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>vizfootprint on public data — five dashboards</title>
-    <meta name="description" content="Five interactive dashboards for exploring public data. Compare reported cases on a US map, trace a selection and replay your steps." />
-    <link rel="canonical" href="https://footprintjs.github.io/vizfootprint-demos/" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="vizfootprint on public data — five dashboards" />
-    <meta property="og:description" content="Five interactive dashboards for exploring public data. Compare reported cases on a US map, trace a selection and replay your steps." />
-    <meta property="og:url" content="https://footprintjs.github.io/vizfootprint-demos/" />
-    <meta property="og:image" content="https://footprintjs.github.io/assets/og.png" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="vizfootprint on public data — five dashboards" />
-    <meta name="twitter:description" content="Five interactive dashboards for exploring public data. Compare reported cases on a US map, trace a selection and replay your steps." />
-    <meta name="twitter:image" content="https://footprintjs.github.io/assets/og.png" />
-    <link rel="stylesheet" href="./home.css" />
+    <title>VizFootprint demos</title>
+    <link rel="canonical" href="https://footprintjs.github.io/vizfootprint/demos/" />
+    <script>
+      // The published front page is on the main site. A local build stays here and lists its pages.
+      if (location.hostname.endsWith('.github.io')) {
+        var page = { '#binding': './recipes/binding/', '#history-binding': './recipes/binding/?history' }[location.hash];
+        location.replace(page || 'https://footprintjs.github.io/vizfootprint/demos/');
+      }
+    </script>
+    <style>
+      body { margin: 0; background: #fbfaf8; color: #18181b; font: 18px/1.5 ui-sans-serif, system-ui, sans-serif; }
+      main { max-width: 44rem; margin: auto; padding: 12vh 6vw; }
+      h1 { margin: 0 0 1rem; font-size: clamp(40px, 8vw, 72px); font-weight: 780; letter-spacing: -0.055em; line-height: 0.96; }
+      a { color: #4b2fa3; }
+      .main { display: inline-block; padding: 12px 22px; border-radius: 999px; background: #ffc700; color: #18181b; font-weight: 700; text-decoration: none; }
+      ul { margin: 2.5rem 0 0; padding: 0; columns: 2; list-style: none; }
+      :focus-visible { outline: 3px solid #6747cb; outline-offset: 3px; }
+    </style>
   </head>
   <body>
-    <header class="masthead">
-      <div class="wrap">
-        <div class="brand">
-          <img src="./footprint-logo.webp" width="50" height="66" alt="" />
-          <span>viz<b>footprint</b></span>
-        </div>
-        <span class="page-name">Demos</span>
-        <a href="https://github.com/footprintjs/vizfootprint">GitHub <span aria-hidden="true">↗</span></a>
-      </div>
-    </header>
-
-    <main class="wrap">
-      <h1>Explore <span>public data</span></h1>
-      <p class="lede">Choose a dashboard, make a selection and replay your steps. The charts distinguish withheld values, bounds and true zeros.</p>
-
-      <section class="binding-demo" id="binding" aria-labelledby="binding-heading">
-        <div class="binding-card">
-          <div>
-            <span class="kicker">Interactive example · Sample orders</span>
-            <h2 id="binding-heading">Context Binding</h2>
-            <p>Keep your chart library. See what an assistant learns when you edit a value, then ask it to point to the changed mark.</p>
-            <div class="binding-links">
-              <button aria-controls="live-binding" aria-expanded="false">Try it here</button>
-              <a href="./recipes/binding/">Open full demo <span aria-hidden="true">↗</span></a>
-            </div>
-          </div>
-          <div class="guide">
-            <b>D3 · visx · ECharts · Highcharts</b>
-            <span>Change East from 19 to 27. The assistant receives one new measurement. The axes stay the same.</span>
-            <span class="caution">Uses local screen tools. No model or API key needed.</span>
-          </div>
-        </div>
-        <div id="live-binding"></div>
-      </section>
-
-      <section class="binding-demo" id="history-binding" aria-labelledby="history-heading">
-        <div class="binding-card">
-          <div>
-            <span class="kicker">Interactive example · Sample orders</span>
-            <h2 id="history-heading">History Binding</h2>
-            <p>Rewind a filter and take a different path. Switch between the two results and watch the chart and assistant return to the same step.</p>
-            <div class="binding-links">
-              <button aria-controls="live-history" aria-expanded="false">Try it here</button>
-              <a href="./recipes/binding/?history">Open full demo <span aria-hidden="true">↗</span></a>
-            </div>
-          </div>
-          <div class="guide">
-            <b>Two ways to reach step 3</b>
-            <ol class="history-guide">
-              <li>Choose <strong>East &amp; West</strong>, then <strong>Scripted agent · Below goal</strong>.</li>
-              <li>Go <strong>Back</strong> and pick <strong>West &amp; South</strong>.</li>
-              <li>Use <strong>Path</strong> to compare the three regions below goal with your two picks.</li>
-            </ol>
-            <span class="caution">Closing the example resets its history.</span>
-          </div>
-        </div>
-        <div id="live-history"></div>
-      </section>
-      <script type="module" src="./bindingPreview.ts"></script>
-
-      <nav class="desks" aria-label="Dashboards">
-        <a class="desk featured" href="./nndss/">
-          <span class="intro">
-            <span class="kicker">CDC NNDSS · VizFootprint Studio</span>
-            <strong>Weekly disease reports</strong>
-            <span>Pick a disease and compare reported cases on the US map. Review a suggested selection, then approve or dismiss it.</span>
-            <span class="open">Open CDC dashboard <span aria-hidden="true">→</span></span>
-          </span>
-          <span class="guide">
-            <b>One map, five frameworks</b>
-            <span>Start with AgentFootprintJS (native) or switch between Strands Agents, LangChain, LangGraph and Mistral. Your charts and history stay in place.</span>
-            <span class="caution">The guided comparison is scripted. It uses no AI model or API key.</span>
-          </span>
-        </a>
-        <div class="sample-links">
-          <strong>Try a CDC feature</strong>
-          <a href="./nndss/?example=counts">Map examples</a>
-          <a href="./nndss/?example=replay">Replay a finding</a>
-          <a href="./nndss/?example=period">Change the year</a>
-          <a href="./nndss/?example=groups">Preview a group</a>
-          <a href="./nndss/?example=filter">Draw a filter</a>
-          <a href="./nndss/?example=engine">Plan a large query</a>
-          <a href="./nndss/?workspace=1">Sheets and charts</a>
-        </div>
-        <div class="sample-links">
-          <strong>Build with sample data</strong>
-          <a href="./recipes/accessible/">Accessible infographics</a>
-          <a href="./recipes/catalog/">Chart catalog</a>
-          <a href="./recipes/">Chart recipes</a>
-          <a href="./recipes/prices/">Candlesticks</a>
-          <a href="./recipes/custom/">Eight custom charts</a>
-          <a href="./recipes/ranges/">Range charts</a>
-          <span>Explore synthetic bike-share, sales and price data. Compare readings or follow a selection across charts.</span>
-        </div>
-        <a class="desk featured" href="./education/">
-          <span class="intro">
-            <span class="kicker">UAE · Education</span>
-            <strong>Schools, graduates and institutions</strong>
-            <span>Explore the national graduate trend or choose two emirates on the map and replay your steps.</span>
-            <span class="open">Open UAE dashboard <span aria-hidden="true">→</span></span>
-          </span>
-          <span class="guide">
-            <b>Try the institution directory</b>
-            <span>Open Map, then Open full map. Pick Dubai and Shift-click Sharjah. Zoom to selection and step back. The directory keeps all 62 listings.</span>
-            <span class="caution">A local guide answers preset questions without calling a model.</span>
-          </span>
-        </a>
-        <div class="sample-links">
-          <strong>Explore the UAE data</strong>
-          <a href="./education/explore/">Year, group and map filters</a>
-        </div>
-        <a class="desk" href="./grid/">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2 3 14h8l-1 8 11-12h-8z"/></svg>
-          <strong>US electric grid</strong>
-          <span>Follow electricity demand and exchanges between regions, hour by hour.</span>
-        </a>
-        <a class="desk" href="./exo/">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M5 11C-8 23 18 15 22 7q1-3-5-2"/></svg>
-          <strong>Exoplanets</strong>
-          <span>Compare measurements of the same planet across two NASA tables.</span>
-        </a>
-        <a class="desk" href="./prot/">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="16" r="3"/><circle cx="12" cy="6" r="3"/><circle cx="19" cy="16" r="3"/><path d="m7 13 3-4m4 0 3 4M8 16h8"/></svg>
-          <strong>Protein structures</strong>
-          <span>Explore a structure in 3D alongside charts of the same entry.</span>
-        </a>
-      </nav>
-
-      <div class="gallery">
-        <p class="about">Choose a feature to find matching Studio dashboards. The standalone UAE explorer has its own guide above. Each card identifies what the build declares, what a recorded walk shows and which gestures someone documented by hand.</p>
-        <p class="about">The CDC desk includes a disease co-occurrence graph. Its separate story page has the recorded CDC walk, without that graph. The story page is built with <code>npm run story:page</code> and isn’t published here.</p>
-        <div id="gallery"></div>
-      </div>
-
-      <section class="facts">
-        <h2>How the demos run</h2>
-        <div>
-          <p>These are static pages. Each desk downloads its full snapshot on first load, which can take time. Your browser uses the same data preparation code as the server version.</p>
-          <p>Selections, actions, undo, named paths, bookmarks, comparisons, the Sheet, commit log and branch map run in the browser. You can step back through saved changes in this tab. Reloading clears that history and reads the same snapshot. There is no server log or live refresh.</p>
-          <p>The site has no server-side analyst. The CDC desk’s separate Analyst panel starts with a scripted example. For live questions, <a href="https://github.com/footprintjs/vizfootprint-demos/tree/main/scripts/local-analyst">run the local connector</a> with your own Anthropic account.</p>
-        </div>
-      </section>
-
-      <section class="facts">
-        <h2>Where the data comes from</h2>
-        <div>
-          <p><b>Disease counts.</b> <a href="https://data.cdc.gov/NNDSS/NNDSS-Weekly-Data/x9gk-5huc">NNDSS Weekly Data</a> on data.cdc.gov is a public domain work of the United States Government. Counts are provisional. They describe reported cases and cannot establish individual risk. Using this material does not mean the CDC, the agency that published these tables, the Department of Health and Human Services or the United States government endorses this site or anything said on it. The linked CDC tables are free and remain the source of record. This demo uses a snapshot.</p>
-          <p><b>UAE education.</b> The <a href="https://www.mohesr.gov.ae/EN/OpenData/Pages/home.aspx">Ministry of Higher Education and Scientific Research</a> provides school totals and the institution directory. <a href="https://uaestat.fcsc.gov.ae/vis?df%5Bag%5D=FCSA&amp;df%5Bds%5D=FCSC-RDS&amp;df%5Bid%5D=DF_HE_GRADUATES">UAE.Stat</a> provides national graduate counts. The map uses <a href="https://www.naturalearthdata.com/">Natural Earth</a> boundaries. Its region labels do not locate individual campuses.</p>
-          <p><b>Grid data.</b> The U.S. Energy Information Administration’s Hourly Electric Grid Monitor supplied the six-month file for January–June 2025, retrieved September 2026. The data is in the public domain. EIA’s logo and seal are trademarks and are omitted here.</p>
-          <p><b>Exoplanets.</b> This research has made use of the NASA Exoplanet Archive, which is operated by the California Institute of Technology, under contract with the National Aeronautics and Space Administration under the Exoplanet Exploration Program. We use the Planetary Systems Table (<code>10.26133/NEA12</code>) and the Planetary Systems Composite Parameters Table (<code>10.26133/NEA13</code>). The archive publishes no licence for them. It requests this acknowledgement and direct citations to any specific literature used. Consult the archive for the source of record. This demo uses a snapshot.</p>
-          <p><b>Protein structure.</b> The example is entry <code>1AY7</code> from the RCSB Protein Data Bank’s copy of the wwPDB archive (<a href="https://files.rcsb.org/download/1AY7.pdb">files.rcsb.org</a>). Searching for another entry fetches it from the same archive in your browser. The desk reads the depositors and primary citation from each file’s header and credits both as the archive requests. The wwPDB data files are in the public domain under CC0 1.0 Universal, which requires no credit. <a href="https://molstar.org/">Mol*</a> (MIT) draws the 3D view through VizFootprint’s renderer interface.</p>
-          <p><b>Map shapes.</b> U.S. Census Bureau cartographic boundaries are public domain geometry, packaged by the ISC-licensed <code>us-atlas</code>, Copyright 2013-2019 Michael Bostock.</p>
-        </div>
-      </section>
-      <footer>Built with VizFootprint. The site code is MIT licensed. Each dataset has its own terms and credits in its repository folder.</footer>
+    <main>
+      <h1>The demos have a new front page.</h1>
+      <p><a class="main" href="https://footprintjs.github.io/vizfootprint/demos/">See them by subject and by feature</a></p>
+      <ul>
+        <li><a href="./nndss/">Weekly disease reports</a></li>
+        <li><a href="./nndss/?example=counts">Map examples</a></li>
+        <li><a href="./nndss/?example=replay">Replay a finding</a></li>
+        <li><a href="./nndss/?example=period">Change the year</a></li>
+        <li><a href="./nndss/?example=groups">Preview a group</a></li>
+        <li><a href="./nndss/?example=filter">Draw a filter</a></li>
+        <li><a href="./nndss/?example=engine">Plan a large query</a></li>
+        <li><a href="./nndss/?workspace=1">Sheets and charts</a></li>
+        <li><a href="./education/">UAE education</a></li>
+        <li><a href="./education/explore/">UAE institutions</a></li>
+        <li><a href="./grid/">US electric grid</a></li>
+        <li><a href="./exo/">Exoplanets</a></li>
+        <li><a href="./prot/">Protein structures</a></li>
+        <li><a href="./recipes/binding/">Four chart libraries</a></li>
+        <li><a href="./recipes/binding/?history">History binding</a></li>
+        <li><a href="./recipes/catalog/">Chart catalog</a></li>
+        <li><a href="./recipes/accessible/">Accessible infographics</a></li>
+        <li><a href="./recipes/prices/">Candlesticks</a></li>
+        <li><a href="./recipes/custom/">Eight custom charts</a></li>
+        <li><a href="./recipes/ranges/">Range charts</a></li>
+        <li><a href="./recipes/">Sales explorer</a></li>
+      </ul>
     </main>
-    <script type="module" src="./gallery.tsx"></script>
   </body>
 </html>

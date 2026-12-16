@@ -4,7 +4,7 @@ p { margin-bottom: 14px; }
 #history { padding-block: 12px; margin-top: 12px; }
 .grid { margin-top: 12px; }
 #history-title { font-size: 17px; }
-#position { color: #4254bf; font-size: 14px; font-weight: 650; margin-right: auto; font-variant-numeric: tabular-nums; }
+#position { color: #5f42bf; font-size: 14px; font-weight: 650; margin-right: auto; font-variant-numeric: tabular-nums; }
 #history label { display: flex; gap: 8px; align-items: center; font-size: 14px; }
 #paths { max-width: min(180px, 50vw); }
 #history button:disabled, #paths:disabled { cursor: default; }
@@ -12,10 +12,10 @@ p { margin-bottom: 14px; }
 #history #agent { background: #e4f5f1; color: #085f55; border-color: #8abcb4; }
 #steps { display: flex; position: relative; gap: 10px; overflow: auto; padding-block: 4px; margin-block: 10px; }
 #steps button { flex: none; text-align: left; min-width: 132px; border-radius: 9px; }
-#steps button[aria-current] { color: white; background: #3748b2; border-color: #3748b2; }
+#steps button[aria-current] { color: white; background: #5437b2; border-color: #5437b2; }
 #steps span { display: block; font-size: 12px; font-weight: 500; text-transform: capitalize; margin-bottom: 2px; }
 #steps button[data-writer=agent]:not([aria-current]) { color: #085f55; }
-#steps :focus-visible { outline: 2px solid #172156; outline-offset: -4px; }
+#steps :focus-visible { outline: 2px solid #261756; outline-offset: -4px; }
 #steps [aria-current]:focus-visible { outline-color: white; }
 #history #hint { margin-bottom: 0; }
 #refusal { color: #9a2119; }

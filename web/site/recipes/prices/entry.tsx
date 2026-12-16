@@ -46,7 +46,7 @@ function App() {
 
   return <main className="week">
     <header>VizFootprint<span>Chart recipes</span>
-      {location.protocol !== 'file:' && <a href="../">Sales explorer</a>}
+      {location.protocol !== 'file:' && <a href="https://footprintjs.github.io/vizfootprint/demos/">All demos</a>}
     </header>
     <div className="headline"><h1>Five days of prices</h1><span>Synthetic data · USD</span></div>
     <div className="workspace">

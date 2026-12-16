@@ -1,7 +1,7 @@
 .week, .week .vzf-candlestick {
   --vzf-ok-deep: #097370;
   --vzf-danger-deep: #c34737;
-  --vzf-ink-soft: #43526a;
+  --vzf-ink-soft: #53515c;
   --vzf-brand-deep: var(--blue);
   font-variant-numeric: tabular-nums;
 }
@@ -18,7 +18,7 @@
 .legend .up { border: 2px solid var(--vzf-ok-deep); }
 .legend .down { background: var(--vzf-danger-deep); }
 .week .legend .flat { background: var(--vzf-ink-soft); height: 3px; }
-.week .tip label { display: flex; gap: 8px; align-items: center; margin-block: 12px 4px; cursor: pointer; color: #2d3c5c; font-weight: 600; }
+.week .tip label { display: flex; gap: 8px; align-items: center; margin-block: 12px 4px; cursor: pointer; color: #424049; font-weight: 600; }
 #missing { width: 16px; height: 16px; accent-color: var(--blue); margin: 0; }
 .inspector { display: block; align-self: start; }
 .inspector .edit { margin-top: 14px; }
@@ -28,7 +28,7 @@
 .bounds { color: var(--muted); margin-top: 8px; font-size: 13px; }
 .inspector h3 {
   margin: 20px 0 8px;
-  color: #505e7a;
+  color: #615f6b;
   font-size: 11px;
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -38,20 +38,20 @@
 .inspector [data-point] {
   text-align: start;
   color: var(--muted);
-  background: #f7f9fe;
-  border-color: #dce4f0;
+  background: #fbfaf8;
+  border-color: #e1dcf0;
   padding: 8px 12px;
   font-size: 13px;
   font-weight: 500;
   line-height: 1.4;
 }
-.inspector [data-point] b { display: block; color: #172440; font-weight: 650; font-size: 18px; }
+.inspector [data-point] b { display: block; color: #2a292e; font-weight: 650; font-size: 18px; }
 .inspector .rules button { display: flex; justify-content: space-between; align-items: center; }
 .inspector .rules b { font-size: 16px; }
 .inspector [data-point]:enabled:is(:hover,:focus-visible) {
   color: var(--blue);
-  background: #eef2ff;
-  border-color: #758ad3;
+  background: #f4f1fc;
+  border-color: #8b75d3;
 }
 .inspector #screen-status { margin-top: 12px; font-size: 13px; min-height: 20px; }
 .inspector [data-pointed="1"] { color: #176458; font-weight: 600; }
