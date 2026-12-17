@@ -22,7 +22,8 @@ try {
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     const wait = () =>
       page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
-    await page.goto(process.argv[2] ?? pathToFileURL('dist/selections/index.html').href);
+    const entry = process.argv[2] ?? pathToFileURL('dist/selections/index.html').href;
+    await page.goto(entry);
     await step(0);
     const plot = page.locator('.vzf-scatter');
     const dots = plot.locator('.vzf-dot');
@@ -237,6 +238,13 @@ try {
     await noOverflow();
     await btn('Selection').click();
     await step(5);
+    // A direct gallery link must open the live example on a fresh mount.
+    await page.goto('about:blank');
+    await page.goto(entry + '#live');
+    await btn('Send later update first').waitFor();
+    assert.equal(await btn('Live data').getAttribute('aria-pressed'), 'true');
+    assert.equal((await read()).charts[0].details.sampling, 'm4');
+    await noOverflow();
     assert.deepEqual(errors, []);
     console.log(
       JSON.stringify({

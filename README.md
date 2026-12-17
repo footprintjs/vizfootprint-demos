@@ -6,19 +6,21 @@ and empty cells keep their reported meaning.
 
 ## Use your own renderer
 
-[Try Context Binding](https://footprintjs.github.io/vizfootprint-demos/recipes/binding/).
-Choose D3, visx, ECharts or Highcharts. Change East from 19 to 27 to see
+[Try Context Binding with D3](https://footprintjs.github.io/vizfootprint-demos/recipes/binding/).
+Change East from 19 to 27 to see
 one measurement change while the axes stay fixed. Hide North to update
 the description. Pick a region and select **Point on chart** to check its
 actual mark. Inspect the packet or forget history for a fresh read.
 
-The [four renderer examples](web/site/recipes/binding/README.md) run the
-same local assistant tools without a model call. They use sample orders.
+The [D3 adapter](web/site/recipes/binding/d3.ts) records the chart after D3
+draws the bars. Switch to visx, ECharts or Highcharts to compare the
+[four renderers](web/site/recipes/binding/README.md) with the same sample
+orders and local assistant tools. No model call is required.
 Highcharts loads from jsDelivr only when selected.
 
 ## Replay a filter with History Binding
 
-[Try History Binding](https://footprintjs.github.io/vizfootprint-demos/recipes/binding/?history).
+[Try History Binding with D3](https://footprintjs.github.io/vizfootprint-demos/recipes/binding/?history).
 Choose **East & West**, then **Scripted agent · Below goal**.
 Go **Back** and select **West & South**. The **Path** menu now takes you
 between two different versions of step 3. Match each step's ID to the
@@ -28,7 +30,22 @@ Closing the example starts a fresh session next time. [How replay works](web/sit
 
 ## Explore selection and replay
 
-[Selection lab](web/site/recipes/selections/README.md) · Pick nearby observations, draw a radius or lasso, compare chart updates, and revisit earlier selections. Switch between five themes and two text sizes. Under **Live data**, compare M4, min/max and LTTB, zoom in on an update and replay your selection.
+[Try D3 with plain JavaScript](https://footprintjs.github.io/vizfootprint-demos/recipes/plain/).
+Choose East, filter the orders, then replay the first step. The
+[session binding](web/site/recipes/plain/session.js) connects pointer and keyboard picks
+to the same history. The theme changes independently of the selection.
+
+[Open the selection lab](https://footprintjs.github.io/vizfootprint-demos/recipes/selections/).
+Pick a dot, then draw a radius or lasso. Watch the bars change with the
+selected samples. Change the theme or text size, then use **Back** and
+**Forward** to replay the selections.
+
+[Try M4 on live data](https://footprintjs.github.io/vizfootprint-demos/recipes/selections/#live).
+Choose **Send later update first**, then **Deliver missing update**.
+Use **Zoom to update** to compare M4, min/max and LTTB around sample 4,800.
+The updates use synthetic data and run entirely in your browser.
+[See the code and keyboard controls](web/site/recipes/selections/README.md)
+or [build the lab locally](#run-it).
 
 ## Pick nearby dots or drag a box
 
@@ -115,7 +132,7 @@ Use the tabs to keep the same session. The links open fresh sessions.
 overlays, zoom and replay, spatial filters and size-based execution.
 
 Run `npm run maps:page` to build a portable `dist/maps/index.html` with the same map controls
-and all 15 diseases. Use matching VizFootprint 9.4.0 packages for the geographic and composition APIs.
+and all 15 diseases. Use the [pinned library checkout](#run-it) for the geographic and composition APIs.
 
 ## Try the same dashboard in five frameworks
 
@@ -168,7 +185,7 @@ The [companion example](https://footprintjs.github.io/vizfootprint-demos/educati
 
 Open **Screen context** under each chart group. Zoom the map, then commit a graduation year. Each group lists only its own changed charts. **Check again** shows whether anything else changed. This preview stays in the browser.
 
-The education pages run locally in the browser. The [library example](https://github.com/footprintjs/vizfootprint/tree/v9.4.0/demo/education) supplies the data and a rules-based guide. Run `npm run education:check` after building the site to exercise the published paths in Chromium.
+The education pages run locally in the browser. The build reads the [education example](https://github.com/footprintjs/vizfootprint/tree/main/demo/education) from the [pinned library checkout](#run-it) for its data and rules-based guide. Run `npm run education:check` after building the site to exercise the published paths in Chromium.
 
 ## Live: <https://footprintjs.github.io/vizfootprint-demos/>
 
@@ -409,42 +426,56 @@ and the analyst see them.
 
 ## Run it
 
-### First: this repo needs its library beside it
+### First, this repo needs its library beside it
 
-`package.json` depends on `vizfootprint`, `vizfootprint-ui`,
-`vizfootprint-studio` and `storydeck` through `file:` links to **sibling
-checkouts**. Use Node 22 or 24. Install the chart packages first. The
-`viz-engine` link shares the engine instance that executes Viz charts.
-The separate legacy Analyst and Lens keep their own compatible engine.
+The education pages import source files from the VizFootprint repository.
+The gallery also links the library and its UI and Studio workspaces through
+`file:` dependencies. Use Node 22 or 24 and start in a shared parent
+directory. The library commit matches the [Pages workflow](.github/workflows/pages.yml).
 
 ```sh
 git clone https://github.com/footprintjs/vizfootprint.git
-git clone https://github.com/footprintjs/storydeck.git
 git clone https://github.com/footprintjs/vizfootprint-demos.git vizfootprint-demo
-git -C vizfootprint checkout be67512dcd763ce8258024fcb1aa620d4634f838
-git -C storydeck checkout 246d187467d8ca9d20e94b9901f5ad06faf104f9
-cd vizfootprint && npm ci && npm run build && npm run build:ui && npm run build -w vizfootprint-studio
-cd ../storydeck && npm install
+git -C vizfootprint checkout 263b9f3872d2202a555e979751dd58132b3dfbc6
+cd vizfootprint && npm ci
 cd ../vizfootprint-demo && npm ci --strict-peer-deps
 npm ci --prefix frameworks --strict-peer-deps --ignore-scripts
 npm run site:frameworks
 ```
 
-The parent folder ends up holding `vizfootprint/`, `storydeck/` and
-`vizfootprint-demo/` as siblings, which is exactly what `file:../vizfootprint`
-says. `vizfootprint-studio` is not a fourth clone — it lives inside the
-library's checkout, as its own npm workspace, which is why building it is a
-third command (`build:ui` is a different workspace and does not reach it).
-`storydeck` ships source, not a build, but it is a `file:` sibling rather
-than a workspace of either side, so it still needs `npm install` run inside
-its own checkout — nothing else here installs its one dependency
-(`markdown-it`) for it. Continuous integration does the same thing in the
-same order: check out the repositories side by side, build the library, its
-ui and its studio, install storydeck's own dependency, then build this
-site; see `.github/workflows/pages.yml`.
+The library’s `npm ci` builds the workspaces and installs the locked
+`storydeck` alias for `footprint-storydeck`. The demo links that same copy
+for the Story tab’s stylesheet and uses `viz-engine` to share the library’s
+FootPrintJS runtime. The legacy Analyst and Lens keep their own compatible
+engine. Run the following commands in `vizfootprint-demo/`.
+
+### Build the selection lab and gallery
+
+The first command builds a single offline file you can open at
+`dist/selections/index.html`. The remaining commands check that file and
+the full gallery at the Pages path using Playwright Chromium.
+
+```sh
+npm run selection:page
+npx --no-install playwright-core install chromium-headless-shell
+npm run selection:check
+SITE_BASE=/vizfootprint-demos/ npm run site:build
+npm run gallery:check
+```
+
+For interactive development, run `SITE_BASE=/ npm run site:dev`. Open
+[selection and replay](http://localhost:5293/recipes/selections/),
+[live M4](http://localhost:5293/recipes/selections/#live),
+[D3 context](http://localhost:5293/recipes/binding/) or
+[D3 history](http://localhost:5293/recipes/binding/?history).
+These pages use local sample data and need no API key.
+
+### Run the separate server and development app
+
+The repository includes the CDC snapshot and map shapes. Refresh them only
+when you want new data. Run the server and web app in separate terminals.
 
 ```
-npm install
 npm run data:fetch      # only to refresh the snapshot — it is committed
 npm run data:geo        # only to regenerate the map shapes — they are committed
 npm run serve           # http://localhost:5290/api/state  (put ANTHROPIC_API_KEY in .env for a live analyst)
@@ -489,9 +520,11 @@ npm run exo:capture     # walk the desk in process → web/site/exo/walk.json (t
 npm run exo:dev         # http://localhost:5294/exo/
 ```
 
-`vizfootprint-ui` and `vizfootprint-studio` are `file:` links to the sibling
-checkout; rebuild them (`cd ../vizfootprint && npm run build:ui && npm run
-build -w vizfootprint-studio`) after any library change.
+After changing library source, rebuild the linked packages from the demo directory.
+
+```sh
+(cd ../vizfootprint && npm run build && npm run build:ui && npm run build -w vizfootprint-studio)
+```
 
 ### Exoplanet evidence review: a 90-second walkthrough
 
@@ -589,10 +622,10 @@ writes it into `import.meta.env.BASE_URL`, and `web/site/boot.tsx` resolves it
 against the page's own location — which is also why the data files are copied
 to `<base>data/…` rather than referenced by a relative string.
 
-**Continuous integration** pins both sibling repositories in
-[the Pages workflow](.github/workflows/pages.yml). It builds the library, installs
-the StoryDeck dependencies, builds the optional SDKs with their own lock, and
-runs the site build at the Pages base path before publishing `dist/site/`.
+**Continuous integration** pins the library in
+[the Pages workflow](.github/workflows/pages.yml). It builds the library and
+the optional SDK examples using their own locks. It then builds and checks the
+gallery at the Pages base path before publishing `dist/site/`.
 The logo is one file, `scripts/brand/logo.svg`. The build puts it on top of every page and in the browser tab
 (`scripts/brand/brand.mjs`), so a demo never draws a logo of its own.
 

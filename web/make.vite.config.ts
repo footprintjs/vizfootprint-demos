@@ -24,13 +24,12 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..');
-const STORYDECK = path.resolve(REPO, '..', 'storydeck');
 
 export default defineConfig({
   root: path.join(HERE, 'make'),
   plugins: [react(), viteSingleFile()],
-  // every `file:` sibling keeps its own React; two copies is the classic hook crash
+  // Render the linked Viz and StoryDeck components with the demo’s React instance.
   resolve: { dedupe: ['react', 'react-dom'] },
-  server: { fs: { allow: [REPO, path.resolve(REPO, '..', 'vizfootprint'), STORYDECK] } },
+  server: { fs: { allow: [REPO, path.resolve(REPO, '..', 'vizfootprint')] } },
   build: { outDir: path.join(REPO, 'dist', 'make'), emptyOutDir: true, assetsInlineLimit: 100 * 1024 * 1024 },
 });

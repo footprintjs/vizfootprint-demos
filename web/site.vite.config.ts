@@ -53,8 +53,6 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..');
 const SITE = path.join(HERE, 'site');
 const OUT = path.join(REPO, 'dist', 'site');
-// storydeck is the third `file:` sibling (the Story tab's scroll lens ships as JSX source).
-const STORYDECK = path.resolve(REPO, '..', 'storydeck');
 
 /** Where the site will be mounted. A base must end in a slash, or every relative asset resolves one level up. */
 const BASE = ((raw: string) => (raw.endsWith('/') ? raw : `${raw}/`))(process.env['SITE_BASE'] ?? '/vizfootprint-demo/');
@@ -142,15 +140,14 @@ export default defineConfig({
   root: SITE,
   base: BASE,
   plugins: [react(), committedData(), brand()],
-  // Every `file:` sibling keeps its own React for its own tests, and storydeck's
-  // components run inside ours. Two copies of React is the classic hook crash.
+  // Render the linked Viz and StoryDeck components with the demo’s React instance.
   resolve: { dedupe: ['react', 'react-dom'] },
   server: {
     // a port of its own, so this and the two served pages can run at once. There
     // is no `/api` proxy here on purpose: this build must never reach a server.
     port: 5293,
     strictPort: true,
-    fs: { allow: [REPO, path.resolve(REPO, '..', 'vizfootprint'), STORYDECK] },
+    fs: { allow: [REPO, path.resolve(REPO, '..', 'vizfootprint')] },
   },
   build: {
     outDir: OUT,
@@ -161,6 +158,7 @@ export default defineConfig({
         recipes: path.join(SITE, 'recipes', 'index.html'),
         accessible: path.join(SITE, 'recipes', 'accessible', 'index.html'),
         ranges: path.join(SITE, 'recipes', 'ranges', 'index.html'),
+        plain: path.join(SITE, 'recipes', 'plain', 'index.html'),
         selections: path.join(SITE, 'recipes', 'selections', 'index.html'),
         nearby: path.join(SITE, 'recipes', 'nearby', 'index.html'),
         binding: path.join(SITE, 'recipes', 'binding', 'index.html'),

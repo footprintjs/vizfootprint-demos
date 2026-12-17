@@ -60,7 +60,7 @@
     "molstar": "^5.11.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "storydeck": "file:../storydeck",
+    "storydeck": "file:../vizfootprint/node_modules/storydeck",
     "viz-engine": "file:../vizfootprint/node_modules/footprintjs",
     "vizfootprint": "file:../vizfootprint",
     "vizfootprint-studio": "file:../vizfootprint/studio",

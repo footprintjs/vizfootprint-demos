@@ -28,21 +28,18 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..');
 const API = process.env['DEMO_API'] ?? 'http://localhost:5290';
-// storydeck is the third `file:` sibling (the Story tab's scroll lens ships as JSX source).
-const STORYDECK = path.resolve(REPO, '..', 'storydeck');
 
 export default defineConfig({
   root: path.join(HERE, 'grid'),
   plugins: [react()],
-  // Every `file:` sibling keeps its own React for its own tests, and storydeck's
-  // components run inside ours. Two copies of React is the classic hook crash.
+  // Render the linked Viz and StoryDeck components with the demo’s React instance.
   resolve: { dedupe: ['react', 'react-dom'] },
   server: {
     // a port of its own, so this page and the CDC dev server can run at once
     port: 5292,
     strictPort: true,
     proxy: { '/api': API },
-    fs: { allow: [REPO, path.resolve(REPO, '..', 'vizfootprint'), STORYDECK] },
+    fs: { allow: [REPO, path.resolve(REPO, '..', 'vizfootprint')] },
   },
   build: { outDir: path.join(REPO, 'dist', 'grid'), emptyOutDir: true },
 });

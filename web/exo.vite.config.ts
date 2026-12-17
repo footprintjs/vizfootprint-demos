@@ -40,8 +40,6 @@ import { SITE_DATA_FILES } from '../src/data/files.js';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..');
 const PAGE = path.join(HERE, 'site', 'exo');
-// storydeck is the third `file:` sibling (the Story tab's scroll lens ships as JSX source).
-const STORYDECK = path.resolve(REPO, '..', 'storydeck');
 
 /** Mounted at `/exo/` so this page's own URL matches the published site's, and a link written here holds there. */
 const BASE = '/exo/';
@@ -103,14 +101,13 @@ export default defineConfig({
   root: PAGE,
   base: BASE,
   plugins: [react(), repoData()],
-  // Every `file:` sibling keeps its own React for its own tests, and storydeck's
-  // components run inside ours. Two copies of React is the classic hook crash.
+  // Render the linked Viz and StoryDeck components with the demo’s React instance.
   resolve: { dedupe: ['react', 'react-dom'] },
   server: {
     // a port of its own, so this page and the other three dev servers can run at once
     port: 5294,
     strictPort: true,
-    fs: { allow: [REPO, path.resolve(REPO, '..', 'vizfootprint'), STORYDECK] },
+    fs: { allow: [REPO, path.resolve(REPO, '..', 'vizfootprint')] },
   },
   build: { outDir: path.join(REPO, 'dist', 'exo'), emptyOutDir: true },
 });

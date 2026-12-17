@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orders by region · VizFootprint and D3</title>
+  <meta name="description" content="Pick a D3 bar in plain JavaScript. Filter weekly orders, inspect the chart description and replay the same session.">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main>
+    <header><span>VizFootprint &nbsp; / &nbsp; D3</span>
+      <label><input type="checkbox" id="night"> Dark theme</label>
+    </header>
+    <h1>Orders by region</h1>
+    <p>Choose a bar, then filter the chart. Return to any saved step to see the selection and the visible regions at that point.</p>
+    <div class="grid">
+      <section aria-label="Orders chart">
+        <div class="actions"><h2>Weekly orders</h2><label><input type="checkbox" id="filter"> 30 orders or more</label></div>
+        <svg id="plot" viewBox="0 0 470 255" role="group" aria-label="Select a region"></svg>
+      </section>
+      <section aria-label="Current chart state">
+        <h2>Chart context</h2>
+        <div aria-live="polite" aria-atomic="true">
+          <div class="stats"><span>Revision<b id="revision"></b></span><span>Bars<b id="marks"></b></span></div>
+          <h3>Visible regions</h3><div id="visible"></div>
+          <h3>Session selection</h3><div id="selected"></div>
+        </div>
+      </section>
+    </div>
+    <section class="history">
+      <div class="actions"><h2>Replay a step</h2><span id="step" aria-live="polite"></span></div>
+      <div id="steps"></div>
+      <div id="hint">Click a bar or focus it and press Enter. Palette changes leave the session history untouched.</div>
+    </section>
+    <div id="error" role="alert"></div>
+    <details><summary>Inspect the chart description</summary><pre id="packet"></pre></details>
+    <footer><span>Sample data · Runs in your browser</span><a href="https://github.com/footprintjs/vizfootprint-demos/tree/main/web/site/recipes/plain">View JavaScript ↗</a></footer>
+  </main>
+  <script type="module" src="./entry.js"></script>
+</body>
+</html>

@@ -43,7 +43,7 @@ its scope and decline stale or unavailable marks.
 
 ## Run and test
 
-Follow the repository setup once to build the sibling libraries. Then run
+Follow the [repository setup](../../../README.md#run-it) to build the linked VizFootprint checkout. Then run
 `npm run site:build` to include the three lazy imports in the static gallery.
 For a portable copy use `npm run recipes:page`. That build inlines the same
 code and styles in `dist/recipes/index.html` so the file opens offline.

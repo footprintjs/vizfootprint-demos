@@ -1,26 +1,9 @@
 # THE DEPLOY — the dashboard gallery as a static site on GitHub Pages.
 #
-# This repository depends on `vizfootprint` through `file:` links to a SIBLING
-# checkout, so the job's first act is to put that sibling where the links say
-# it is. The chart packages use pinned sibling builds. Other dependencies
-# resolve from the package locks, including the isolated SDK example.
-#
-# The order is the same one README.md gives a person cloning by hand:
-#   1. the three repositories, side by side under the same parent
-#   2. the library: install, build, build the ui, build the studio
-#      (studio is a workspace of its own — `build:ui` does not reach it)
-#   3. storydeck: install (it ships source, not a build, but still needs its
-#      own dependency installed into its own node_modules — see below)
-#   4. this repo: install, build the site
-#   5. publish dist/site
-#
-# PINNED REFS — the library and storydeck checkouts below name an explicit
-# commit rather than floating on `main`. Neither is published to npm, so this
-# workflow's checkout IS the install; without a pin, a commit landing on
-# either sibling's `main` between one run and the next would change what this
-# demo builds from without a single line changing here, and a broken build
-# would point at the wrong repository. Bump the two SHAs by hand — with this
-# file, in its own commit — when the demo means to move to newer library code.
+# Keep the VizFootprint SHA in sync with README.md. The education pages read
+# the library's demo sources, and the gallery links its UI and Studio workspaces.
+# Install Viz first to supply the pinned engine and StoryDeck alias. The optional
+# SDK examples have a separate lock.
 #
 # `web/site.vite.config.ts` defaults SITE_BASE to
 # `/vizfootprint-demo/` (the local working-copy name, singular), but this repo
@@ -54,25 +37,12 @@ jobs:
         with:
           path: vizfootprint-demo
 
-      # the `file:` sibling, at the path package.json names.
-      # Pinned: not published to npm, so this checkout is the install, and an
-      # unpinned `main` could change under this workflow's feet.
       - name: check out the library beside it
         uses: actions/checkout@v4
         with:
           repository: footprintjs/vizfootprint
-          ref: 7c2860353b9204a803b75b5984b038b01106656c
+          ref: 263b9f3872d2202a555e979751dd58132b3dfbc6
           path: vizfootprint
-
-      # the Story tab's scroll lens, the third `file:` sibling — `npm install`
-      # refuses without it, because package.json names it a dependency.
-      # Pinned for the same reason as the library above.
-      - name: check out storydeck beside them
-        uses: actions/checkout@v4
-        with:
-          repository: footprintjs/storydeck
-          ref: 246d187467d8ca9d20e94b9901f5ad06faf104f9
-          path: storydeck
 
       - uses: actions/setup-node@v4
         with:
@@ -84,22 +54,10 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v5
 
-      - name: build the library, its ui and its studio
+      # The library's prepare and postprepare scripts build the workspaces.
+      - name: install and build VizFootprint
         working-directory: vizfootprint
-        run: |
-          npm ci
-          npm run build
-          npm run build:ui
-          npm run build -w vizfootprint-studio
-
-      # storydeck ships raw source (no build script) but still carries its own
-      # runtime dependency (markdown-it) in its own node_modules — it is a
-      # `file:` sibling, not a workspace of either side, so nothing else here
-      # installs that for it, and the site build fails to resolve the import
-      # without this step.
-      - name: install storydeck's own dependencies
-        working-directory: storydeck
-        run: npm install
+        run: npm ci
 
       # The optional SDKs have their own lock. No model credentials enter Pages.
       - name: build the CDC framework examples
