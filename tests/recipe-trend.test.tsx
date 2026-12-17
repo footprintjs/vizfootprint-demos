@@ -128,8 +128,11 @@ it('keeps a gap in the shared domain without a replacement column or average', a
   draw(months(12, 15, 18, 21, null, 42, 48, 60, 72));
   expect(host.querySelectorAll('.vzf-barrect')).toHaveLength(8);
   expect(host.querySelectorAll('.vzf-line-dot')).toHaveLength(4);
-  // Each M begins a new subpath. No line touches the three incomplete windows.
-  expect(host.querySelector('.vzf-line-path')?.getAttribute('d')?.match(/[ML]/g)).toEqual(['M', 'L', 'M', 'L']);
+  // Each complete run has its own path. No line touches the three incomplete windows.
+  const points = [...host.querySelectorAll('.vzf-line-dot')].map(dot =>
+    dot.getAttribute('cx') + ',' + dot.getAttribute('cy'));
+  const paths = [...host.querySelectorAll('.vzf-line-path')].map(path => path.getAttribute('d'));
+  expect(paths).toEqual(['M' + points[0] + ' L' + points[1], 'M' + points[2] + ' L' + points[3]]);
   const chart = (id: string) => context.read().charts.find(c => c.viewId === id);
   expect(chart(actualId)).toMatchObject({ marks: 8, omitted: 1 });
   expect(chart(averageId)).toMatchObject({ marks: 4, omitted: 3 });

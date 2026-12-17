@@ -94,7 +94,14 @@ it('leaves a gap at a missing value and measures zero on the other line', () => 
   const { agent, draw, chart } = setup();
   draw(rows.map(r => r.label === 'Feb' ? { ...r, actual: null, prior: 0 } : r));
   expect(chart('actual')).toMatchObject({ marks: 2, omitted: 1 });
-  expect(host.querySelector('[data-layer="actual"] .vzf-line-path')!.getAttribute('d')).toMatch(/^M[^L]+ M[^L]+$/);
+  // The two isolated observations stay at Jan and Mar. Neither touches the missing month.
+  const prior = dots('prior');
+  expect(dots('actual').map(dot => dot.getAttribute('cx'))).toEqual([
+    prior[0]!.getAttribute('cx'), prior[2]!.getAttribute('cx'),
+  ]);
+  expect(host.querySelectorAll('[data-layer="actual"] .vzf-line-path')).toHaveLength(0);
+  expect(host.querySelector('[data-layer="prior"] .vzf-line-path')?.getAttribute('d')?.match(/[ML]/g))
+    .toEqual(['M', 'L', 'L']);
   expect(chart('prior')).toMatchObject({ marks: 3, omitted: 0 });
   expect(dots('prior')[1]!.textContent).toContain(' 0 (1 row)');
   agent.dispose();
