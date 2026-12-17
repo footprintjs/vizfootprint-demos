@@ -26,6 +26,10 @@ assistant's context update, or open **Explore earlier steps** to read the
 current path two records at a time. Switching renderers keeps your steps.
 Closing the example starts a fresh session next time. [How replay works](web/site/recipes/binding/README.md#history-binding).
 
+## Explore selection and replay
+
+[Selection lab](web/site/recipes/selections/README.md) · Pick nearby observations, draw a radius or lasso, compare chart updates, and revisit earlier selections. Try a live feed and a confidence band in the same gallery.
+
 ## Pick nearby dots or drag a box
 
 [Explore nearby trips](https://footprintjs.github.io/vizfootprint-demos/recipes/nearby/).
