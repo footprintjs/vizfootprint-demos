@@ -28,7 +28,7 @@ Closing the example starts a fresh session next time. [How replay works](web/sit
 
 ## Explore selection and replay
 
-[Selection lab](web/site/recipes/selections/README.md) · Pick nearby observations, draw a radius or lasso, compare chart updates, and revisit earlier selections. Try a live feed and a confidence band in the same gallery.
+[Selection lab](web/site/recipes/selections/README.md) · Pick nearby observations, draw a radius or lasso, compare chart updates, and revisit earlier selections. Switch between five themes and two text sizes. Under **Live data**, compare M4, min/max and LTTB, zoom in on an update and replay your selection.
 
 ## Pick nearby dots or drag a box
 

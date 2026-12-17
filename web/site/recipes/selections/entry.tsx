@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import { lazy, Suspense, useState } from 'react';
 import type { SessionView } from 'vizfootprint/ui';
+import { Palette } from './Palette.js';
 import { Selection } from './Selection.js';
 import { openBoard } from './model.js';
 import 'vizfootprint/ui/styles.css';
@@ -9,15 +10,9 @@ const Feed = lazy(() => import('./Feed.js'));
 const Trends = lazy(() => import('./Trends.js'));
 const pages = ['Selection', 'Live data', 'Time and ranges'];
 function Lab({ view }: { view: SessionView }) {
-  const [tab, set] = useState(0);
+  const [tab, set] = useState(location.hash === '#live' ? 1 : 0);
   return (
-    <main>
-      <header>
-        <strong>
-          VizFootprint <span>/</span> Chart lab
-        </strong>
-        <small>Interactive example · synthetic samples</small>
-      </header>
+    <Palette>
       <h1>
         {
           [
@@ -37,7 +32,7 @@ function Lab({ view }: { view: SessionView }) {
       <Suspense fallback={<p>Loading example…</p>}>
         {tab === 0 ? <Selection view={view} /> : tab === 1 ? <Feed /> : <Trends />}
       </Suspense>
-    </main>
+    </Palette>
   );
 }
 const root = createRoot(document.getElementById('root')!);

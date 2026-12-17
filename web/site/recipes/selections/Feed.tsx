@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { createLiveTable } from 'vizfootprint/live';
-import { prepareDensePlot, VizDense, type DenseRenderer, type DenseSampling } from 'vizfootprint/ui/dense';
+import { prepareDenseData, VizDense, type DenseRenderer, type DenseSampling } from 'vizfootprint/ui/dense';
 import { createDashboardContext, DashboardContextProvider } from 'vizfootprint/ui/context';
 import { useViewInteractions } from 'vizfootprint/ui';
 import { History, useExampleView } from './History.js';
@@ -22,14 +22,16 @@ export default function Feed() {
   const [context] = useState(() => createDashboardContext());
   const [status, set] = useState(feed.status());
   const [renderer, backend] = useState<DenseRenderer>('auto');
-  const [sampling, sample] = useState<DenseSampling>('minmax');
+  const [zoom, zoomIn] = useState(false);
+  const [sampling, sample] = useState<DenseSampling>('m4');
   const snap = feed.read();
   const view = useExampleView('signal', snap.rows);
   const { selected, onPick } = useViewInteractions(view, 'signal').byKey('id').multiple;
-  const plot = useMemo(
-    () => prepareDensePlot(snap, { kind: 'line', width: 920, height: 230, sampling, budget: 600 }),
-    [snap, sampling],
-  );
+  const data = useMemo(() => prepareDenseData(snap), [snap]);
+  const plot = data.plot({
+    kind: 'line', width: 920, height: 230, sampling, budget: 600,
+    ...(zoom ? { xRange: [4200, 5400] as const } : {}),
+  });
   function deliver() {
     const version = status.missing ?? status.version + 2;
     set(
@@ -58,11 +60,15 @@ export default function Feed() {
               sample(e.target.value as DenseSampling);
             }}
           >
-            {['minmax', 'lttb', 'none'].map((v) => (
-              <option key={v}>{v}</option>
-            ))}
+            <option value="minmax">Min / max</option>
+            <option value="m4">M4</option>
+            <option value="lttb">LTTB</option>
+            <option value="none">All samples</option>
           </select>
         </label>
+        <button aria-pressed={zoom} onClick={() => zoomIn(!zoom)}>
+          {zoom ? 'Show full series' : 'Zoom to update'}
+        </button>
         <button onClick={deliver}>{status.missing ? 'Deliver missing update' : 'Send later update first'}</button>
       </div>
       <p aria-live="polite" id="feed">
@@ -70,11 +76,13 @@ export default function Feed() {
         {status.missing ? 'Waiting for version ' + status.missing : 'Up to date'}
       </p>
       <section className="vzf">
-        <h2>Latency across 12,000 samples</h2>
+        <h2>Latency in milliseconds</h2>
         <p>
-          {plot.summary.drawn.toLocaleString()} displayed vertices · {plot.summary.gaps.toLocaleString()} missing
-          values. The gap separates two runs.
+          {plot.summary.drawn.toLocaleString()} vertices from {plot.summary.input.toLocaleString()} samples ·{' '}
+          {zoom ? 'Samples 4,200–5,400' : 'Full series'} · {plot.summary.gaps.toLocaleString()} missing
+          {plot.summary.gaps > 0 && ' · The gap separates two runs.'}
         </p>
+        {sampling === 'm4' && <p className="method">M4 keeps each bucket’s first, lowest, highest and last samples in time order.</p>}
         <VizDense
           viewId="signal"
           live={status}
@@ -95,7 +103,7 @@ export default function Feed() {
                 ', represents ' +
                 plot.detail(selected[0]).length +
                 ' source samples.'
-              : 'The first selected key is outside this sample.'
+              : 'The selected key is outside the displayed sample.'
             : 'Pick a displayed sample to inspect its source bucket.'}
         </p>
       </section>

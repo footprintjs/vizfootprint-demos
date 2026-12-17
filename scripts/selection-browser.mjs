@@ -50,6 +50,37 @@ try {
     assert.equal(first.details.recordedPick, 'nearest');
     const change = (await read()).charts.find((c) => c.viewId === 'change');
     assert.equal(change.selections[0].effect, 'filter');
+    const palette = page.getByRole('combobox', { name: 'Theme', exact: true });
+    const text = page.getByRole('combobox', { name: 'Text', exact: true });
+    const color = () => page.locator('.vzf-barrect').first().evaluate(e => getComputedStyle(e).fill);
+    const firstColor = await color();
+    for (const name of ['slateDark', 'accessibleLight', 'accessibleDark', 'copper']) {
+      await palette.selectOption(name);
+      await wait();
+      const ink = await page.locator('.lab').evaluate((el) => {
+        const probe = document.createElement('span');
+        probe.style.color = 'var(--vzf-brand)';
+        el.append(probe);
+        const value = getComputedStyle(probe).color;
+        probe.remove();
+        return value;
+      });
+      assert.equal(await color(), ink);
+      if (name !== 'slateDark') assert.notEqual(ink, firstColor);
+      await step(1);
+      assert.deepEqual((await read()).charts.find((c) => c.viewId === 'latency').selections, first.selections);
+      await noOverflow();
+    }
+    await text.selectOption('1.25');
+    await wait();
+    const sizes = await page.locator('.vzf-tick').evaluateAll(labels => labels.map(e => getComputedStyle(e).fontSize));
+    assert(sizes.length > 0 && sizes.every(size => size === '12.5px'));
+    await noOverflow();
+    if (process.env.VIZ_PICTURES) await page.screenshot({path: process.env.VIZ_PICTURES + '/copper-' + width + '.png',fullPage:true});
+    await text.selectOption('1');
+    await palette.selectOption('slateLight');
+    await wait();
+    assert.equal(await color(), firstColor);
     await strategy.selectOption('auto');
     await wait();
     await step(1);
@@ -118,6 +149,8 @@ try {
     await step(5);
     assert.equal((await latest()).selections.length, 0);
     await btn('Live data').click();
+    await wait();
+    assert.equal((await read()).charts[0].details.sampling, 'm4');
     await btn('Send later update first').click();
     await page.getByText(/Waiting for version 1/).waitFor();
     assert.equal((await read()).charts[0].details.missing, 1);
@@ -141,6 +174,35 @@ try {
     await btn('Back').click();
     await page.getByText('Step 1 of 2', { exact: true }).waitFor();
     assert.deepEqual((await read()).charts[0].outline, initialOutline);
+    const sample = page.getByRole('combobox', { name: /Sampling/ });
+    await sample.selectOption('minmax');
+    await wait();
+    assert.equal((await read()).charts[0].details.sampling, 'minmax');
+    await sample.selectOption('m4');
+    await wait();
+    assert.equal((await read()).charts[0].details.sampling, 'm4');
+    await page.getByText(/451 missing/).waitFor();
+    await btn('Zoom to update').click();
+    await page.getByText(/1,201 samples/).waitFor();
+    await wait();
+    const zoomed = (await read()).charts[0];
+    assert.equal(zoomed.details.input, 1201);
+    assert.deepEqual(zoomed.channels.x.domain, [4200, 5400]);
+    assert.equal(zoomed.outline.values.length, 0);
+    await btn('Show full series').click();
+    for (const renderer of ['svg', 'canvas', 'webgl']) {
+      await page.getByRole('combobox', { name: /Renderer/ }).selectOption(renderer);
+      await page.locator('[data-renderer="' + renderer + '"]').waitFor();
+      await palette.selectOption('accessibleDark');
+      await wait();
+      await page.getByText('Step 1 of 2', { exact: true }).waitFor();
+      assert.deepEqual((await read()).charts[0].outline, initialOutline);
+      await noOverflow();
+      if (process.env.VIZ_PICTURES && renderer === 'webgl') {
+        await page.screenshot({ path: process.env.VIZ_PICTURES + '/m4-' + width + '.png', fullPage: true });
+      }
+      await palette.selectOption('slateLight');
+    }
     await btn('Time and ranges').click();
     await page.locator('[data-vzf-xy="point"]').first().waitFor();
     assert.equal(await page.locator('[data-vzf-xy="point"]').count(), 9);

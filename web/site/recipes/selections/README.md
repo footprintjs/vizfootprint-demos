@@ -15,6 +15,20 @@ other. For a lasso, press Space on successive vertices and Enter to close it.
 Escape discards the draft. Moving focus or changing the search strategy adds
 no steps. An accepted selection adds a single step.
 
+## Compare styles and sampling
+
+Select a dot, change **Theme** and set **Text** to 125%. Check that the
+selection, sample count and history position stay in place. [Palette.tsx](Palette.tsx)
+uses one `VizTheme` around the lab. The light, dark and higher-contrast options
+are library presets. Copper overrides the brand and dense series ink.
+
+Under **Live data**, pick **M4**. It keeps the first, lowest, highest and last
+samples of each occupied bucket in observation order. The 451 missing values
+separate two runs. Try **Zoom to update** for samples 4,200 through 5,400.
+The prepared handle in [Feed.tsx](Feed.tsx) reuses the latest geometry and
+pick index for palette changes. New data gets a fresh handle. Try all three
+renderers and use Back to replay the same source key.
+
 ## Reuse the bindings
 
 - [Selection.tsx](Selection.tsx) passes the session to `DashboardContextProvider`
