@@ -20,8 +20,6 @@ function Trace({ count }: { count: number }) {
   const [zoom, setZoom] = useState(false);
   const [rows] = useState(() => series(count));
   const [context] = useState(() => createDashboardContext());
-  const [picture, show] = useState<Picture>();
-  const [failure, fail] = useState('');
   const view = useExampleView('signal', rows);
   const { selected, onPick } = useViewInteractions(view, 'signal').byKey('id').multiple;
   const engine = useMemo(() => {
@@ -32,22 +30,28 @@ function Trace({ count }: { count: number }) {
     });
     return { executor, routes };
   }, [mode]);
+  // Identical routes can describe different pictures. Retire the old marks and
+  // pick index in the render that changes the controls, before effects run.
+  const request = useMemo(() => ({ rows, engine, zoom, columns }), [rows, engine, zoom, columns]);
+  const [completed, finish] = useState<{ request: typeof request; picture?: Picture; failure?: string }>();
+  const current = completed?.request === request ? completed : undefined;
+  const picture = current?.picture;
   useEffect(() => () => engine.executor.close(), [engine]);
   useEffect(() => {
+    const { rows, engine, zoom, columns } = request;
     const { executor, routes } = engine;
     const controller = new AbortController();
     routes.length = 0;
-    show(undefined);
-    fail('');
+    finish(undefined);
     prepare(rows, executor, zoom, columns, controller.signal)
       .then((result) => {
-        if (!controller.signal.aborted) show({ ...result, routes: routes.slice() });
+        if (!controller.signal.aborted) finish({ request, picture: { ...result, routes: routes.slice() } });
       })
       .catch((error) => {
-        if (!controller.signal.aborted) fail(String(error) + '. Try Inline to run locally.');
+        if (!controller.signal.aborted) finish({ request, failure: String(error) + '. Try Inline to run locally.' });
       });
     return () => controller.abort();
-  }, [rows, engine, zoom, columns]);
+  }, [request]);
 
   function pickCenter() {
     if (!picture) return;
@@ -113,7 +117,7 @@ function Trace({ count }: { count: number }) {
               }}
             />
           ) : (
-            <p role="status">{failure || 'Preparing the chart…'}</p>
+            <p role="status">{current?.failure || 'Preparing the chart…'}</p>
           )}
         </div>
         {picture && (

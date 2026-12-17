@@ -16,7 +16,8 @@ try {
     const button = (name) => page.getByRole('button', { name, exact: true });
     const click = (name) => button(name).click();
     const choose = (name, value) => page.getByRole('combobox', { name }).selectOption(value);
-    const ready = async (renderer, expected) => {
+    const ready = async (renderer, expected, marks) => {
+      if (marks) await page.locator('#counts').filter({ hasText: marks }).waitFor();
       await page.locator('[data-renderer="' + renderer + '"] svg[role="slider"]:not([aria-busy])').waitFor();
       assert.equal(await page.locator('#routes').textContent(), expected);
     };
@@ -63,10 +64,10 @@ try {
     assert.equal(await page.locator('#selection').innerText(), selected);
     const started = workers.filter((w) => w.startsWith('thread-')).length;
     await click('Zoom to spike');
-    await ready('offscreen', both);
+    await ready('offscreen', both, /^581 marks · 0 missing$/);
     assert.match(await page.locator('#counts').innerText(), /· 0 missing/);
     await click('Full range');
-    await ready('offscreen', both);
+    await ready('offscreen', both, /^581 marks · 3999 missing$/);
     assert.match(await page.locator('#counts').innerText(), /· 3999 missing/);
     assert.equal(
       workers.filter((w) => w.startsWith('thread-')).length,
@@ -79,7 +80,7 @@ try {
     const step = await history.innerText();
     const budgeted = await counts();
     await choose('Sampling', 'pixel');
-    await ready('offscreen', both);
+    await ready('offscreen', both, /^3538 marks · 3999 missing$/);
     const columns = await counts();
     assert.equal(parseInt(budgeted, 10), 581);
     assert.equal(parseInt(columns, 10), 3538);
@@ -87,7 +88,7 @@ try {
     assert.equal(await history.innerText(), step);
     await noOverflow();
     await choose('Sampling', 'budget');
-    await ready('offscreen', both);
+    await ready('offscreen', both, /^581 marks · 3999 missing$/);
     assert.equal(await counts(), budgeted);
     await choose('Compute', 'sliced');
     await ready('offscreen', 'dense · sliced / points · sliced');
@@ -150,6 +151,9 @@ async function staleReply(browser) {
   try {
     await choose('worker');
     await held;
+    assert.equal(await page.locator('#counts').count(), 0);
+    assert.equal(await page.getByRole('slider').count(), 0);
+    assert.ok(await page.getByRole('button', { name: 'Pick nearest to center' }).isDisabled());
     await click('Back');
     await page.setViewportSize({ width: 390, height: 900 });
     await click('Zoom to spike');
