@@ -81,8 +81,8 @@ function Trace({ count }: { count: number }) {
           <label>
             Sampling{' '}
             <select value={columns ? 'pixel' : 'budget'} onChange={(e) => setColumns(e.target.value === 'pixel')}>
-              <option value="budget">600 marks</option>
-              <option value="pixel">Per column</option>
+              <option value="budget">Envelope · 600 marks</option>
+              <option value="pixel">M4 · per column</option>
             </select>
           </label>
           <button aria-pressed={zoom} onClick={() => setZoom(!zoom)}>
@@ -162,6 +162,7 @@ function Lab() {
         <select value={count} onChange={(e) => change(Number(e.target.value))}>
           <option value="10000">10,000</option>
           <option value="100000">100,000</option>
+          <option value="150000">150,000</option>
         </select>
       </label>
       <Trace key={count} count={count} />

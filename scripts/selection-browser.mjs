@@ -152,7 +152,7 @@ try {
     await btn('Live data').click();
     // Suspense can keep the old chart mounted while the live example downloads.
     await btn('Send later update first').waitFor();
-    assert.equal((await read()).charts[0].details.sampling, 'm4');
+    assert.equal((await read()).charts[0].details.sampling, 'bucket-envelope');
     await btn('Send later update first').click();
     await page.getByText(/Waiting for version 1/).waitFor();
     assert.equal((await read()).charts[0].details.missing, 1);
@@ -180,9 +180,12 @@ try {
     await sample.selectOption('minmax');
     await wait();
     assert.equal((await read()).charts[0].details.sampling, 'minmax');
-    await sample.selectOption('m4');
+    await sample.selectOption('m4-pixel');
     await wait();
-    assert.equal((await read()).charts[0].details.sampling, 'm4');
+    assert.equal((await read()).charts[0].details.sampling, 'm4-pixel');
+    await sample.selectOption('bucket-envelope');
+    await wait();
+    assert.equal((await read()).charts[0].details.sampling, 'bucket-envelope');
     await page.getByText(/451 missing/).waitFor();
     await btn('Zoom to update').click();
     await page.getByText(/1,201 samples/).waitFor();
@@ -244,7 +247,7 @@ try {
     await page.goto(entry + '#live');
     await btn('Send later update first').waitFor();
     assert.equal(await btn('Live data').getAttribute('aria-pressed'), 'true');
-    assert.equal((await read()).charts[0].details.sampling, 'm4');
+    assert.equal((await read()).charts[0].details.sampling, 'bucket-envelope');
     await noOverflow();
     assert.deepEqual(errors, []);
     console.log(

@@ -26,9 +26,15 @@ try {
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.goto(process.argv[2]);
     const auto = await page.evaluate(() => navigator.hardwareConcurrency > 1);
-    const normal = auto ? 'dense · worker / points · inline' : 'dense · sliced / points · inline';
+    const normal = inline;
+    const large = auto ? 'dense · worker / points · inline' : 'dense · sliced / points · inline';
     await ready('canvas', normal);
+    assert.equal(workers.length, 0);
+    await choose('Samples', '150000');
+    await ready('canvas', large);
     assert.equal(workers.length, Number(auto));
+    await choose('Samples', '100000');
+    await ready('canvas', inline);
     await noOverflow();
     await click('Pick nearest to center');
     await page.locator('[data-highlight]').first().waitFor();
@@ -75,7 +81,8 @@ try {
     await choose('Sampling', 'pixel');
     await ready('offscreen', both);
     const columns = await counts();
-    assert(parseInt(columns, 10) > parseInt(budgeted, 10));
+    assert.equal(parseInt(budgeted, 10), 581);
+    assert.equal(parseInt(columns, 10), 3538);
     assert.match(columns, /· 3999 missing/);
     assert.equal(await history.innerText(), step);
     await noOverflow();
@@ -103,6 +110,7 @@ try {
     await page.close();
   }
   await staleReply(browser);
+  await blockedWorker(browser);
 } finally {
   await browser.close();
 }
@@ -160,4 +168,29 @@ async function staleReply(browser) {
   assert.deepEqual(errors, []);
   console.log('Late worker ignored across replay, resize and zoom, no extra commit.');
   await page.close();
+}
+
+// The default URL must fail before a payload moves. A later zoom stays local.
+async function blockedWorker(browser) {
+  const page = await browser.newPage();
+  page.setDefaultTimeout(12000);
+  try {
+    if (!(await page.evaluate(() => navigator.hardwareConcurrency > 1))) return;
+    let starts = 0;
+    await page.route(/\/thread-[^/]+\.js$/, async route => {
+      starts++;
+      await route.abort();
+    });
+    await page.goto(process.argv[2]);
+    await page.getByRole('combobox', { name: 'Samples' }).selectOption('150000');
+    await page.getByText('dense · worker / dense · sliced / points · inline', { exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Zoom to spike' }).click();
+    await page.getByText('dense · sliced / points · inline', { exact: true }).waitFor();
+    await page.getByRole('slider').press('Enter');
+    await page.getByText('Step 1 of 1', { exact: true }).waitFor();
+    assert.equal(starts, 1);
+    console.log('Blocked worker recovered before transfer, zoom and pick passed without retry.');
+  } finally {
+    await page.close();
+  }
 }
