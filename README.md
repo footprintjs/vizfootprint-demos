@@ -26,6 +26,14 @@ assistant's context update, or open **Explore earlier steps** to read the
 current path two records at a time. Switching renderers keeps your steps.
 Closing the example starts a fresh session next time. [How replay works](web/site/recipes/binding/README.md#history-binding).
 
+## Pick nearby dots or drag a box
+
+[Explore nearby trips](https://footprintjs.github.io/vizfootprint-demos/recipes/nearby/).
+Tap a fare or choose a trip ID with the keyboard. R08 and R09 share one dot,
+so both appear in the list. Drag across the scatter plot to see every trip
+inside the rectangle. The [example](web/site/recipes/nearby/README.md) uses
+28 synthetic trips and the public `VizScatter` interaction API.
+
 ## Read an infographic with the keyboard
 
 Choose **Accessible infographics** in the gallery. [Harbor Park bike share](web/site/recipes/accessible/README.md)

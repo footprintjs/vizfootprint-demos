@@ -8,7 +8,7 @@
     <script>
       // The published front page is on the main site. A local build stays here and lists its pages.
       if (location.hostname.endsWith('.github.io')) {
-        var page = { '#binding': './recipes/binding/', '#history-binding': './recipes/binding/?history' }[location.hash];
+        var page = { '#binding': './recipes/binding/', '#history-binding': './recipes/binding/?history', '#nearby': './recipes/nearby/' }[location.hash];
         location.replace(page || 'https://footprintjs.github.io/vizfootprint/demos/');
       }
     </script>
@@ -42,6 +42,7 @@
         <li><a href="./prot/">Protein structures</a></li>
         <li><a href="./recipes/binding/">Four chart libraries</a></li>
         <li><a href="./recipes/binding/?history">History binding</a></li>
+        <li><a href="./recipes/nearby/">Nearby trips</a></li>
         <li><a href="./recipes/catalog/">Chart catalog</a></li>
         <li><a href="./recipes/accessible/">Accessible infographics</a></li>
         <li><a href="./recipes/prices/">Candlesticks</a></li>
