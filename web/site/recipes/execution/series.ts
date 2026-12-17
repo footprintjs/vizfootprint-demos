@@ -1,5 +1,5 @@
 import { preparePointIndex } from 'vizfootprint/execution/points';
-import { prepareDensePlotAsync } from 'vizfootprint/ui/dense';
+import { prepareDensePlotAsync } from 'vizfootprint/dense';
 import type { Executor } from 'vizfootprint/execution';
 
 export function series(count: number) {
