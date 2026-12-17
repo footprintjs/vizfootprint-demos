@@ -138,6 +138,7 @@ function committedData(): Plugin {
 
 export default defineConfig({
   root: SITE,
+  worker: { format: 'es' },
   base: BASE,
   plugins: [react(), committedData(), brand()],
   // Render the linked Viz and StoryDeck components with the demo’s React instance.
@@ -158,6 +159,7 @@ export default defineConfig({
         recipes: path.join(SITE, 'recipes', 'index.html'),
         accessible: path.join(SITE, 'recipes', 'accessible', 'index.html'),
         ranges: path.join(SITE, 'recipes', 'ranges', 'index.html'),
+        execution: path.join(SITE, 'recipes', 'execution', 'index.html'),
         plain: path.join(SITE, 'recipes', 'plain', 'index.html'),
         selections: path.join(SITE, 'recipes', 'selections', 'index.html'),
         nearby: path.join(SITE, 'recipes', 'nearby', 'index.html'),

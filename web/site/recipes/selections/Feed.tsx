@@ -23,7 +23,7 @@ export default function Feed() {
   const [status, set] = useState(feed.status());
   const [renderer, backend] = useState<DenseRenderer>('auto');
   const [zoom, zoomIn] = useState(false);
-  const [sampling, sample] = useState<DenseSampling>('m4');
+  const [sampling, sample] = useState<DenseSampling>('bucket-envelope');
   const snap = feed.read();
   const view = useExampleView('signal', snap.rows);
   const { selected, onPick } = useViewInteractions(view, 'signal').byKey('id').multiple;
@@ -61,7 +61,8 @@ export default function Feed() {
             }}
           >
             <option value="minmax">Min / max</option>
-            <option value="m4">M4</option>
+            <option value="bucket-envelope">Bucket envelope</option>
+            <option value="m4-pixel">M4 per column</option>
             <option value="lttb">LTTB</option>
             <option value="none">All samples</option>
           </select>
@@ -82,7 +83,8 @@ export default function Feed() {
           {zoom ? 'Samples 4,200–5,400' : 'Full series'} · {plot.summary.gaps.toLocaleString()} missing
           {plot.summary.gaps > 0 && ' · The gap separates two runs.'}
         </p>
-        {sampling === 'm4' && <p className="method">M4 keeps each bucket’s first, lowest, highest and last samples in time order.</p>}
+        {sampling === 'bucket-envelope' && <p className="method">The envelope keeps each bucket’s first, lowest, highest and last samples in time order.</p>}
+        {sampling === 'm4-pixel' && <p className="method">M4 keeps first, low, high and last values in each occupied plot column, separately across gaps.</p>}
         <VizDense
           viewId="signal"
           live={status}

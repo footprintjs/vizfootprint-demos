@@ -32,6 +32,9 @@ function Lab({ view }: { view: SessionView }) {
       <Suspense fallback={<p>Loading example…</p>}>
         {tab === 0 ? <Selection view={view} /> : tab === 1 ? <Feed /> : <Trends />}
       </Suspense>
+      {location.protocol !== 'file:' && (
+        <p><a href="../execution/" style={{ color: 'inherit' }}>Compare chart execution and sampling</a></p>
+      )}
     </Palette>
   );
 }
