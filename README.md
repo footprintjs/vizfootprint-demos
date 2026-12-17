@@ -4,6 +4,10 @@ Explore [CDC weekly disease reports](https://footprintjs.github.io/vizfootprint-
 become replayable steps. Previews are temporary, agent proposals need approval,
 and empty cells keep their reported meaning.
 
+## Chart execution lab
+
+Open [the execution example](web/site/recipes/execution/README.md) at `recipes/execution/` in a built site. Compare worker and inline preparation, replay the same selection, switch to OffscreenCanvas and check fallback with a one-byte difference.
+
 ## Use your own renderer
 
 [Try Context Binding with D3](https://footprintjs.github.io/vizfootprint-demos/recipes/binding/).
