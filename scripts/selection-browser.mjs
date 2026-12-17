@@ -25,6 +25,9 @@ try {
     const entry = process.argv[2] ?? pathToFileURL('dist/selections/index.html').href;
     await page.goto(entry);
     await step(0);
+    const execution = page.getByRole('link', { name: 'Compare chart execution and sampling' });
+    if (entry.startsWith('file:')) assert.equal(await execution.count(), 0);
+    else assert.equal(await execution.evaluate(a => a.href), new URL('../execution/', page.url()).href);
     const plot = page.locator('.vzf-scatter');
     const dots = plot.locator('.vzf-dot');
     await dots.first().waitFor();

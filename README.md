@@ -6,7 +6,7 @@ and empty cells keep their reported meaning.
 
 ## Chart execution lab
 
-Open [the execution example](web/site/recipes/execution/README.md) at `recipes/execution/` in a built site. Compare worker and inline preparation, replay the same selection, switch to OffscreenCanvas and check fallback with a one-byte difference.
+[Open the chart execution lab](https://footprintjs.github.io/vizfootprint-demos/recipes/execution/) · [Read the example](web/site/recipes/execution/README.md). Compare worker and inline preparation, replay the same selection, switch to OffscreenCanvas and check fallback with a one-byte difference.
 
 ## Use your own renderer
 
@@ -46,7 +46,7 @@ selected samples. Change the theme or text size, then use **Back** and
 
 [Try M4 on live data](https://footprintjs.github.io/vizfootprint-demos/recipes/selections/#live).
 Choose **Send later update first**, then **Deliver missing update**.
-Use **Zoom to update** to compare M4, min/max and LTTB around sample 4,800.
+Choose **M4 per column** and use **Zoom to update** to compare it with the bucket envelope, min/max and LTTB around sample 4,800.
 The updates use synthetic data and run entirely in your browser.
 [See the code and keyboard controls](web/site/recipes/selections/README.md)
 or [build the lab locally](#run-it).
@@ -440,7 +440,7 @@ directory. The library commit matches the [Pages workflow](.github/workflows/pag
 ```sh
 git clone https://github.com/footprintjs/vizfootprint.git
 git clone https://github.com/footprintjs/vizfootprint-demos.git vizfootprint-demo
-git -C vizfootprint checkout 263b9f3872d2202a555e979751dd58132b3dfbc6
+git -C vizfootprint checkout 71aeb6f0b78a0415312f8f9b4e17ed8c85453a85
 cd vizfootprint && npm ci
 cd ../vizfootprint-demo && npm ci --strict-peer-deps
 npm ci --prefix frameworks --strict-peer-deps --ignore-scripts
