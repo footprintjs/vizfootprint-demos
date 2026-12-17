@@ -13,16 +13,21 @@ export function series(count: number) {
   });
 }
 
-export async function prepare(rows: ReturnType<typeof series>, executor: Executor, zoom: boolean, signal: AbortSignal) {
+export async function prepare(
+  rows: ReturnType<typeof series>,
+  executor: Executor,
+  zoom: boolean,
+  columns: boolean,
+  signal: AbortSignal,
+) {
   const start = performance.now();
   const plot = await prepareDensePlotAsync(
     { rows, version: 1 },
     {
       kind: 'line',
-      sampling: 'm4',
       width: 960,
       height: 252,
-      budget: 600,
+      ...(columns ? { sampling: 'm4-pixel' as const } : { sampling: 'm4' as const, budget: 600 }),
       ...(zoom ? { xRange: [rows.length * 0.4, rows.length * 0.5] as const } : {}),
     },
     { executor, key: 'trace', signal },

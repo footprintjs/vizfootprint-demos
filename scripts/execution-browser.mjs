@@ -67,6 +67,21 @@ try {
       started,
       'Zoom should reuse the compute worker',
     );
+    // Changing how the signal is sampled must not commit a selection.
+    const counts = () => page.locator('#counts').innerText();
+    const history = page.locator('.nav [aria-live]');
+    const step = await history.innerText();
+    const budgeted = await counts();
+    await choose('Sampling', 'pixel');
+    await ready('offscreen', both);
+    const columns = await counts();
+    assert(parseInt(columns, 10) > parseInt(budgeted, 10));
+    assert.match(columns, /· 3999 missing/);
+    assert.equal(await history.innerText(), step);
+    await noOverflow();
+    await choose('Sampling', 'budget');
+    await ready('offscreen', both);
+    assert.equal(await counts(), budgeted);
     await choose('Compute', 'sliced');
     await ready('offscreen', 'dense · sliced / points · sliced');
     assert.equal(await page.locator('#selection').innerText(), selected);

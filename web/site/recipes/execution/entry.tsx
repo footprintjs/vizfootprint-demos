@@ -16,6 +16,7 @@ type Picture = Awaited<ReturnType<typeof prepare>> & { routes: string[] };
 function Trace({ count }: { count: number }) {
   const [mode, setMode] = useState<Mode>('auto');
   const [paint, setPaint] = useState<'canvas' | 'offscreen'>('canvas');
+  const [columns, setColumns] = useState(false);
   const [zoom, setZoom] = useState(false);
   const [rows] = useState(() => series(count));
   const [context] = useState(() => createDashboardContext());
@@ -38,7 +39,7 @@ function Trace({ count }: { count: number }) {
     routes.length = 0;
     show(undefined);
     fail('');
-    prepare(rows, executor, zoom, controller.signal)
+    prepare(rows, executor, zoom, columns, controller.signal)
       .then((result) => {
         if (!controller.signal.aborted) show({ ...result, routes: routes.slice() });
       })
@@ -46,7 +47,7 @@ function Trace({ count }: { count: number }) {
         if (!controller.signal.aborted) fail(String(error) + '. Try Inline to run locally.');
       });
     return () => controller.abort();
-  }, [rows, engine, zoom]);
+  }, [rows, engine, zoom, columns]);
 
   function pickCenter() {
     if (!picture) return;
@@ -77,6 +78,13 @@ function Trace({ count }: { count: number }) {
               <option value="offscreen">OffscreenCanvas</option>
             </select>
           </label>
+          <label>
+            Sampling{' '}
+            <select value={columns ? 'pixel' : 'budget'} onChange={(e) => setColumns(e.target.value === 'pixel')}>
+              <option value="budget">600 marks</option>
+              <option value="pixel">Per column</option>
+            </select>
+          </label>
           <button aria-pressed={zoom} onClick={() => setZoom(!zoom)}>
             {zoom ? 'Full range' : 'Zoom to spike'}
           </button>
@@ -87,6 +95,11 @@ function Trace({ count }: { count: number }) {
         <h2>
           Response time <small>ms · synthetic samples</small>
         </h2>
+        <p>
+          {columns
+            ? 'Each plot column keeps its high and low. A gap starts a separate line.'
+            : 'Each bucket keeps its high and low. The 600-mark target can group several columns.'}
+        </p>
         <div className="vzf chart">
           {plot ? (
             <VizDense
