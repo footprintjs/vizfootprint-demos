@@ -150,7 +150,8 @@ try {
     await step(5);
     assert.equal((await latest()).selections.length, 0);
     await btn('Live data').click();
-    await wait();
+    // Suspense can keep the old chart mounted while the live example downloads.
+    await btn('Send later update first').waitFor();
     assert.equal((await read()).charts[0].details.sampling, 'm4');
     await btn('Send later update first').click();
     await page.getByText(/Waiting for version 1/).waitFor();
