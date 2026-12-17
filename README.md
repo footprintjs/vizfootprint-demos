@@ -4,6 +4,21 @@ Explore [CDC weekly disease reports](https://footprintjs.github.io/vizfootprint-
 become replayable steps. Previews are temporary, agent proposals need approval,
 and empty cells keep their reported meaning.
 
+## Choose a chart from a question
+
+Open **Graduates** in the UAE explorer or **Chart ideas** on the CDC desk.
+Use **Compare** to rank categories, **Distribution** to see their spread or
+**Trend** to follow the measure over time. Change the year on the UAE page
+or select another CDC disease. The preview follows the current selection.
+Switch **Trend chart** to **Prefer scatter** and check **View values** to
+see the same observations as points. Previews leave the history alone.
+
+The [shared panel](web/site/intent/ChartIntent.tsx) calls
+`recommendChart` from `vizfootprint/dashboard-charts`. The local
+[Claude Haiku connector](scripts/local-analyst/README.md) also accepts
+questions such as “Which fields had the most graduates?” and “How spread
+out are those totals?” The public demo works without a model or key.
+
 ## Chart execution lab
 
 [Open the chart execution lab](https://footprintjs.github.io/vizfootprint-demos/recipes/execution/) · [Read the example](web/site/recipes/execution/README.md). Compare worker and inline preparation, replay the same selection, switch to OffscreenCanvas and check fallback with a one-byte difference.
@@ -440,7 +455,7 @@ directory. The library commit matches the [Pages workflow](.github/workflows/pag
 ```sh
 git clone https://github.com/footprintjs/vizfootprint.git
 git clone https://github.com/footprintjs/vizfootprint-demos.git vizfootprint-demo
-git -C vizfootprint checkout a44a9f44ecaf025a9a4d2965e392b9e54d64ff2d
+git -C vizfootprint checkout ae97c6857b1e8c07966a17bc5d51ee2f63158230
 cd vizfootprint && npm ci
 cd ../vizfootprint-demo && npm ci --strict-peer-deps
 npm ci --prefix frameworks --strict-peer-deps --ignore-scripts

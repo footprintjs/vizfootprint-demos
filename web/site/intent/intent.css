@@ -1,0 +1,40 @@
+.chart-intent {
+  display: flex; flex-wrap: wrap; align-items: start; gap: 18px;
+  min-width: 0; color: var(--vzf-ink); font-size: .875rem; line-height: 1.45;
+  overflow-wrap: anywhere; font-variant-numeric: tabular-nums;
+}
+#graduates .chart-intent {
+  margin: 22px 0 16px; padding: clamp(10px, 1.6vw, 20px);
+  border: 1px solid var(--vzf-line); border-radius: 12px; background: var(--vzf-paper);
+}
+.chart-intent .intent-controls, .chart-intent .intent-ask, .chart-intent .intent-preview {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0;
+}
+.chart-intent .intent-controls { flex: 1 1 17rem; }
+.chart-intent .intent-preview, .chart-intent > [role="status"] { flex: 2 1 25rem; }
+.chart-intent :is(p, span) { margin: 0; color: var(--vzf-ink-soft); }
+.chart-intent h3 { margin: 0; color: var(--vzf-ink); font-size: 1rem; }
+.chart-intent .intent-goals { display: flex; flex-wrap: wrap; gap: 4px; }
+.chart-intent label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 600; }
+.chart-intent :is(select, input, button) {
+  background: var(--vzf-surface); color: var(--vzf-ink); border: 1px solid var(--vzf-line);
+  box-sizing: border-box; font: inherit; font-size: .8125rem; cursor: pointer;
+  padding: 6px; min-height: 36px; max-width: 100%; border-radius: 6px;
+}
+.chart-intent button { flex: 1 0 auto; font-weight: 600; }
+.chart-intent select { font-weight: 400; margin-left: auto; }
+.chart-intent input { cursor: text; width: 100%; font-weight: 400; }
+.chart-intent :is(button:hover:enabled, select:hover) { border-color: var(--vzf-ink); }
+.chart-intent :is(button[aria-pressed="true"], [type="submit"]) {
+  color: var(--vzf-on-brand); background: var(--vzf-brand); border-color: var(--vzf-brand);
+}
+.chart-intent :focus-visible { outline: 2px solid var(--vzf-ink); outline-offset: 1px; }
+.chart-intent .intent-ask { padding-top: 10px; border-top: 1px solid var(--vzf-line); gap: 6px; }
+.chart-intent .intent-ask :is(p, span) { font-size: .8rem; }
+.chart-intent .intent-ask span:empty { display: none; }
+.chart-intent .vzf-chart-frame { height: 210px; background: var(--vzf-surface); border-radius: 8px; }
+.chart-intent summary { cursor: pointer; font-weight: 600; }
+.chart-intent table { width: 100%; border-collapse: collapse; text-align: left; }
+.chart-intent :is(th, td) { text-align: inherit; border-bottom: 1px solid var(--vzf-line); padding: 4px; }
+.chart-intent tbody th { font-weight: 400; }
+.chart-intent :is(th, td):last-child { text-align: right; }

@@ -2,6 +2,7 @@ import { histogramMarks, useViewInteractions, VizBar, VizHistogram } from 'vizfo
 import { graduateSource, graduates, years } from 'uae-data/graduates.mjs';
 import { DataTime } from 'vizfootprint-ui/compose';
 import { useChartDescription } from 'vizfootprint-ui/context';
+import ChartIntent from '../../web/site/intent/ChartIntent.tsx';
 import { ContextChange } from './ContextChange.jsx';
 import { fmt, History, Measured, useNotice } from './controls.jsx';
 
@@ -17,6 +18,12 @@ export function Graduates({ model: { view, rows, links, context } }) {
   });
   const visible = rows.filter(fields.keep).sort((a, b) => b.total - a.total);
   const year = time.own.value;
+  // Hold this group of fields constant across the five graduating classes.
+  const shown = new Set(visible.map(row => row.title));
+  const series = shown.size ? years.map(period => ({
+    time: period + '-01-01',
+    value: rows.filter(row => row.year === period && shown.has(row.title)).reduce((sum, row) => sum + row.total, 0),
+  })) : [];
   useChartDescription(() => ({
     viewId: 'details', kind: 'table', title: 'Fields of study', marks: visible.length,
     channels: { field: { field: 'title', domain: visible.map(row => row.title) }, graduates: { field: 'total' } },
@@ -66,6 +73,10 @@ export function Graduates({ model: { view, rows, links, context } }) {
         {message}
       </div>
     </div>
+    <ChartIntent title="UAE graduates · 2020–2024" period="year" revision={state.cursor}
+      measure="Graduates" categoryLabel="Fields of study" series={series}
+      categories={visible.map(row => ({ category: row.title, value: row.total }))}
+      note={`Compare and Distribution use the ${visible.length} ${visible.length === 1 ? 'field' : 'fields'} shown for ${year}. Trend follows the same selection across all five years.`} />
     <small>New higher education graduates from <a href={graduateSource}>UAE.Stat</a> · Annual national counts</small>
     <ContextChange context={context} />
   </section>;
