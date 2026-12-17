@@ -1,0 +1,33 @@
+*{box-sizing:border-box}
+body{margin:0;color:var(--vzf-ink,#192438);background:var(--vzf-paper,#f7f7fb);font:16px/1.5 system-ui,sans-serif}
+body[data-theme=dark]{color-scheme:dark}
+main{max-width:1040px;padding:clamp(24px,5vw,56px) 4vw;margin:auto}
+header,footer,.actions{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+header,footer,h2,h3{margin:0;font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.07em;text-transform:uppercase}
+h3{margin-top:20px;color:var(--vzf-ink-soft)}
+h1{font-size:clamp(34px,5vw,54px);letter-spacing:-.045em;line-height:1.05;margin:.82em 0 .25em}
+p{max-width:670px;color:var(--vzf-ink-soft);margin:10px 0 26px}
+.grid{display:grid;grid-template-columns:minmax(0,1.74fr) minmax(280px,1fr);gap:16px}
+section{background:var(--vzf-surface);border-radius:15px;padding:clamp(16px,2.2vw,26px);border:1px solid var(--vzf-line)}
+.actions,label,button,#hint{font-size:14px;letter-spacing:normal;text-transform:none;font-family:system-ui,sans-serif}
+label,summary,button,rect{cursor:pointer}
+input{accent-color:var(--vzf-brand);width:18px;height:18px;vertical-align:middle}
+#plot{width:100%;display:block;margin-top:24px;font-size:16px;fill:var(--vzf-ink)}
+rect{fill:var(--vzf-brand)}
+rect:hover{opacity:.86}
+rect:focus-visible{outline:3px solid var(--vzf-ink);outline-offset:4px}
+rect[aria-pressed=true]{fill:var(--vzf-user);stroke:var(--vzf-ink);stroke-width:3}
+.count{font-weight:700}
+.stats{display:flex;gap:34px;margin:18px 0;padding:14px 0;border-block:1px solid var(--vzf-line)}
+.stats b{display:block;font-size:40px;letter-spacing:-.05em}
+.history{margin-top:16px}
+#step{font-variant-numeric:tabular-nums}
+#steps{display:flex;gap:8px;flex-wrap:wrap;max-height:144px;overflow:auto;padding:4px;margin:10px -4px 0}
+button{background:var(--vzf-surface);color:var(--vzf-ink);border:1px solid var(--vzf-ink-soft);padding:8px 14px;border-radius:7px}
+button[aria-current]{background:var(--vzf-brand);border-color:var(--vzf-brand);color:var(--vzf-paper)}
+a{color:var(--vzf-brand)}
+details{margin-top:22px}
+summary{font-weight:550;font-size:15px}
+pre{padding:14px;border-radius:12px;background:var(--vzf-surface-3);font-size:13px;overflow:auto;max-height:350px}
+footer{margin-top:32px;color:var(--vzf-ink-soft)}
+@media(max-width:720px){.grid{grid-template-columns:1fr}#plot{font-size:20px}.stats b{font-size:29px}h3{margin-top:10px}}

@@ -33,7 +33,7 @@ For a production host, limit the view and fields to what the viewer may share. R
 
 ## Check changes
 
-Run from the demo root after [installing the sibling projects](../../../../README.md). The browser checks need Playwright Chromium.
+Run from the demo root after [setting up VizFootprint](../../../../README.md#run-it). The browser checks need Playwright Chromium.
 
 ```sh
 npm test -- --project unit tests/catalog

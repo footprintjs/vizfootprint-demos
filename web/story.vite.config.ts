@@ -35,7 +35,6 @@ import { encodeStoryPayload, formatBytes, storyPayloadScript } from 'vizfootprin
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..');
-const STORYDECK = path.resolve(REPO, '..', 'storydeck');
 const read = (...parts: string[]): string => readFileSync(path.resolve(REPO, ...parts), 'utf8');
 
 /** The one plugin that is ours: assemble the payload, measure it, and put it in the document. */
@@ -74,6 +73,6 @@ export default defineConfig({
   root: path.join(HERE, 'story'),
   plugins: [react(), storyPayload(), viteSingleFile()],
   resolve: { dedupe: ['react', 'react-dom'] },
-  server: { fs: { allow: [REPO, path.resolve(REPO, '..', 'vizfootprint'), STORYDECK] } },
+  server: { fs: { allow: [REPO, path.resolve(REPO, '..', 'vizfootprint')] } },
   build: { outDir: path.join(REPO, 'dist', 'story'), emptyOutDir: true, assetsInlineLimit: 100 * 1024 * 1024 },
 });

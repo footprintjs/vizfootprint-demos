@@ -8,6 +8,8 @@ const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
 // Use the same page as the gallery. Only the portable build inlines the lazy recipes.
 const folders = {
+  selections: ['site/recipes/selections', 'selections'],
+  nearby: ['site/recipes/nearby', 'nearby'],
   accessible: ['site/recipes/accessible', 'accessible'],
   catalog: ['site/recipes/catalog', 'catalog'],
   prices: ['site/recipes/prices', 'prices'],
