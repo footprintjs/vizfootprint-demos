@@ -25,8 +25,8 @@ function spotlight(name: string) {
   return () => region.removeAttribute('data-sdk-point');
 }
 
-export function FrameworkBar({ assistant, onChat, port, store, view: desk, companion, onChart, sdk, onSdk }: {
-  assistant?: WorkspaceSheetAssistant; onChat: () => void; sdk: Sdk; onSdk: (id: Sdk) => void;
+export function FrameworkBar({ assistant, onChat, onIdeas, port, store, view: desk, companion, onChart, sdk, onSdk }: {
+  assistant?: WorkspaceSheetAssistant; onChat: () => void; onIdeas: () => void; sdk: Sdk; onSdk: (id: Sdk) => void;
   port: VizToolsPort; store: MapStore; view: SessionView; companion: string; onChart: (id: string) => void;
 }) {
   const screen = useRef<DashboardSnapshot>();
@@ -125,6 +125,7 @@ export function FrameworkBar({ assistant, onChat, port, store, view: desk, compa
           data-sdk={id} aria-pressed={sdk === id} onClick={() => known(id) && choose(id)}>{label}</button>)}
       </div>
       <div className="fw-picker">
+        <button type="button" onClick={onIdeas}>Chart ideas</button>
         <button className="fw-chat" type="button" onClick={onChat}>Analyst</button>
         <select aria-label="Chart beside the map" value={companion} onChange={e => onChart(e.currentTarget.value)}>
           {assistant && <optgroup label="Area type comparisons">

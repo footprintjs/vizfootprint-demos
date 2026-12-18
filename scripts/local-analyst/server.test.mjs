@@ -11,11 +11,11 @@ const page = '<html><head><script type="module" src="/assets/index.js"></script>
 let site;
 before(async () => {
   site = await mkdtemp(join(tmpdir(), 'local-analyst-'));
-  for (const name of ['nndss', 'assets', 'data/nndss/graph', 'frameworks/chunks']) {
+  for (const name of ['nndss', 'education/explore', 'assets', 'data/nndss/graph', 'frameworks/chunks']) {
     await mkdir(join(site, name), { recursive: true });
   }
   await Promise.all(Object.entries({
-    'index.html': page, 'nndss/index.html': page, 'assets/index.js': 'export {}',
+    'index.html': page, 'nndss/index.html': page, 'education/explore/index.html': page, 'assets/index.js': 'export {}',
     'assets/theme.css': 'body {}', 'data/nndss/graph/views.json': '[]',
     'data/nndss/snapshot.csv': 'week,cases', 'frameworks/chunks/tool.mjs': 'export default 42',
   }).map(([file, body]) => writeFile(join(site, file), body)));
@@ -32,7 +32,7 @@ const reply = {
 
 async function fixture(t, transport = async () => Response.json(reply), timeoutMs) {
   const calls = [];
-  const { close, origin, url } = await startAnalyst({
+  const { close, origin, url, explorerUrl } = await startAnalyst({
     site, timeoutMs,
     provider: (body, signal) => {
       calls.push(body);
@@ -42,20 +42,28 @@ async function fixture(t, transport = async () => Response.json(reply), timeoutM
   t.after(close);
   const endpoint = origin + '/api/analyst/messages';
   const headers = { origin, 'x-cdc-analyst': '1', 'content-type': 'application/json' };
-  const post = (input, replace = {}, signal) => fetch(endpoint, {
+  const send = (target) => (input, replace = {}, signal) => fetch(target, {
     method: 'POST', headers: { ...headers, ...replace }, signal,
     body: typeof input === 'string' ? input : JSON.stringify(input),
   });
-  return { calls, origin, url, endpoint, headers, post };
+  return { calls, origin, url, explorerUrl, endpoint, headers, post: send(endpoint), classify: send(origin + '/api/chart-intent') };
 }
 
-test('loopback site serves the local model switch only on the CDC page and keeps browser support files intact', async (t) => {
-  const { calls, origin, url } = await fixture(t);
+test('local chart intent on both dashboards, analyst chat only on CDC, static files intact', async (t) => {
+  const { calls, origin, url, explorerUrl } = await fixture(t);
   assert.match(url, /^http:\/\/127\.0\.0\.1:\d+\/nndss\/$/);
   const entry = await fetch(url + '?framework=strands');
   assert.equal(entry.headers.get('x-frame-options'), 'DENY');
   assert.match(entry.headers.get('content-security-policy'), /frame-ancestors 'none'/);
-  assert.match(await entry.text(), /<meta name="cdc-local-model" content="claude-haiku-4-5">/);
+  const cdc = await entry.text();
+  const chartIntent = /<meta name="chart-intent-model" content="claude-haiku-4-5">/;
+  assert.match(cdc, /<meta name="cdc-local-model" content="claude-haiku-4-5">/);
+  assert.match(cdc, chartIntent);
+  assert.equal(explorerUrl, origin + '/education/explore/');
+  const explorer = await (await fetch(explorerUrl)).text();
+  assert.match(explorer, chartIntent);
+  assert.doesNotMatch(explorer, /cdc-local-model/);
+  assert.equal(await readFile(join(site, 'education/explore/index.html'), 'utf8'), page);
   assert.equal(await (await fetch(origin)).text(), page);
   assert.equal(await readFile(join(site, 'nndss/index.html'), 'utf8'), page);
   for (const [file, mime] of [
@@ -161,4 +169,100 @@ test('a disconnected browser releases its pending model request', { timeout: 5_0
   controller.abort();
   await assert.rejects(pending, { name: 'AbortError' });
   await stopped.promise;
+});
+
+const cdc = {
+  title: 'Pertussis · 51 reporting areas', measure: 'Reported cases', categoryLabel: 'Reporting areas',
+  question: 'Which areas reported the most cases?',
+};
+const uae = {
+  title: 'UAE graduates · 2020–2024', measure: 'Graduates', categoryLabel: 'Fields of study',
+  question: 'Make that a trend instead.', previous: 'distribution',
+};
+const chartCall = (intent) => ({ type: 'tool_use', id: 'call1', name: 'chart_intent', input: { intent } });
+
+test('one constrained Haiku tool request per question, including follow-up and refusal', async (t) => {
+  const answers = ['compare', 'trend', 'distribution', 'unsupported'];
+  let next = 0;
+  const model = 'claude-haiku-4-5-20251001';
+  const { classify, calls } = await fixture(t, () => Response.json({
+    ...reply, model, content: [chartCall(answers[next++])],
+  }));
+  const questions = [cdc, uae, { ...cdc, question: 'Show a histogram.' }, { ...uae, question: 'Forecast sales.' }];
+  for (const [i, question] of questions.entries()) {
+    const response = await classify(question);
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), {
+      intent: answers[i], id: reply.id, model, usage: { input_tokens: 150, output_tokens: 40 },
+    });
+    const call = calls[i];
+    assert.equal(call.model, MODEL);
+    assert.equal(call.stream, false);
+    assert.equal(call.max_tokens, 160);
+    assert.deepEqual(call.messages, [{ role: 'user', content: JSON.stringify(question) }]);
+    assert.deepEqual(call.tool_choice, { type: 'tool', name: 'chart_intent', disable_parallel_tool_use: true });
+    assert.equal(call.tools.length, 1);
+    assert.equal(call.tools[0].name, 'chart_intent');
+    assert.deepEqual(call.tools[0].input_schema, {
+      type: 'object', required: ['intent'], additionalProperties: false,
+      properties: { intent: { type: 'string', enum: answers } },
+    });
+  }
+  assert.equal(calls.length, 4);
+});
+
+test('chart intent rejects browser credentials, raw data and malformed labels before dispatch', async (t) => {
+  const { classify, calls } = await fixture(t);
+  for (const headers of [
+    { origin: '' }, { 'x-cdc-analyst': '' }, { 'x-api-key': 'test' }, { authorization: 'test' },
+    { 'sec-fetch-site': 'cross-site' }, { 'content-type': 'text/plain' },
+  ]) assert.equal((await classify(cdc, headers)).status, 403);
+  for (const invalid of [
+    null, [], {}, { ...cdc, question: ' ' }, { ...uae, question: 'x'.repeat(1001) },
+    { ...cdc, rows: [] }, { ...uae, model: 'other' }, { ...cdc, previous: 'unsupported' },
+    { ...cdc, title: 'x'.repeat(241) }, { ...cdc, measure: ['count'] }, { ...cdc, categoryLabel: '' },
+  ]) assert.equal((await classify(invalid)).status, 400);
+  assert.equal(calls.length, 0);
+});
+
+test('chart intent fails closed on invalid, mixed or incomplete provider decisions', async (t) => {
+  const valid = chartCall('trend');
+  const answers = [
+    { content: [chartCall('other')] }, { content: [{ ...valid, name: 'different' }] },
+    { content: [{ ...valid, input: { intent: 'compare', extra: 'diagnostic' } }] },
+    { content: [valid, valid] }, { content: [{ type: 'text', text: 'diagnostic' }] },
+    { content: [valid], stop_reason: 'max_tokens' }, { content: [valid], model: 'other' },
+    { content: [valid], usage: { ...usage, input_tokens: -1 } },
+    { content: [valid], usage: { ...usage, output_tokens: -1 } },
+    { content: [valid], usage: { ...usage, output_tokens: 1.5 } },
+    { content: [valid], usage: { ...usage, input_tokens: Number.MAX_SAFE_INTEGER + 1 } },
+    { content: [valid], usage: { ...usage, input_tokens: null } },
+  ];
+  const { classify } = await fixture(t, () => Response.json({ ...reply, ...answers.shift() }));
+  while (answers.length) {
+    const response = await classify(uae);
+    assert.equal(response.status, 502);
+    assert.deepEqual(await response.json(), { error: 'Model request failed' });
+  }
+});
+
+test('chat and chart questions share the same two-request limit', { timeout: 5000 }, async (t) => {
+  const ready = Promise.withResolvers();
+  const release = Promise.withResolvers();
+  let count = 0;
+  const { post, classify, calls } = await fixture(t, async () => {
+    if (++count === 2) ready.resolve();
+    await release.promise;
+    return Response.json({ ...reply, content: [chartCall('compare')] });
+  });
+  const pending = Promise.all([post(turn), classify(cdc)]);
+  try {
+    await ready.promise;
+    assert.equal((await classify(uae)).status, 429);
+    assert.equal(calls.length, 2);
+  } finally {
+    release.resolve();
+  }
+  assert.deepEqual((await pending).map((result) => result.status), [200, 200]);
+  assert.equal((await classify(uae)).status, 200);
 });

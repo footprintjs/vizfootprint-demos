@@ -22,7 +22,7 @@ export function Palette({ children }: { children: ReactNode }) {
       <div className="lab" style={{ colorScheme: theme.endsWith('Dark') ? 'dark' : 'light' }}>
         <main>
           <header>
-            <strong>VizFootprint <span>/</span> Chart lab</strong>
+            <strong>Chart lab</strong>
             <div className="options">
               <label>Theme
                 <select value={theme} onChange={(e) => setTheme(e.target.value as keyof typeof themes)}>

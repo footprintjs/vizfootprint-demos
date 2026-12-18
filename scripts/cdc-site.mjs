@@ -4,7 +4,8 @@ import { createServer } from 'node:http';
 import { extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const base = '/vizfootprint-demos/';
+const siteBase = process.env.SITE_BASE || '/vizfootprint-demos/';
+export const base = siteBase.endsWith('/') ? siteBase : siteBase + '/';
 const root = fileURLToPath(new URL('../dist/site/', import.meta.url));
 const mime = {
   '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',

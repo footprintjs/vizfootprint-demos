@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { haikuProvider } from './provider.mjs';
 import { startAnalyst } from './server.mjs';
 
 const apiKey = process.env.ANTHROPIC_API_KEY?.trim();
@@ -8,20 +9,9 @@ if (!apiKey) {
   process.exitCode = 1;
 } else {
   try {
-    const { url } = await startAnalyst({
-      provider: (body, signal) => fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          'anthropic-version': '2023-06-01',
-          'x-api-key': apiKey,
-        },
-        body: JSON.stringify(body),
-        redirect: 'error',
-        signal,
-      }),
-    });
+    const { url, explorerUrl } = await startAnalyst({ provider: haikuProvider(apiKey) });
     console.log(url);
+    console.log(explorerUrl);
   } catch {
     console.error('Could not start the local analyst. Build the site with SITE_BASE=/ npm run site:build first.');
     process.exitCode = 1;

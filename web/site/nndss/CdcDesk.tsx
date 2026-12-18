@@ -13,6 +13,10 @@ import { compareCharts, isArea } from './framework/compare.js';
 import { mapStore } from './framework/map.js';
 import { BrowserAnalyst } from './analyst.js';
 
+const CdcChartIdeas = lazy(() => import('./CdcChartIdeas.js').catch(() => ({
+  default: () => <span role="status">Chart suggestions unavailable. Reload to try again.</span>,
+})));
+
 const AreaPlot = lazy(() => import('./workspace/AreaPlot.js').catch(() => ({
   default: () => <span role="status">Cell chart unavailable. Choose Area types to use the standard bars.</span>,
 })));
@@ -32,11 +36,11 @@ export function StaticNndssDesk({ booted, sheet, toolbar, active = true, framewo
   const area = sheet && isArea(companion);
   const displayed = area ? 'kinds' : companion;
   const silences = useSilences(data);
-  const openChat = useRef<() => void>();
+  const openPanel = useRef<DeskProjection['openAside']>();
   function useCharts(desk: DeskProjection) {
     useLayoutEffect(() => {
-      openChat.current = () => desk.openAside('analyst');
-      return () => { openChat.current = undefined; };
+      openPanel.current = desk.openAside;
+      return () => { openPanel.current = undefined; };
     }, [desk]);
     const cells = useNndssCells(desk, area ? {
       ...data,
@@ -46,7 +50,7 @@ export function StaticNndssDesk({ booted, sheet, toolbar, active = true, framewo
     } : data);
     return compareCharts(cells, displayed);
   }
-  const controls = <FrameworkBar assistant={sheet?.assistant} onChat={() => openChat.current?.()} sdk={sdk} onSdk={setSdk} port={surface.port} store={store} view={view} companion={companion} onChart={setCompanion} />;
+  const controls = <FrameworkBar assistant={sheet?.assistant} onChat={() => openPanel.current?.('analyst')} onIdeas={() => openPanel.current?.('ideas')} sdk={sdk} onSdk={setSdk} port={surface.port} store={store} view={view} companion={companion} onChart={setCompanion} />;
   return (
     <VizTheme mode="light" tokens={themes[sdk]} className="cdc-workspace">
     {sheet ? active && toolbar && createPortal(controls, toolbar) : controls}
@@ -76,7 +80,14 @@ export function StaticNndssDesk({ booted, sheet, toolbar, active = true, framewo
       }}
       story={{ declared: rows.declared?.dashboard, author: 'the desk', emptyNote: 'No bookmarks named on this lineage yet — name a bookmark in the time strip and it becomes a section here.' }}
       // The analyst shares the chart session, including its commit history.
-      aside={[{ id: 'analyst', label: '🧭 Analyst', title: 'Analyst', render: (projection) => !active ? <p>Activate this sheet to ask a question.</p> : <BrowserAnalyst assistant={sheet?.assistant} map={store} companion={displayed} presentation={companion} key={sdk} sdk={sdk} surface={surface} desk={projection} /> }]}
+      aside={[
+        { id: 'ideas', label: 'Ideas', title: 'Chart ideas', render: (desk) => !active ? <p>Activate this sheet to explore charts.</p> : (
+          <Suspense fallback={<span role="status">Loading chart suggestions…</span>}>
+            <CdcChartIdeas desk={desk} cells={rows.cells} geo={geo} />
+          </Suspense>
+        ) },
+        { id: 'analyst', label: '🧭 Analyst', title: 'Analyst', render: (projection) => !active ? <p>Activate this sheet to ask a question.</p> : <BrowserAnalyst assistant={sheet?.assistant} map={store} companion={displayed} presentation={companion} key={sdk} sdk={sdk} surface={surface} desk={projection} /> },
+      ]}
       reports={(desk, own) => [
         {
           id: 'grammar',

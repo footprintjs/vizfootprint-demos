@@ -20,12 +20,15 @@ const types = new Map(Object.entries({
 export async function builtSite(directory) {
   const root = await realpath(directory);
   const modelTag = '<meta name="cdc-local-model" content="' + MODEL + '">';
+  const intentTag = '<meta name="chart-intent-model" content="' + MODEL + '">';
+  const withTags = (html, ...tags) => Buffer.from(html.replace('</head>', [...tags, '</head>'].join('\n  ')));
+  const explorer = join(root, 'education', 'explore', 'index.html');
   // Validate the base before printing a URL whose scripts would fail to load.
   const entry = join(root, 'nndss', 'index.html');
   if (await realpath(entry) !== entry) throw new Error('Expected a built NNDSS page');
   const page = await readFile(entry, 'utf8');
   if (!page.includes('</head>') || !page.includes('src="/assets/')) throw new Error('Build for /');
-  const localPage = Buffer.from(page.replace('</head>', modelTag + '\n  </head>'));
+  const localPage = withTags(page, modelTag, intentTag);
 
   return async function serve(req, res) {
     // Inspect the original path before URL normalization. Only regular build files
@@ -45,7 +48,9 @@ export async function builtSite(directory) {
     }
     const mime = types.get(extname(file)) ?? (basename(file) === 'LICENSE-us-atlas' ? 'text/plain' : null);
     if (!info.isFile() || !mime) throw new Error('Unknown asset');
-    const body = file === entry ? localPage : undefined;
+    let body;
+    if (file === entry) body = localPage;
+    if (file === explorer) body = withTags(await readFile(file, 'utf8'), intentTag);
     res.writeHead(200, { 'content-type': mime, 'content-length': body?.length ?? info.size });
     if (req.method === 'HEAD') res.end();
     else if (body) res.end(body);

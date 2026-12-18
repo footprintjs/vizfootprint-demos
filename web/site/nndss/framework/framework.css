@@ -7,6 +7,7 @@
 .framework { font:14px/1.45 system-ui,sans-serif; border-bottom:1px solid var(--vzf-line); position:relative; z-index:4 }
 .framework * { box-sizing:border-box }
 .fw-top,.fw-action,.fw-tabs,.fw-options,.fw-picker { display:flex; align-items:center; gap:10px }
+.fw-top { flex-wrap:wrap }
 .fw-top,.fw-action { justify-content:space-between; padding:8px clamp(12px,2vw,32px); min-height:60px }
 .fw-name { font-size:15px; letter-spacing:-.2px; color:var(--vzf-ink) }
 .fw-tabs { background:#efeeea; padding:4px; border-radius:12px; gap:2px }
@@ -49,7 +50,7 @@
   color:var(--vzf-ink-soft); white-space:normal; font-size:13px; line-height:1.4; padding-top:6px;
 }
 @media(max-width:1160px) {
- .fw-top { flex-wrap:wrap; gap:6px }
+ .fw-top { gap:6px }
  .fw-tabs { order:3; width:100% }
  .fw-tabs button { flex:1; padding:8px 3px }
  .fw-action { flex-wrap:wrap; gap:8px }
@@ -71,7 +72,8 @@
 @media(max-width:360px) {
  .fw-action { min-height:122px }
  .fw-kind { flex:1 }
- .fw-picker select { width:110px }
+ .fw-picker { gap:3px }
+ .fw-picker select { width:122px }
 }
 
 .fw-connect { padding:12px; background:var(--vzf-brand-tint); border-radius:10px; overflow-wrap:anywhere }
@@ -80,9 +82,22 @@
 .fw-connect button { padding:8px 10px; border:0; border-radius:6px; background:var(--vzf-brand); color:var(--vzf-on-brand); cursor:pointer }
 .fw-connect summary { cursor:pointer }
 
-.framework .fw-chat { color:var(--vzf-brand-deep); background:var(--vzf-brand-tint); padding:8px 10px }
+.framework .fw-picker button { white-space:nowrap; color:var(--vzf-brand-deep); background:var(--vzf-brand-tint); padding:8px 10px }
 @media(max-width:475px) {
  .fw-picker { flex:1; justify-content:flex-end }
- .framework .fw-chat { padding:8px; font-size:12px }
+ .framework .fw-picker button { padding:8px; font-size:12px }
  .fw-action .fw-kind { font-size:10px; flex:1 }
+}
+
+.cdc-intent { min-width:0; font:14px/1.5 system-ui,sans-serif; overflow-wrap:anywhere }
+.cdc-intent .vzf-chart-frame { --vzf-brand:var(--vzf-brand-deep) }
+.cdc-workspace .vzf-cockpit-aside[aria-hidden=true]:has(.cdc-intent) { visibility:hidden }
+.cdc-workspace .vzf-cockpit-root:has(.cdc-intent) { position:relative; container-type:inline-size }
+/* Preserve the map's width behind the panel on phones and in split sheets. */
+@container (max-width:650px) {
+ .cdc-workspace .vzf-cockpit-aside:has(.cdc-intent) { position:absolute; inset:0 0 0 auto; z-index:3; max-width:100% }
+ .cdc-workspace .vzf-cockpit-aside-inner:has(.cdc-intent) { max-width:100% }
+}
+@media(max-width:360px) {
+ .framework .fw-picker button { padding:8px 5px }
 }
