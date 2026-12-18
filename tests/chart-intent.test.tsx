@@ -54,3 +54,27 @@ it('reasserting a goal cancels a pending answer and clears any prior attribution
   click('Compare');
   expect(form.textContent).not.toContain('Claude Haiku chose');
 });
+
+it('names a split tie in a capped comparison and retains every tied entry in the table', async t => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  const host = document.body.appendChild(document.createElement('div'));
+  const root = createRoot(host);
+  t.onTestFinished(() => {
+    act(() => root.unmount());
+    host.remove();
+    vi.unstubAllGlobals();
+  });
+  const draw = (values: number[]) => act(() => root.render(
+    <ChartIntent revision="1" title="Weekly totals" period="week" measure="Cases" categoryLabel="Areas"
+      series={[]} categories={values.map((value, i) => ({ category: 'Area ' + i, value }))} />));
+  const first = [12, 11, 10, 9, 8, 7, 2, 2];
+  draw([...first, 2, 2, 1, 0]);
+  act(() => [...host.querySelectorAll('button')].find(b => b.textContent === 'Compare')!.click());
+  expect(host.textContent).toContain('2 more entries tie the last bar at 2');
+  expect(host.querySelectorAll('tbody tr')).toHaveLength(12);
+  expect([...host.querySelectorAll('tbody td')].filter(c => c.textContent === '2')).toHaveLength(4);
+  draw([...first, 2, 1, 0]);
+  expect(host.textContent).toContain('1 more entry ties the last bar at 2');
+  draw([...first, 1, 1, 0]);
+  expect(host.textContent).not.toContain('the last bar');
+});

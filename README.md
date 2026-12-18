@@ -455,7 +455,7 @@ directory. The library commit matches the [Pages workflow](.github/workflows/pag
 ```sh
 git clone https://github.com/footprintjs/vizfootprint.git
 git clone https://github.com/footprintjs/vizfootprint-demos.git vizfootprint-demo
-git -C vizfootprint checkout ae97c6857b1e8c07966a17bc5d51ee2f63158230
+git -C vizfootprint checkout 56a1f83febb0f071877a81a44ee57d98d03e97fc
 cd vizfootprint && npm ci
 cd ../vizfootprint-demo && npm ci --strict-peer-deps
 npm ci --prefix frameworks --strict-peer-deps --ignore-scripts
