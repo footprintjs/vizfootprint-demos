@@ -84,6 +84,12 @@ try {
       const finding = findings.nth(i);
       const phrase = finding.locator('[data-vzf="inline-phrase"]');
       assert.equal(await phrase.innerText(), text);
+      await phrase.hover();
+      await checkEmphasis(finding, i);
+      // Keep the pointer in the page gutter while focus scrolls the next
+      // phrase into view. Hover takes priority over keyboard emphasis.
+      await page.mouse.move(1, 1);
+      assert.equal(await findings.locator('[aria-pressed="true"]').count(), 0);
       await phrase.focus();
       await checkEmphasis(finding, i);
       await phrase.press('Escape');
