@@ -25,7 +25,7 @@ function Investigation() {
 
   const incoming = answers[turn];
   return <>
-    <p className="eyebrow">Conversation Dashboard · Terminal A · Beta</p>
+    <p className="eyebrow">Conversation Dashboard · Terminal A</p>
     <h1>Where does the queue build up?</h1>
     <p className="intro">Each question adds a chart from the same 18 simulated airport visits. Save finding adds the highest value in a chart to your Story. For wait intervals, it saves the most frequent one. Withdraw access to the desk summary to see how a missing source affects your Story.</p>
     <div className="controls">

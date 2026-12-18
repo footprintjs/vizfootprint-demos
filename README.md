@@ -21,7 +21,7 @@ out are those totals?” The public demo works without a model or key.
 
 ## Conversation Dashboard
 
-[Replay five questions](web/site/recipes/conversation/README.md) about an airport queue. In the beta build, open `recipes/conversation/` and advance through the measured results. Save two findings, open Story and focus a phrase. Reopen the Story after replaying a result, then withdraw access to one source.
+[Replay five questions](web/site/recipes/conversation/README.md) about an airport queue. Open the [live dashboard](https://footprintjs.github.io/vizfootprint-demos/recipes/conversation/) and advance through the measured results. Save two findings, open Story and focus a phrase. Reopen the Story after replaying a result, then withdraw access to one source.
 
 ## Chart execution lab
 
@@ -454,12 +454,12 @@ and the analyst see them.
 The education pages import source files from the VizFootprint repository.
 The gallery also links the library and its UI and Studio workspaces through
 `file:` dependencies. Use Node 22 or 24 and start in a shared parent
-directory. The [tested library commit](https://github.com/footprintjs/vizfootprint/commit/1ffdf628b7128319133cf42e31b52ab07134ff34) matches the [Pages workflow](.github/workflows/pages.yml).
+directory. The [tested library commit](https://github.com/footprintjs/vizfootprint/commit/2018f7104f6419f9a59a4a8b122e63ea0ef3e06d) matches the [Pages workflow](.github/workflows/pages.yml).
 
 ```sh
 git clone https://github.com/footprintjs/vizfootprint.git
 git clone https://github.com/footprintjs/vizfootprint-demos.git vizfootprint-demo
-git -C vizfootprint checkout 1ffdf628b7128319133cf42e31b52ab07134ff34
+git -C vizfootprint checkout 2018f7104f6419f9a59a4a8b122e63ea0ef3e06d
 cd vizfootprint && npm ci
 cd ../vizfootprint-demo && npm ci --strict-peer-deps
 npm ci --prefix frameworks --strict-peer-deps --ignore-scripts
