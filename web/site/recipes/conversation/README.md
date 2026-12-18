@@ -8,9 +8,13 @@ airport visits. The first two results are already visible.
    paragraph. Only the cited bar should gain an outline.
 2. Return to the charts. Advance three times and replay the last delivery.
    The reducer reports whether anything changed. You should have five panels.
-3. Open Story again. Withdraw desk access. The first finding and chart
+3. Open Story again. Withdraw desk summary access. The first finding and chart
    disappear together while the other evidence stays available. Restore
    access to recheck the saved revision.
+
+Save finding cites the highest plotted value or the busiest histogram bin,
+even if you clicked a different mark. The desk summary and shift matrix
+are separate results with independent access.
 
 The demo stores only pins for this page session. Each question uses results
 prepared by the host. The host decides which observation to cite and checks

@@ -27,7 +27,7 @@ function Investigation() {
   return <>
     <p className="eyebrow">Conversation Dashboard · Terminal A · Beta</p>
     <h1>Where does the queue build up?</h1>
-    <p className="intro">Each question adds a chart from the same 18 simulated airport visits. Save a finding, then withdraw access to see what happens when its source expires.</p>
+    <p className="intro">Each question adds a chart from the same 18 simulated airport visits. Save finding adds the highest value in a chart to your Story. For wait intervals, it saves the most frequent one. Withdraw access to the desk summary to see how a missing source affects your Story.</p>
     <div className="controls">
       {!story && incoming && <button className="primary" onClick={() => {
         change(addResult(dashboard, incoming));
@@ -44,8 +44,8 @@ function Investigation() {
       </button>
       <button onClick={() => {
         revoke(denied ? undefined : 'desks');
-        setAction(denied ? 'Access restored' : 'Desk access withdrawn');
-      }}>{denied ? 'Restore desk access' : 'Withdraw desk access'}</button>
+        setAction(denied ? 'Access restored' : 'Desk summary access withdrawn');
+      }}>{denied ? 'Restore desk summary access' : 'Withdraw desk summary access'}</button>
     </div>
     <div className="count"><b>{dashboard.panels.length} charts</b><span role="status">{action}</span></div>
     <Suspense fallback={<p>Loading charts…</p>}>
