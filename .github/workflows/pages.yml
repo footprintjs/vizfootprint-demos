@@ -39,7 +39,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: footprintjs/vizfootprint
-          ref: e54e0d664bf48c0ce50e86aa4b424aa3989c1154
+          ref: 891e0e7f3fca966d763ce034146e9327dcd53fee
           path: vizfootprint
 
       - uses: actions/setup-node@v4
