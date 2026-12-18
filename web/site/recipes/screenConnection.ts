@@ -1,8 +1,8 @@
-import { createDashboardContext } from 'vizfootprint-ui/binding';
-import { createVizDashboardAssistant } from 'vizfootprint-ui/pointer';
+import { createDashboardContext } from 'vizfootprint/ui/binding';
+import { createVizDashboardAssistant } from 'vizfootprint/ui/pointer';
 import {
   applyDashboardUpdate, applyMeasurementUpdate, type DashboardSnapshot, type MeasurementSnapshot, type ScreenChart,
-} from 'vizfootprint-ui/screen';
+} from 'vizfootprint/ui/screen';
 
 // Retain both accepted packets for one dataset and one set of authorized charts.
 export function connectScreen(scope: string, charts: readonly ScreenChart[], frames: readonly string[] = [], pairedPoints = false) {

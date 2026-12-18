@@ -1,5 +1,5 @@
 import { openHistoryPages, type HistoryPageGrant, type HistoryPages, type InteractionSession } from 'vizfootprint/session'
-import { stepWriter, type SessionView } from 'vizfootprint-ui/history'
+import { stepWriter, type SessionView } from 'vizfootprint/ui/history'
 
 // Only mount when the reader opens. Navigation still belongs to the session.
 export function mountEarlier(panel: HTMLDivElement, view: SessionView, session: InteractionSession) {

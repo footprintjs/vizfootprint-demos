@@ -53,6 +53,12 @@ Closing the example starts a fresh session next time. [How replay works](web/sit
 
 ## Explore selection and replay
 
+[Zoom calendar dates and pick a team](https://footprintjs.github.io/vizfootprint-demos/recipes/calendar/).
+Choose South in the legend, focus the plot and press **+**. The view narrows to
+5–13 March and South stays selected. Press **0** to show all 17 days.
+The [example](web/site/recipes/calendar/README.md) passes daily rows directly
+to `VizLine` and records zoom and selection in one local session.
+
 [Try D3 with plain JavaScript](https://footprintjs.github.io/vizfootprint-demos/recipes/plain/).
 Choose East, filter the orders, then replay the first step. The
 [session binding](web/site/recipes/plain/session.js) connects pointer and keyboard picks
@@ -454,12 +460,12 @@ and the analyst see them.
 The education pages import source files from the VizFootprint repository.
 The gallery also links the library and its UI and Studio workspaces through
 `file:` dependencies. Use Node 22 or 24 and start in a shared parent
-directory. The [tested library commit](https://github.com/footprintjs/vizfootprint/commit/2018f7104f6419f9a59a4a8b122e63ea0ef3e06d) matches the [Pages workflow](.github/workflows/pages.yml).
+directory. The [tested library commit](https://github.com/footprintjs/vizfootprint/commit/6d7bf82c3115f15f7b76809737a9da0af9f45bd6) matches the [Pages workflow](.github/workflows/pages.yml).
 
 ```sh
 git clone https://github.com/footprintjs/vizfootprint.git
 git clone https://github.com/footprintjs/vizfootprint-demos.git vizfootprint-demo
-git -C vizfootprint checkout 2018f7104f6419f9a59a4a8b122e63ea0ef3e06d
+git -C vizfootprint checkout 6d7bf82c3115f15f7b76809737a9da0af9f45bd6
 cd vizfootprint && npm ci
 cd ../vizfootprint-demo && npm ci --strict-peer-deps
 npm ci --prefix frameworks --strict-peer-deps --ignore-scripts

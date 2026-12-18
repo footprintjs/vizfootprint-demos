@@ -1,5 +1,5 @@
 import type Highcharts from 'highcharts'
-import { highchartsAdapter } from 'vizfootprint-ui/binding/highcharts'
+import { highchartsAdapter } from 'vizfootprint/ui/binding/highcharts'
 import type { Renderer } from './model'
 
 // An explicit choice loads Highcharts. Its runtime is outside the Pages build.

@@ -1,6 +1,6 @@
 import { buildDashboard } from 'vizfootprint/def'
-import { createSessionView, sessionSource } from 'vizfootprint-ui'
-import { historyActions, timeTravelOf, type DescribeOutcome } from 'vizfootprint-ui/history'
+import { createSessionView, sessionSource } from 'vizfootprint/ui'
+import { historyActions, timeTravelOf, type DescribeOutcome } from 'vizfootprint/ui/history'
 import type { Row } from './model'
 import './history.css'
 

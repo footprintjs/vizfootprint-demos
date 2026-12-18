@@ -6,10 +6,10 @@ import { buildDashboard } from 'vizfootprint/def';
 import {
   createSessionView, pointEmission, sessionSource, TimeTravelBar, useSessionView,
   useTimeTravel, useViewInteractions, VizBar,
-} from 'vizfootprint-ui';
-import { historyActions, timeTravelModel, timeTravelOf } from 'vizfootprint-ui/history';
-import { DashboardContextProvider } from 'vizfootprint-ui/context';
-import { bindChartContext } from 'vizfootprint-ui/binding';
+} from 'vizfootprint/ui';
+import { historyActions, timeTravelModel, timeTravelOf } from 'vizfootprint/ui/history';
+import { DashboardContextProvider } from 'vizfootprint/ui/context';
+import { bindChartContext } from 'vizfootprint/ui/binding';
 import { mount } from '../web/site/recipes/binding/d3';
 import { connectScreen } from '../web/site/recipes/screenConnection';
 

@@ -10,6 +10,7 @@ const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 const folders = {
   selections: ['site/recipes/selections', 'selections'],
   nearby: ['site/recipes/nearby', 'nearby'],
+  calendar: ['site/recipes/calendar', 'calendar'],
   accessible: ['site/recipes/accessible', 'accessible'],
   catalog: ['site/recipes/catalog', 'catalog'],
   prices: ['site/recipes/prices', 'prices'],
