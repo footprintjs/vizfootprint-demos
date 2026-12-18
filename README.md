@@ -19,6 +19,10 @@ The [shared panel](web/site/intent/ChartIntent.tsx) calls
 questions such as “Which fields had the most graduates?” and “How spread
 out are those totals?” The public demo works without a model or key.
 
+## Conversation Dashboard
+
+[Replay five questions](web/site/recipes/conversation/README.md) about an airport queue. In the beta build, open `recipes/conversation/` and advance through the measured results. Save a finding, replay a result and withdraw access to a source.
+
 ## Chart execution lab
 
 [Open the chart execution lab](https://footprintjs.github.io/vizfootprint-demos/recipes/execution/) · [Read the example](web/site/recipes/execution/README.md). Compare worker and inline preparation, replay the same selection, switch to OffscreenCanvas and check fallback with a one-byte difference.
