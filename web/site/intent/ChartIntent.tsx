@@ -1,3 +1,4 @@
+import { ranking } from './ranking.js';
 import { useReducer, useState } from 'react';
 import type { FitColumn } from 'vizfootprint/def';
 import { recommendChart } from 'vizfootprint/dashboard-charts';
@@ -32,10 +33,11 @@ function suggest({ series, categories, measure, categoryLabel }: Inputs, intent:
   if (!values.every(Number.isFinite) || keys.some(key => !key.trim()) || new Set(keys).size !== keys.length) {
     return { ok: false, reason: 'Each label needs one reported value.' } as const;
   }
-  const columns: FitColumn[] = [{ name: 'value', type: 'number', role: 'measure', label: measure, ...stats(values) }];
+  const shown = intent === 'compare' ? ranking(categories).bars : undefined;
+  const columns: FitColumn[] = [{ name: 'value', type: 'number', role: 'measure', label: measure, ...stats(shown?.map(row => row.value) ?? values) }];
   if (trend) columns.unshift({ name: 'time', type: 'date', ...stats(keys) });
   if (intent === 'compare') columns.unshift({
-    name: 'category', type: 'string', role: 'dimension', label: categoryLabel, ...stats(keys),
+    name: 'category', type: 'string', role: 'dimension', label: categoryLabel, ...stats(shown!.map(row => row.category)),
   });
   return recommendChart({
     intent, columns, available: ['line', 'scatter', 'bar', 'histogram'],

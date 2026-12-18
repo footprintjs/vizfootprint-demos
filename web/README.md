@@ -187,7 +187,7 @@ the control a reader clicks and counts the marks.
 
 ### The law: the base is a knob, and the data is copied, never inlined
 
-`SITE_BASE` sets the site mount. Local builds default to `/vizfootprint-demo/`.
+`SITE_BASE` sets the site mount. Local builds default to `/vizfootprint-demos/`.
 GitHub Pages supplies its own base path. `boot.tsx` resolves it against the page URL to
 get the absolute URL the http carrier requires. The 17.5 MB of tables are copied
 beside the pages by the build — the single-file story page inlines its data

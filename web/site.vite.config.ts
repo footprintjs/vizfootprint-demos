@@ -28,7 +28,7 @@
  * knob; the default is the repository's own subpath, because the deploy is the
  * case that cannot be re-run by hand if it is wrong.
  *
- *   npm run site:build                     → /vizfootprint-demo/
+ *   npm run site:build                     → /vizfootprint-demos/
  *   SITE_BASE=/ npm run site:build         → /
  *
  * Vite writes the value into `import.meta.env.BASE_URL`, and `web/site/boot.tsx`
@@ -55,7 +55,7 @@ const SITE = path.join(HERE, 'site');
 const OUT = path.join(REPO, 'dist', 'site');
 
 /** Where the site will be mounted. A base must end in a slash, or every relative asset resolves one level up. */
-const BASE = ((raw: string) => (raw.endsWith('/') ? raw : `${raw}/`))(process.env['SITE_BASE'] ?? '/vizfootprint-demo/');
+const BASE = ((raw: string) => (raw.endsWith('/') ? raw : `${raw}/`))(process.env['SITE_BASE'] ?? '/vizfootprint-demos/');
 
 /**
  * What the dev route says a committed file IS, by its extension.
@@ -159,6 +159,7 @@ export default defineConfig({
         recipes: path.join(SITE, 'recipes', 'index.html'),
         accessible: path.join(SITE, 'recipes', 'accessible', 'index.html'),
         ranges: path.join(SITE, 'recipes', 'ranges', 'index.html'),
+        conversation: path.join(SITE, 'recipes', 'conversation', 'index.html'),
         execution: path.join(SITE, 'recipes', 'execution', 'index.html'),
         plain: path.join(SITE, 'recipes', 'plain', 'index.html'),
         selections: path.join(SITE, 'recipes', 'selections', 'index.html'),
