@@ -30,7 +30,7 @@ npx --no-install vite build --config web/recipes.vite.config.ts --mode calendar
 node scripts/calendar-browser.mjs
 ```
 
-Open `dist/calendar/index.html` directly or run `npm run site:dev` and
+Open `dist/calendar/index.html` directly or run `SITE_BASE=/ npm run site:dev` and
 open `/recipes/calendar/`. The [browser checks](../../../../scripts/calendar-browser.mjs)
 cover the desktop and phone layouts, the zoom bounds, series selection
 and reset. They also run in the built gallery.
