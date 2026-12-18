@@ -1,5 +1,18 @@
 # Conversation Dashboard
 
-Run the site build with the sibling VizFootprint beta and open `recipes/conversation/`. The first two answers are already on the page. Advance three times to see the measured matrix, paired observations and wait distribution. Replay a delivery to check the chart count. Save the desk finding, then withdraw its source. Both the finding and chart lose their values.
+Build the site beside the pinned VizFootprint checkout and open
+`recipes/conversation/`. The demo calculates five answers from 18 synthetic
+airport visits. The first two results are already visible.
 
-The host computes groups from 18 synthetic observations, and only the authorized columns become chart data. A production host must own the per-viewer resolver and recheck authorization after a reload. This example keeps its state in memory.
+1. Save both charts and open Story. Focus the desk name in the first
+   paragraph. Only the cited bar should gain an outline.
+2. Return to the charts. Advance three times and replay the last delivery.
+   The reducer reports whether anything changed. You should have five panels.
+3. Open Story again. Withdraw desk access. The first finding and chart
+   disappear together while the other evidence stays available. Restore
+   access to recheck the saved revision.
+
+The demo stores only pins for this page session. Each question uses results
+prepared by the host. The host decides which observation to cite and checks
+access on every read. A production integration must use durable authorized
+identity mappings for cross-process pins. The interactive Story is lazy loaded.

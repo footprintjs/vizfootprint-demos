@@ -21,7 +21,7 @@ out are those totals?” The public demo works without a model or key.
 
 ## Conversation Dashboard
 
-[Replay five questions](web/site/recipes/conversation/README.md) about an airport queue. In the beta build, open `recipes/conversation/` and advance through the measured results. Save a finding, replay a result and withdraw access to a source.
+[Replay five questions](web/site/recipes/conversation/README.md) about an airport queue. In the beta build, open `recipes/conversation/` and advance through the measured results. Save two findings, open Story and focus a phrase. Reopen the Story after replaying a result, then withdraw access to one source.
 
 ## Chart execution lab
 
@@ -454,12 +454,12 @@ and the analyst see them.
 The education pages import source files from the VizFootprint repository.
 The gallery also links the library and its UI and Studio workspaces through
 `file:` dependencies. Use Node 22 or 24 and start in a shared parent
-directory. The library commit matches the [Pages workflow](.github/workflows/pages.yml).
+directory. The [tested library commit](https://github.com/footprintjs/vizfootprint/commit/e54e0d664bf48c0ce50e86aa4b424aa3989c1154) matches the [Pages workflow](.github/workflows/pages.yml).
 
 ```sh
 git clone https://github.com/footprintjs/vizfootprint.git
 git clone https://github.com/footprintjs/vizfootprint-demos.git vizfootprint-demo
-git -C vizfootprint checkout 56a1f83febb0f071877a81a44ee57d98d03e97fc
+git -C vizfootprint checkout e54e0d664bf48c0ce50e86aa4b424aa3989c1154
 cd vizfootprint && npm ci
 cd ../vizfootprint-demo && npm ci --strict-peer-deps
 npm ci --prefix frameworks --strict-peer-deps --ignore-scripts
@@ -596,16 +596,13 @@ layout. This is an independent demonstration, not a NASA-affiliated service.
 ## Publish it — a static site, no server at all
 
 ```
-npm run site:build                # → dist/site/  (base /vizfootprint-demo/, this script's own default)
+npm run site:build                # → dist/site/  (base /vizfootprint-demos/)
 SITE_BASE=/ npm run site:build    # → the same site, mounted at the root
 ```
 
-That default names the local working copy, singular — this repository
-publishes as `vizfootprint-demos`, plural, which is a different path. Rather
-than hardcode the real name a second place, `.github/workflows/pages.yml`
-reads it from GitHub's own `configure-pages` action and passes it as
-`SITE_BASE`, so the deployed site is always mounted at wherever this
-repository actually lives.
+Local builds use the repository subpath by default. On deployment,
+[the Pages workflow](.github/workflows/pages.yml) takes `SITE_BASE` from
+GitHub’s `configure-pages` action.
 
 The build writes the index, dashboard pages, data and lazy framework
 adapters to `dist/site/`. The 3D molecular viewer is needed for the protein page,

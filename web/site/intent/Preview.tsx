@@ -1,3 +1,4 @@
+import { ranking } from './ranking.js';
 import type { ChartRecommendation } from 'vizfootprint/dashboard-charts';
 import { ChartFrame, histogramMarks, VizBar, VizHistogram, VizLine, VizScatter } from 'vizfootprint-ui';
 import { DashboardContextProvider } from 'vizfootprint-ui/context';
@@ -14,8 +15,7 @@ export function Preview({ data, choice }: { data: Inputs; choice: Choice }) {
   const trend = x === 'time';
   const stamp = weekly ? (date: string) => date : year;
   const heading = trend ? weekly ? 'Week ending' : 'Year' : categoryLabel;
-  const sorted = [...categories].sort((a, b) => b.value - a.value);
-  const bars = sorted.length > 10 ? sorted.slice(0, 8) : sorted;
+  const { sorted, bars } = ranking(categories);
   const capped = chartKind === 'bar' && bars.length < sorted.length;
   const cutoff = bars.at(-1)?.value;
   const tiedBelow = capped ? sorted.slice(bars.length).filter(row => row.value === cutoff).length : 0;
@@ -36,6 +36,7 @@ export function Preview({ data, choice }: { data: Inputs; choice: Choice }) {
     <div role="status">
       <strong>{names[chartKind]}</strong> · {source === 'consumer' ? 'App preference' : 'Automatic'}
       <p>{reason}</p>
+      {chartKind === 'bar' && <p>The demo prepares the totals, ranks them and limits large comparisons to eight bars.</p>}
       {capped && <p>Top {bars.length} of {sorted.length} {categoryLabel.toLowerCase()} by {measure.toLowerCase()}. All values are listed below.</p>}
       {tiedBelow > 0 && <p>{tiedBelow} more {tiedBelow === 1 ? 'entry ties' : 'entries tie'} the last bar at {cutoff?.toLocaleString('en-US')}. See View values for the full tie.</p>}
       {trend && run > 0 && <p>Gaps mark periods without reported values.</p>}

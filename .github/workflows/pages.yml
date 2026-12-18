@@ -5,10 +5,8 @@
 # Install Viz first to supply the pinned engine and StoryDeck alias. The optional
 # SDK examples have a separate lock.
 #
-# `web/site.vite.config.ts` defaults SITE_BASE to
-# `/vizfootprint-demo/` (the local working-copy name, singular), but this repo
-# is published as `vizfootprint-demos` (plural). Deployments use the configured
-# Pages path. Read-only pull requests exercise the repository subpath.
+# Local checks and pull requests use the repository subpath. Deployments use
+# the path configured in Pages.
 name: pages
 
 on:
@@ -41,7 +39,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: footprintjs/vizfootprint
-          ref: b2bd410a2ee757180686fb81b90d992e243e3f83
+          ref: e54e0d664bf48c0ce50e86aa4b424aa3989c1154
           path: vizfootprint
 
       - uses: actions/setup-node@v4
@@ -76,12 +74,15 @@ jobs:
 
       - name: Check the lazy chart gallery in Chromium
         working-directory: vizfootprint-demo
+        env:
+          SITE_BASE: ${{ steps.pages.outputs.base_path || '/vizfootprint-demos/' }}
         run: |
           npm test -- --project unit tests/recipe-ranges.test.ts tests/catalog tests/chart-intent.test.tsx tests/nndss-intent.test.ts
           node --test scripts/local-analyst/*.test.mjs
           npx --no-install playwright-core install --with-deps chromium-headless-shell
           npm run gallery:check
           npm run intent:check
+          node scripts/conversation-browser.mjs
 
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
