@@ -2,7 +2,7 @@ import { init, use } from 'echarts/core'
 import { ScatterChart } from 'echarts/charts'
 import { AriaComponent, GridComponent } from 'echarts/components'
 import { SVGRenderer } from 'echarts/renderers'
-import { echartsAdapter } from 'vizfootprint-ui/binding/echarts'
+import { echartsAdapter } from 'vizfootprint/ui/binding/echarts'
 import type { Renderer } from './model'
 
 use([ScatterChart, GridComponent, AriaComponent, SVGRenderer])

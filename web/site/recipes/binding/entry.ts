@@ -1,6 +1,6 @@
-import 'vizfootprint-ui/styles.css'
+import 'vizfootprint/ui/styles.css'
 import './style.css'
-import { bindChartContext, expectDashboardCharts, setDashboardPosition } from 'vizfootprint-ui/binding'
+import { bindChartContext, expectDashboardCharts, setDashboardPosition } from 'vizfootprint/ui/binding'
 import { connectScreen, type Read } from '../screenConnection'
 import type { Renderer, Row } from './model'
 

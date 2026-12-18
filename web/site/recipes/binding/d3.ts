@@ -1,5 +1,5 @@
 import { select } from 'd3-selection'
-import { d3Adapter } from 'vizfootprint-ui/binding/d3'
+import { d3Adapter } from 'vizfootprint/ui/binding/d3'
 import type { Renderer, Row } from './model'
 
 const y = (orders: number) => 250 - orders * 236 / 50

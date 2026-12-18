@@ -164,6 +164,7 @@ export default defineConfig({
         plain: path.join(SITE, 'recipes', 'plain', 'index.html'),
         selections: path.join(SITE, 'recipes', 'selections', 'index.html'),
         nearby: path.join(SITE, 'recipes', 'nearby', 'index.html'),
+        calendar: path.join(SITE, 'recipes', 'calendar', 'index.html'),
         binding: path.join(SITE, 'recipes', 'binding', 'index.html'),
         catalog: path.join(SITE, 'recipes', 'catalog', 'index.html'),
         prices: path.join(SITE, 'recipes', 'prices', 'index.html'),

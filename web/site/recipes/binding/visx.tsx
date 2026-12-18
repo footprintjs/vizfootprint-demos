@@ -2,7 +2,7 @@ import { Fragment, useLayoutEffect } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import { Bar } from '@visx/shape'
-import { visxAdapter, type VisxContextAdapter } from 'vizfootprint-ui/binding/visx'
+import { visxAdapter, type VisxContextAdapter } from 'vizfootprint/ui/binding/visx'
 import type { Renderer, Row } from './model'
 
 const y = (orders: number) => 250 - orders * 236 / 50

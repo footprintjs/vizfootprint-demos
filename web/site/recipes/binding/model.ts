@@ -1,4 +1,4 @@
-import type { ChartContextAdapter, ContextSink } from 'vizfootprint-ui/binding'
+import type { ChartContextAdapter, ContextSink } from 'vizfootprint/ui/binding'
 
 export interface Row { name: string; value: number }
 

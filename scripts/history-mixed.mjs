@@ -1,10 +1,13 @@
 // Run after building the sibling Viz packages. No gallery server or model required.
 import assert from 'node:assert/strict';
+import { resolve } from 'node:path';
 import { build } from 'esbuild';
 import { chromium } from 'playwright-core';
 
 const bundle = await build({
   entryPoints: ['scripts/history-mixed.jsx'], bundle: true, write: false,
+  // The linked library has development peers of its own. Keep the host’s single React dispatcher.
+  alias: { react: resolve('node_modules/react'), 'react-dom': resolve('node_modules/react-dom') },
   preserveSymlinks: true, jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' },
 });
 const browser = await chromium.launch();
