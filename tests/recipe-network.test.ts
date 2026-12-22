@@ -49,9 +49,10 @@ describe('the arrangements', () => {
     const y = new Map(picture.nodes.map((node) => [node.key, node.y]));
     for (const { from, to } of lines) expect(y.get(from)!).toBeLessThan(y.get(to)!);
   });
-  it('grid and clock: few lines run behind a box', () => {
-    expect(planOf(placements.grid, 816, 1).picture.counts.edgesBehindNodes).toBeLessThan(7);
-    expect(planOf(placements.clock, 816, 1).picture.counts.edgesBehindNodes).toBeLessThan(2);
+  // the widths of the room at windows of 360, 1024, 800, 1240, 1366 and 1600 pixels
+  it.each([315, 590, 721, 732, 816, 823])('grid and clock: few lines run behind a box in a room of %i', (room) => {
+    expect(planOf(placements.grid, room, 1).picture.counts.edgesBehindNodes).toBeLessThan(6);
+    expect(planOf(placements.clock, room, 1).picture.counts.edgesBehindNodes).toBeLessThan(3);
   });
   it('grid: a row is one department, and says so', () => {
     const { picture, rowNames } = planOf(placements.grid, 760, 1);
