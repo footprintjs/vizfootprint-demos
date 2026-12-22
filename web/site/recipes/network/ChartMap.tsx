@@ -7,18 +7,19 @@ import { ASIDE, type Plan } from './plan';
 import { selectionsFor, type Cafe } from './session';
 import { columns, ends, lines, things } from './shop';
 
+// what a walk reached comes before `dimmed`, which is also true of every mark the pointed one does not touch
 const look = ({ selected, reached, dimmed, pointed }: NetworkMarkState) =>
-  [selected ? 'chosen' : dimmed ? 'faded' : reached && 'reached', pointed && 'pointed'].filter(Boolean).join(' ');
+  [selected ? 'chosen' : reached ? 'reached' : dimmed && 'faded', pointed && 'pointed'].filter(Boolean).join(' ');
 
 /** The map may be wider than a phone: bring the mark the keyboard is on into view. */
 function useInView(focused: boolean) {
   const mark = useRef<SVGGElement>(null);
   useEffect(() => { if (focused) mark.current!.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [focused]);
-  return mark;
+  return { ref: mark, 'data-here': focused || undefined };
 }
 function Box({ mark: { node, shape, state }, text, rowName }: { readonly mark: NetworkNodeMark; readonly text: number; readonly rowName: string | undefined }) {
   const { width, height } = shape as { width: number; height: number };
-  return <g ref={useInView(state.focused)} className={`box ${look(state)}`}>
+  return <g {...useInView(state.focused)} className={`box ${look(state)}`}>
     {rowName && wordsOf(rowName).map((word, i, all) =>
       <text key={`row ${word}`} className="row-name" x={-width / 2 - ASIDE} y={lineAt(i, all.length, text)} fontSize={text}>{word}</text>)}
     <rect x={-width / 2} y={-height / 2} width={width} height={height} rx={7} />
