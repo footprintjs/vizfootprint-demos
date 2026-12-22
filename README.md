@@ -84,7 +84,10 @@ that need it. Press the lunch tray and **What leads here** to look the other way
 [Place the same network](https://footprintjs.github.io/vizfootprint-demos/recipes/network/#place)
 in layers, in a grid or with a function of your own, and the history gains no step.
 [Draw it](https://footprintjs.github.io/vizfootprint-demos/recipes/network/#draw) with D3
-or on a canvas, with the same presses, keys and words. The
+or on a canvas, with the same presses, keys and words.
+[Go inside](https://footprintjs.github.io/vizfootprint-demos/recipes/network/#inside) to find
+what is broken: press a department to see its things, and a neighbour at the edge to
+go on from there. The
 [example](web/site/recipes/network/README.md) shows the code that places and draws it.
 
 ## Pick nearby dots or drag a box
