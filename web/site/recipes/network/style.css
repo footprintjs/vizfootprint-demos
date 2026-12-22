@@ -53,7 +53,7 @@ dt { color: var(--soft); font-weight: 700; }
 .keys { margin-top: .6rem; }
 footer { margin-top: 1.5rem; }
 .next { margin-top: 1rem; }
-.wider { color: var(--soft); font-size: .875rem; }
+.more { color: var(--soft); font-size: .875rem; }
 #at { align-self: center; font-size: .875rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* ── the map ── */
@@ -63,7 +63,7 @@ footer { margin-top: 1.5rem; }
 .map svg:focus-visible, .map canvas:focus-visible { outline: 3px solid var(--ring); outline-offset: -3px; border-radius: .5rem; }
 .box, .line { cursor: pointer; }
 .box text { fill: var(--ink); font-family: system-ui, sans-serif; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
-.box .row-name { fill: var(--soft); stroke: var(--card); stroke-width: 5; paint-order: stroke; text-anchor: end; cursor: default; }
+.box .row { fill: var(--soft); font-weight: 500; }
 .box rect { fill: var(--card); stroke: var(--line); stroke-width: 1.25; }
 .line path { fill: none; stroke: var(--line); stroke-width: 1.25; }
 .line polygon { fill: var(--line); }
@@ -73,22 +73,24 @@ footer { margin-top: 1.5rem; }
 .line.faded polygon { fill: var(--faint); }
 .box.reached rect { fill: var(--tint); stroke: var(--accent); stroke-width: 2.5; }
 .box.chosen rect { fill: var(--accent); stroke: var(--accent); }
-.box.chosen text:not(.row-name) { fill: var(--on-accent); }
+.box.chosen text { fill: var(--on-accent); }
 .line.chosen path { stroke: var(--accent); stroke-width: 3; }
 .line.chosen polygon { fill: var(--accent); }
 .box.pointed rect { stroke-width: 2.5; }
 .line.pointed path { stroke-width: 3; }
 .line.focused path { stroke: var(--ring); stroke-width: 5; }
 .line.focused polygon { fill: var(--ring); }
-/* what the chart says about its own drawing */
-/* said above a map that moves sideways */
-.room.wide .map > svg > text { display: none; }
-.map > svg > text { fill: var(--soft); font: .8rem system-ui, sans-serif; transform: translateY(.4rem); }
+/* the chart moves its map in a frame. Here the frame is as high as the map, and moves sideways only */
+.map:not(.inside) .vzf-net-scroll { min-height: max-content; overflow-y: hidden; }
+/* the chart puts its notes 11 pixels apart at any size of text */
+.map .vzf-net-notes:has(text + text) text { font-size: 11px; }
 /* the ring of the library's chart, and the same one around the boxes D3 drew */
 .map .vzf-net-ring { stroke: var(--ring); stroke-width: 3; }
 .box.focused rect { stroke: var(--ring); stroke-width: 4; stroke-dasharray: none; }
 /* this page fades a mark by its line and its ink, so the names stay readable */
 .map .vzf-net-body.vzf-dim { opacity: 1; }
+/* what the chart draws by itself is in the letters and colours of this page */
+.map .vzf { --vzf-font-mono: system-ui, sans-serif; --vzf-font-display: system-ui, sans-serif; --vzf-paper: var(--card); --vzf-surface: var(--card); --vzf-surface-2: var(--tint); --vzf-ink: var(--ink); --vzf-ink-soft: var(--soft); --vzf-ink-faint: var(--line); --vzf-line: var(--edge); --vzf-brand: var(--ring); }
 .spot { position: absolute; transform: translate(-50%, -50%); pointer-events: none; }
 .rem { display: block; width: 10rem; height: 0; }
 
@@ -109,6 +111,9 @@ footer { margin-top: 1.5rem; }
 .history .ahead { border-style: dashed; }
 .history small { font-weight: 500; }
 .history + p, .history + p + p { margin-top: .5rem; }
+#faults + ul { display: grid; gap: .35rem; }
+.faults li { padding: .3rem .6rem; border-left: 3px solid var(--accent); font-size: .875rem; }
+.faults b { display: block; }
 .names { display: flex; flex-wrap: wrap; gap: .35rem; }
 .names li { padding: .2rem .6rem; border-radius: .4rem; background: var(--tint); border: 1px solid var(--accent); font-size: .875rem; }
 pre { margin: .5rem 0 0; max-height: 26rem; overflow: auto; padding: .7rem; border: 1px solid var(--edge); border-radius: .5rem; background: var(--page); font: .75rem/1.5 ui-monospace, monospace; }

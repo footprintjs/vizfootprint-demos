@@ -1,7 +1,7 @@
 /** What the page says about a step and about the map. Plain text, made from the record alone. */
 import type { CommitView } from 'vizfootprint/ui';
 import { lines, things } from './shop';
-import { held, views, type Walk } from './session';
+import { held, inside, views, type Walk } from './session';
 
 const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 const lineName = (key: unknown) => {
@@ -9,8 +9,13 @@ const lineName = (key: unknown) => {
   return `${from} → ${to}`;
 };
 
+/** The two ways a line of step 4 is supplied, as the legend says them. */
+export const ways = { pipe: 'By pipe', hand: 'Carried by hand' } as const;
+
 /** One step of the history. */
 export function stepWords(step: Pick<CommitView, 'viewId' | 'kind' | 'field' | 'value'>): string {
+  if (step.viewId === inside.nodes) return step.value === null ? 'Went to all departments' : step.field === 'department' ? `Opened ${step.value}` : `Picked ${step.value}`;
+  if (step.viewId === inside.edges) return step.value === null ? 'Let go of the kind' : `Picked the lines “${ways[step.value as keyof typeof ways]}”`;
   if (step.value === null) return step.viewId === views.edges ? 'Let go of the lines' : step.viewId === views.nodes ? 'Let go of the pick' : 'Let go of everything';
   const { picked, walk } = held([step], step.viewId);
   if (walk?.derivation === 'upstream') return `What leads to ${walk.seed}`;
@@ -36,4 +41,18 @@ export function pickWords(pickedThings: readonly unknown[], pickedLines: readonl
   const names = [...pickedThings.map(String), ...pickedLines.map(lineName)];
   if (!names.length) return 'Nothing is picked.';
   return `Picked: ${names.length > 3 ? `${names.slice(0, 3).join(', ')} and ${names.length - 3} more` : names.join(', ')}.`;
+}
+
+/** All a box of step 4 says by itself. */
+export const boxWords = ({ place, state, open_faults: n }: { readonly place: string; readonly state: string; readonly open_faults: number }) => `${place}, ${state}, ${count(n, 'open fault')}`;
+
+/** The title of the list of faults. */
+export const faultWords = (n: number, where: string | undefined) => `${n === 0 ? 'No open fault' : count(n, 'open fault')}${where ? `: ${where}` : ''}`;
+
+/** Where a person is in step 4, and what is picked there. */
+export function insideWords(department: string | undefined, pickedThing: unknown, kind: unknown): string {
+  return [
+    department ? `Open: ${department}.` : 'All departments.', pickedThing !== undefined && `Picked: ${String(pickedThing)}.`,
+    kind !== undefined && `Lines picked: ${ways[kind as keyof typeof ways]}.`,
+  ].filter(Boolean).join(' ');
 }

@@ -25,6 +25,11 @@ export const steps = [
     attempt: <>Press a thing, switch from <b>D3</b> to <b>Canvas</b>, and press another. A second press on the same thing lets it go.</>,
     look: <>Both drawings take the same presses and write to the same history. Move with the arrow keys, and both say the same words. Only the code beside the map is different.</>,
   },
+  {
+    address: 'inside', name: 'Go inside', question: 'Something is broken. Where is it, and what does it touch?',
+    attempt: <>Press <b>Coffee bar</b>, the department where one thing stopped. Then press <b>Stores</b>, at the edge of that map.</>,
+    look: <>The number on a box counts its open faults, and the list beside the map follows what is open. The path above the map leads back out, and one <b>Back</b> undoes one press.</>,
+  },
 ] as const satisfies readonly Step[];
 
 export const stepAt = (hash: string): (typeof steps)[number] => steps.find(({ address }) => hash === `#${address}`) ?? steps[0];

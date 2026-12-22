@@ -27,8 +27,8 @@ function lookOf(state: SessionViewState, frame: Parameters<typeof networkSelecte
   };
 }
 
-export function OwnMap({ cafe, state, plan, draw, title, say }: {
-  readonly cafe: Cafe; readonly state: SessionViewState; readonly plan: Plan; readonly draw: () => Drawing; readonly title: string; readonly say: (said: Said | undefined) => void;
+export function OwnMap({ cafe, state, plan, draw, title, asked, say }: {
+  readonly cafe: Cafe; readonly state: SessionViewState; readonly plan: Plan; readonly draw: () => Drawing; readonly title: string; readonly asked: string | undefined; readonly say: (said: Said | undefined) => void;
 }) {
   const parent = useRef<HTMLDivElement>(null);
   const mounted = useRef<{ readonly drawing: Drawing; readonly surface: NetworkSurface }>();
@@ -78,7 +78,12 @@ export function OwnMap({ cafe, state, plan, draw, title, say }: {
   const spot = useRef<HTMLSpanElement>(null);
   useEffect(() => { if (at) spot.current!.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [at]);
 
-  return <div className="map" ref={parent} style={{ width: plan.width }}>
-    {at && <span ref={spot} data-here className="spot" style={{ left: at.x, top: at.y, width: plan.box.width, height: plan.box.height }} />}
+  const over = ({ x, y }: { readonly x: number; readonly y: number }) => ({ left: x, top: y, width: plan.box.width, height: plan.box.height });
+  const question = plan.picture.nodes.find(({ key }) => key === asked);
+  return <div className="room">
+    <div className="map" ref={parent} style={{ width: plan.width }}>
+      {question && <span data-asked className="spot" style={over(question)} />}
+      {at && <span ref={spot} data-here className="spot" style={over(at)} />}
+    </div>
   </div>;
 }
