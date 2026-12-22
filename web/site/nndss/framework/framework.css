@@ -1,6 +1,7 @@
+/* One window for the bars and the dashboard. Where that leaves it less than 640px, the page scrolls. */
 .cdc-workspace {
   height:100vh; height:calc(100dvh - var(--brand-bar, 0px)); display:grid;
-  grid-template: auto minmax(0,1fr) / minmax(0,1fr);
+  grid-template: auto minmax(640px,1fr) / minmax(0,1fr);
   color:var(--vzf-ink); background:var(--vzf-paper);
 }
 .cdc-workspace > .vzf-cockpit-root { height:100%; min-height:0; min-width:0 }
