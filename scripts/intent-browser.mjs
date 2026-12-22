@@ -62,21 +62,31 @@ async function oneCategory(page) {
   await button(ui, 'Trend').click();
 }
 
-/** A large window shows the whole dashboard. In a low one the page scrolls, and the map stays large enough to read. */
+/** A large window shows the whole dashboard. In a low one the page scrolls, and the map stays large enough to read, also with large text. */
 async function room(page) {
   const { width, height } = page.viewportSize();
   const state = page.locator('[data-region="Texas"]');
+  const mapIsLarge = async when => {
+    const map = await page.locator('[data-region]').evaluateAll(marks => {
+      const boxes = marks.map(mark => mark.getBoundingClientRect());
+      return Math.max(...boxes.map(box => box.right)) - Math.min(...boxes.map(box => box.left));
+    });
+    assert.ok(map > 200, `The map is ${map}px wide ${when}`);
+  };
   await state.waitFor();
   if (width === desktop.width) assert.equal(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), 0, 'The dashboard is higher than a large window');
   await page.setViewportSize({ width, height: 640 });
   await page.reload();
   await state.waitFor();
-  const map = await page.locator('[data-region]').evaluateAll(marks => {
-    const boxes = marks.map(mark => mark.getBoundingClientRect());
-    return Math.max(...boxes.map(box => box.right)) - Math.min(...boxes.map(box => box.left));
+  await mapIsLarge('in a low window');
+  await page.evaluate(() => { // each text twice as large, as for a person who needs that
+    const sizes = [...document.querySelectorAll('html, body *')].map(node => [node, parseFloat(getComputedStyle(node).fontSize)]);
+    for (const [node, size] of sizes) node.style.fontSize = 2 * size + 'px';
   });
-  assert.ok(map > 200, 'The map is ' + map + 'px wide in a low window');
+  await page.waitForTimeout(400); // the chart measures its frame again
+  await mapIsLarge('in a low window with large text');
   await page.setViewportSize({ width, height });
+  await page.reload();
 }
 
 async function cdc(page, width) {
