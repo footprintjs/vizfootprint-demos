@@ -49,6 +49,10 @@ describe('the arrangements', () => {
     const y = new Map(picture.nodes.map((node) => [node.key, node.y]));
     for (const { from, to } of lines) expect(y.get(from)!).toBeLessThan(y.get(to)!);
   });
+  it('grid and clock: few lines run behind a box', () => {
+    expect(planOf(placements.grid, 816, 1).picture.counts.edgesBehindNodes).toBeLessThan(7);
+    expect(planOf(placements.clock, 816, 1).picture.counts.edgesBehindNodes).toBeLessThan(2);
+  });
   it('grid: a row is one department, and says so', () => {
     const { picture, rowNames } = planOf(placements.grid, 760, 1);
     const rows = new Map<string, Set<number>>();

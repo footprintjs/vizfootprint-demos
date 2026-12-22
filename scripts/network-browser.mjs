@@ -142,6 +142,15 @@ try {
       await three.now('Picked: Oven.');
       await pressAt('Oven', { modifiers: ['Alt'] });
       await three.now('Picked: Oven. Oven reaches 5 things.');
+      const fills = await surface.evaluate((drawn, places) => {
+        const pixels = drawn.localName === 'canvas' && drawn.getContext('2d').getImageData(0, 0, drawn.width, drawn.height);
+        return Object.entries(places).map(([name, [x, y]]) => {
+          if (!pixels) return [name, getComputedStyle([...drawn.querySelectorAll('.box')].find((g) => g.textContent === name).querySelector('rect')).fill];
+          const at = 4 * (Math.round((y - 17) * devicePixelRatio) * pixels.width + Math.round((x - 28) * devicePixelRatio));
+          return [name, `rgb(${pixels.data.slice(at, at + 3).join(', ')})`];
+        });
+      }, middles);
+      assert.equal(new Set(fills.map(([, fill]) => fill)).size, 3, 'picked, reached and not reached');
       await surface.focus();
       for (const key of ['Home', 'ArrowRight', 'ArrowRight', 'End', 'Enter', 'ArrowLeft', 'Alt+Enter', 'Delete']) {
         await three.page.keyboard.press(key);
@@ -149,12 +158,7 @@ try {
         await say();
       }
       await three.now('Nothing is picked.');
-      told[tool] = { words, history: (await three.history()).slice(start) };
-      assert(await surface.evaluate((drawn) => {
-        if (drawn.tagName === 'svg') return drawn.querySelectorAll('.box').length === 23 && drawn.querySelectorAll('.line').length === 30;
-        const { data } = drawn.getContext('2d').getImageData(0, 0, drawn.width, drawn.height);
-        return data.some((value) => value);
-      }), 'the tool has painted');
+      told[tool] = { fills, words, history: (await three.history()).slice(start) };
     }
     assert.deepEqual(told.Canvas, told.D3);
     assert(new Set(told.D3.words).size > 4 && told.D3.words.every(Boolean), 'each key says where it is');
@@ -172,11 +176,18 @@ try {
       assert.fail(`the Tab key does not reach ${test}`);
     };
     await tabTo(() => document.activeElement.closest('.map') !== null);
-    await keys.page.keyboard.press('End');
+    // the thing the keyboard is on is brought inside the window, also where the map is wider
+    for (const [key, name] of [['Home', 'Flour'], ['End', 'Lunch tray']]) {
+      await keys.page.keyboard.press(key);
+      await keys.page.waitForFunction((words) => {
+        const box = [...document.querySelectorAll('.box')].find((g) => g.textContent.endsWith(words));
+        const { left, right, top, bottom } = box.querySelector('rect').getBoundingClientRect();
+        const room = document.querySelector('.room').getBoundingClientRect();
+        return left >= room.left && right <= room.right && top >= 0 && bottom <= innerHeight;
+      }, name.replace(' ', ''));
+    }
     await keys.page.keyboard.press('Enter');
     await keys.now('Picked: Lunch tray.');
-    // the thing the keyboard is on is inside the window, also where the map is wider
-    assert(await keys.box('Lunch tray').evaluate((g) => { const { left, right, top, bottom } = g.querySelector('rect').getBoundingClientRect(); return left >= 0 && right <= innerWidth && top >= 0 && bottom <= innerHeight; }), 'the focused box is in the window');
     await tabTo(() => document.activeElement.textContent === 'What leads here');
     await keys.page.keyboard.press('Enter');
     await keys.now('Picked: Lunch tray. 22 things lead to Lunch tray.');
