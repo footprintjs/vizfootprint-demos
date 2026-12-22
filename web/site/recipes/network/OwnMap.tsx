@@ -7,6 +7,11 @@ import { network, type Plan } from './plan';
 import { held, selectionsFor, views, type Cafe } from './session';
 import { columns, ends } from './shop';
 
+/** What was said last, and the step of the history it was said at. */
+export interface Said {
+  readonly words: string;
+  readonly step: SessionViewState['cursor'];
+}
 const IDLE: NetworkSurfaceState = { pointed: undefined, focused: undefined, area: [] };
 
 /** How a mark stands, as the class names both tools paint by. */
@@ -23,7 +28,7 @@ function lookOf(state: SessionViewState, frame: Parameters<typeof networkSelecte
 }
 
 export function OwnMap({ cafe, state, plan, draw, title, say }: {
-  readonly cafe: Cafe; readonly state: SessionViewState; readonly plan: Plan; readonly draw: () => Drawing; readonly title: string; readonly say: (words: string) => void;
+  readonly cafe: Cafe; readonly state: SessionViewState; readonly plan: Plan; readonly draw: () => Drawing; readonly title: string; readonly say: (said: Said | undefined) => void;
 }) {
   const parent = useRef<HTMLDivElement>(null);
   const mounted = useRef<{ readonly drawing: Drawing; readonly surface: NetworkSurface }>();
@@ -34,13 +39,19 @@ export function OwnMap({ cafe, state, plan, draw, title, say }: {
     const drawing = draw();
     parent.current!.append(drawing.element);
     const surface = networkSurface(drawing.element, {
-      label: title, say, onState,
+      label: title, onState,
+      // the words hold for the step they were said at
+      say: (words) => say({ words, step: cafe.view.getState().cursor }),
       // Alt and a press asks the question of the button "What this reaches"
-      act: (gesture, picture) => cafe.act(gesture.kind === 'walk' ? { ...gesture, walk: { derivation: 'downstream' } } : gesture, picture),
+      act: async (gesture, picture) => {
+        const answer = await cafe.act(gesture.kind === 'walk' ? { ...gesture, walk: { derivation: 'downstream' } } : gesture, picture);
+        await cafe.view.refresh(); // what became of it is said after this
+        return answer;
+      },
       sink: undefined, // no assistant reads this page
     });
     mounted.current = { drawing, surface };
-    return () => { surface.dispose(); drawing.element.remove(); };
+    return () => { surface.dispose(); drawing.element.remove(); say(undefined); };
   }, [cafe, draw, title, say]);
 
   // a canvas keeps the colours it was painted with, so it is painted again when the theme changes
@@ -68,6 +79,6 @@ export function OwnMap({ cafe, state, plan, draw, title, say }: {
   useEffect(() => { if (at) spot.current!.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [at]);
 
   return <div className="map" ref={parent} style={{ width: plan.width }}>
-    {at && <span ref={spot} className="spot" style={{ left: at.x, top: at.y, width: plan.box.width, height: plan.box.height }} />}
+    {at && <span ref={spot} data-here className="spot" style={{ left: at.x, top: at.y, width: plan.box.width, height: plan.box.height }} />}
   </div>;
 }

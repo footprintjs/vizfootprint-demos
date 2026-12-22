@@ -27,14 +27,16 @@ function Box({ mark: { node, shape, state }, text, rowName }: { readonly mark: N
   </g>;
 }
 function Line({ mark: { path, arrow, state } }: { readonly mark: NetworkEdgeMark }) {
-  return <g ref={useInView(state.focused)} className={`line ${look(state)}`}>
+  return <g {...useInView(state.focused)} className={`line ${look(state)}`}>
     <path d={path} />
     <polygon points={arrow!.map(({ x, y }) => `${x},${y}`).join(' ')} />
   </g>;
 }
 const drawLine = (mark: NetworkEdgeMark) => <Line mark={mark} />;
 
-export function ChartMap({ cafe, state, plan, title }: { readonly cafe: Cafe; readonly state: SessionViewState; readonly plan: Plan; readonly title: string }) {
+export function ChartMap({ cafe, state, plan, title, note }: {
+  readonly cafe: Cafe; readonly state: SessionViewState; readonly plan: Plan; readonly title: string; readonly note: (words: string) => void;
+}) {
   const { box, picture, width, height, rowNames } = plan;
   // the chart counts y upward, as a chart does
   const { nodes, edges } = useMemo(() => {
@@ -53,7 +55,11 @@ export function ChartMap({ cafe, state, plan, title }: { readonly cafe: Cafe; re
   }), [box, rowNames]);
   const domain = useMemo(() => ({ x: [0, width], y: [-height, 0] }) as const, [width, height]);
 
-  return <div className="map vzf" style={{ width }}>
+  // what the chart says about its own drawing, for a page whose map is wider than the room
+  const map = useRef<HTMLDivElement>(null);
+  useEffect(() => note(map.current!.querySelector(':scope > svg > text')?.textContent ?? ''));
+
+  return <div className="map vzf" ref={map} style={{ width }}>
     <VizNetwork
       ariaLabel={title} viewId="map" nodes={nodes} edges={edges} keyField={columns.key} width={width} height={height} domain={domain}
       directed ends={{ source: columns.source, target: columns.target, labels: ends }}

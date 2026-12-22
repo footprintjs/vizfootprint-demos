@@ -6,7 +6,7 @@ import 'vizfootprint/ui/styles.css';
 import './style.css';
 import { ChartMap } from './ChartMap';
 import { tools, type ToolName } from './drawings';
-import { OwnMap } from './OwnMap';
+import { OwnMap, type Said } from './OwnMap';
 import { Code, Found, History } from './panels';
 import { placements, type PlacementName } from './places';
 import { planOf } from './plan';
@@ -49,7 +49,8 @@ function Page({ cafe }: { readonly cafe: Cafe }) {
   const [placement, setPlacement] = useState<PlacementName>('layers');
   const [moves, setMoves] = useState(0);
   const [tool, setTool] = useState<ToolName>('d3');
-  const [said, setSaid] = useState('');
+  const [said, setSaid] = useState<Said>();
+  const [note, setNote] = useState('');
   const { room, rem, size } = useRoom();
   const placed = placements[step.address === 'place' ? placement : 'layers'];
   const plan = useMemo(() => size && planOf(placed, size.room, size.em), [size, placed]);
@@ -71,6 +72,7 @@ function Page({ cafe }: { readonly cafe: Cafe }) {
     return act({ kind: 'walk', mark: { node: mark.node }, walk: { derivation } }, plan!.picture);
   };
   const asked = (derivation: Direction) => walk?.derivation === derivation && walk.seed === from;
+  const told = said?.step === state.cursor ? said.words : '';
   const next = steps[steps.indexOf(step) + 1];
   // on a phone the thing in question may stand outside the window on the map
   useEffect(() => {
@@ -78,6 +80,17 @@ function Page({ cafe }: { readonly cafe: Cafe }) {
     const box = room.current!;
     if (at && (at.x - plan!.box.width < box.scrollLeft || at.x + plan!.box.width > box.scrollLeft + box.clientWidth)) box.scrollLeft = at.x - box.clientWidth / 2;
   }, [plan, from, room]);
+  // the bar stands over the end of the window, so what the keyboard is on comes to rest above it, however high it is
+  const bar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const observer = new ResizeObserver(() => {
+      document.documentElement.style.setProperty('--bar', `${bar.current!.offsetHeight}px`);
+      document.querySelector('.map [data-here]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
+    observer.observe(bar.current!);
+    return () => observer.disconnect();
+  }, []);
+  const wide = !!plan && plan.width > size!.room;
   const title = 'What supplies what in the café';
 
   return <main>
@@ -103,17 +116,18 @@ function Page({ cafe }: { readonly cafe: Cafe }) {
         </div>}
         {step.address === 'draw' && <div className="above"><Choice label="Drawn with" from={tools} value={tool} onChange={setTool} /></div>}
 
-        {plan && plan.width > size!.room && <p className="wider">The map is wider than this screen. Move it sideways to see the rest.</p>}
-        {/* the chart of the library says this itself. A drawing of your own says it here */}
-        {step.address === 'draw' && !!plan?.picture.counts.edgesBehindNodes && <p className="wider">Lines that run behind a box: {plan.picture.counts.edgesBehindNodes}.</p>}
-        <div className="room" ref={room}>
+        {wide && <p className="wider">The map is wider than this screen. Move it sideways to see the rest.</p>}
+        {/* the chart of the library counts the lines behind its boxes on the map itself, where a phone may not show it */}
+        {step.address === 'draw' ? !!plan?.picture.counts.edgesBehindNodes && <p className="wider">Lines that run behind a box: {plan.picture.counts.edgesBehindNodes}.</p>
+          : wide && note && <p className="wider">{note}</p>}
+        <div className={wide ? 'room wide' : 'room'} ref={room}>
           {plan && (step.address === 'draw'
             ? <OwnMap cafe={cafe} state={state} plan={plan} draw={tools[tool].draw} title={title} say={setSaid} />
-            : <ChartMap cafe={cafe} state={state} plan={plan} title={title} />)}
+            : <ChartMap cafe={cafe} state={state} plan={plan} title={title} note={setNote} />)}
         </div>
         <span className="rem" ref={rem} />
 
-        <div className="bar">
+        <div className="bar" ref={bar}>
           <p id="now" role="status">{pickWords(picked, pickedLines)}{walk && ` ${walkWords(walk)}`}</p>
           <div className="asks" role="group" aria-label={from ? `Ask about ${from}` : 'Pick one thing to ask about it'}>
             <button disabled={!from} aria-pressed={asked('upstream')} onClick={() => void ask('upstream')}>What leads here</button>
@@ -126,8 +140,8 @@ function Page({ cafe }: { readonly cafe: Cafe }) {
             <button disabled={!state.selections.length} onClick={() => void act({ kind: 'clear' })}>Let go</button>
           </div>
         </div>
-        {step.address === 'draw' && <p id="said"><strong>Read aloud:</strong> <span role="status">{said || 'Go to the map with the Tab key, and move with the arrow keys.'}</span></p>}
-        <p className="keys"><strong>Keys:</strong> Tab to the map, arrow keys to move along the lines, Enter to pick, Alt and Enter (Option on a Mac) for what a thing reaches, Delete to let go.</p>
+        {step.address === 'draw' && <p id="said"><strong>Read aloud:</strong> <span role="status">{told}</span>{!told && 'Go to the map with the Tab key, and move with the arrow keys.'}</p>}
+        <p className="keys"><strong>Keys:</strong> Tab to the map, arrow keys to move along the lines, Enter to pick, Alt and Enter (Option on a Mac) for what a thing reaches, Delete to let go. The library says node for a box and edge for a line.</p>
       </section>
 
       <div className="side">
