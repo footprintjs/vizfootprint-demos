@@ -474,12 +474,12 @@ and the analyst see them.
 The education pages import source files from the VizFootprint repository.
 The gallery also links the library and its UI and Studio workspaces through
 `file:` dependencies. Use Node 22 or 24 and start in a shared parent
-directory. The [tested library commit](https://github.com/footprintjs/vizfootprint/commit/dfdf2a1eb3faa62ca3b5a3e41bf2d7a9922566a5) matches the [Pages workflow](.github/workflows/pages.yml).
+directory. The [tested library commit](https://github.com/footprintjs/vizfootprint/commit/bd0c0bff3156578e29c11ed77429a5f760297ccd) matches the [Pages workflow](.github/workflows/pages.yml).
 
 ```sh
 git clone https://github.com/footprintjs/vizfootprint.git
 git clone https://github.com/footprintjs/vizfootprint-demos.git vizfootprint-demo
-git -C vizfootprint checkout dfdf2a1eb3faa62ca3b5a3e41bf2d7a9922566a5
+git -C vizfootprint checkout bd0c0bff3156578e29c11ed77429a5f760297ccd
 cd vizfootprint && npm ci
 cd ../vizfootprint-demo && npm ci --strict-peer-deps
 npm ci --prefix frameworks --strict-peer-deps --ignore-scripts
