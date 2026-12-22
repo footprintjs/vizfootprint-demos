@@ -29,13 +29,13 @@ try {
     await plot.press('+');
     await readout('Zoomed');
     await step(2);
-    const dates = '2026-03-05T00:00:00.000Z – 2026-03-13T00:00:00.000Z';
+    const dates = '2026-03-05 – 2026-03-13';
     assert((await chart.getAttribute('aria-label')).includes(dates));
     assert((await chart.locator('.vzf-window-words').textContent()).includes(dates));
     const note = await chart.locator('.vzf-window-words').boundingBox();
     assert(note.x >= 0 && note.x + note.width <= width);
     const highest = await dots.evaluateAll(nodes => Math.min(...nodes.map(node => node.getBoundingClientRect().top)));
-    assert(note.y + note.height < highest, 'The wrapped UTC bounds must clear the highest mark');
+    assert(note.y + note.height < highest, 'The words of the window must clear the highest mark');
     assert.notEqual(await dots.first().getAttribute('cx'), before);
     assert.equal(await dots.count(), 34);
     assert.equal(await team.getAttribute('aria-pressed'), 'true');

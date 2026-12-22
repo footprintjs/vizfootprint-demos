@@ -23,7 +23,7 @@ const dashboard = buildDashboard({
 const session = dashboard.createSession({ as: 'user' });
 const view = createSessionView(sessionSource(session), { as: 'user' });
 const ink = (team?: string) => team === 'North' ? '#006e68' : '#974795';
-// Leave space for the UTC window note even when it wraps on a narrow phone.
+// Leave space for the words of the window even when they wrap on a narrow phone.
 const domain = { y: [0, 24] } as const;
 
 function Calendar() {
