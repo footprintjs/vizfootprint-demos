@@ -210,8 +210,9 @@ try {
       await three.page.keyboard.press('Home');
       if (!marks) marks = await surface.evaluate((drawn) => {
         const [path, polygon, ring] = ['.line.chosen path', '.line.chosen polygon', '.box.focused rect'].map((one) => drawn.querySelector(one));
-        const half = path.getPointAtLength(path.getTotalLength() / 2), points = [...polygon.points], [x, y] = ring.parentNode.getAttribute('transform').match(/[-\d.]+/g).map(Number);
-        return { line: [half.x, half.y], arrow: [points.reduce((sum, p) => sum + p.x, 0) / points.length, points.reduce((sum, p) => sum + p.y, 0) / points.length], ring: [x - ring.width.baseVal.value / 2 - 4, y] };
+        const half = path.getPointAtLength(path.getTotalLength() / 2), [tip, wing, other] = polygon.points, [x, y] = ring.parentNode.getAttribute('transform').match(/[-\d.]+/g).map(Number);
+        // the point of the arrow head is near one wing, beside the line
+        return { line: [half.x, half.y], arrow: ['x', 'y'].map((way) => .25 * tip[way] + .6 * wing[way] + .15 * other[way]), ring: [x - ring.width.baseVal.value / 2 - 4, y] };
       });
       const light = await painted();
       assert.equal(new Set(light.fills).size, 3, 'picked, reached and not reached');
@@ -221,7 +222,7 @@ try {
       const dark = await painted();
       assert.notDeepEqual(dark, light);
       await three.page.emulateMedia({ colorScheme: 'light' });
-      for (const key of ['Home', 'ArrowRight', 'ArrowRight', 'End', 'Enter', 'ArrowLeft', 'Alt+Enter', 'Delete']) {
+      for (const key of ['Home', 'ArrowRight', 'ArrowRight', 'End', 'Enter', 'Alt+Enter', 'ArrowLeft', 'Alt+Enter', 'Delete']) {
         await three.page.keyboard.press(key);
         await three.page.waitForTimeout(150);
         await say();
@@ -255,7 +256,7 @@ try {
     }
     assert.deepEqual(told.Canvas, told.D3);
     assert(new Set(told.D3.words).size > 4 && told.D3.words.every(Boolean), 'each key says where it is');
-    assert.equal(told.D3.history.length, 9);
+    assert.equal(told.D3.history.length, 10);
     await three.fits();
     await three.page.close();
 
@@ -272,6 +273,13 @@ try {
     // Arrow Down goes from box to box. Each comes to rest whole in the room of the map, above the bar
     const here = keys.page.locator('.box[data-here]'), boxed = '.box[data-here] rect:not(.vzf-net-ring)';
     await keys.page.keyboard.press('Home');
+    await keys.seen(boxed);
+    // a window of another size is a new map, and the keyboard's box stays in view, not the picked one
+    for (const wider of [12, 0]) {
+      await keys.page.setViewportSize({ ...viewport, width: viewport.width + wider });
+      await keys.page.waitForTimeout(150);
+      await keys.seen(boxed);
+    }
     for (let i = 0; i < 23; i++) {
       await keys.seen(boxed);
       if (await here.filter({ hasText: 'Waterfilter' }).count()) {
