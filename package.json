@@ -48,6 +48,8 @@
     "selection:check": "node scripts/selection-browser.mjs",
     "accessible:page": "tsc --noEmit -p web/tsconfig.json && vite build --config web/recipes.vite.config.ts --mode accessible",
     "accessible:check": "node scripts/accessible-browser.mjs",
+    "network:page": "tsc --noEmit -p web/tsconfig.json && vite build --config web/recipes.vite.config.ts --mode network",
+    "network:check": "node scripts/network-browser.mjs",
     "ranges:page": "tsc --noEmit -p web/tsconfig.json && vite build --config web/recipes.vite.config.ts --mode ranges",
     "ranges:check": "node scripts/ranges-browser.mjs",
     "catalog:page": "tsc --noEmit -p web/tsconfig.json && vite build --config web/recipes.vite.config.ts --mode catalog",

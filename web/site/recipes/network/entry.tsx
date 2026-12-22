@@ -104,6 +104,8 @@ function Page({ cafe }: { readonly cafe: Cafe }) {
         {step.address === 'draw' && <div className="above"><Choice label="Drawn with" from={tools} value={tool} onChange={setTool} /></div>}
 
         {plan && plan.width > size!.room && <p className="wider">The map is wider than this screen. Move it sideways to see the rest.</p>}
+        {/* the chart of the library says this itself. A drawing of your own says it here */}
+        {step.address === 'draw' && !!plan?.picture.counts.edgesBehindNodes && <p className="wider">Lines that run behind a box: {plan.picture.counts.edgesBehindNodes}.</p>}
         <div className="room" ref={room}>
           {plan && (step.address === 'draw'
             ? <OwnMap cafe={cafe} state={state} plan={plan} draw={tools[tool].draw} title={title} say={setSaid} />

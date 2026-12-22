@@ -52,11 +52,11 @@ export async function openCafe() {
   const voice = (address: string) => (emission: ChartEmission) => {
     sent.push({ address, emission });
     if (sent.length > 1) return;
-    queueMicrotask(() => {
+    queueMicrotask(async () => {
       const all = sent;
       sent = [];
-      if (all.length > 1) void act({ kind: 'clear' });
-      else void view.emit(address, emission);
+      if (all.length > 1 && all.every((one) => one.emission.rawValue === null)) void act({ kind: 'clear' });
+      else for (const one of all) await view.emit(one.address, one.emission);
     });
   };
   return { view, act, voice: { things: voice(views.nodes), lines: voice(views.edges) } };
