@@ -85,6 +85,14 @@ async function goInside(where, viewport) {
   const inCoffee = () => is('Open: Coffee bar.', '2 open faults: Coffee bar', [noSteam, handle], coffee);
   const inStores = () => is('Open: Stores.', '2 open faults: Stores', [slowly, door], stores);
   const before = [opening, 'What Water filter reaches by you'];
+  const legend = page.locator('.vzf-legend'), kind = legend.getByRole('button');
+  /** How many lines are drawn as the legend shows a pipe, as it shows what is carried, and as two thin ones for both. */
+  const drawn = async () => {
+    const [pipe, hand] = await kind.locator('line').evaluateAll((shown) => shown.map((one) => getComputedStyle(one).strokeDasharray));
+    const looks = await page.locator('.vzf-net-links .vzf-net-edge').evaluateAll((edges) => edges.map((edge) => (edge.querySelector('.vzf-net-gap') ? 'both' : getComputedStyle(edge.querySelector('path')).strokeDasharray)));
+    const count = (look) => looks.filter((one) => one === look).length;
+    return { pipe: count(pipe), hand: count(hand), both: count('both') };
+  };
 
   // by pointer: in, across, one thing, a kind of line, back in time by one each, and out by the path
   await outside();
@@ -92,19 +100,17 @@ async function goInside(where, viewport) {
   assert.deepEqual(await page.locator('[data-node]').evaluateAll((drawn) => Object.fromEntries(drawn.map((box) => [box.dataset.node, [box.querySelector('.vzf-net-box-badge').textContent, box.querySelector('.vzf-net-box-status').textContent]]))), {
     Deliveries: ['0', 'works'], Stores: ['2', 'needs care'], Bakery: ['1', 'needs care'], Kitchen: ['0', 'works'], 'Coffee bar': ['2', 'one stopped'], Counter: ['1', 'needs care'],
   });
+  assert.deepEqual(await drawn(), { pipe: 0, hand: 6, both: 2 });
+  assert.deepEqual(await legend.locator('text').allTextContents(), ['By pipe', 'Carried by hand', 'several kinds']);
+  assert.deepEqual(await kind.locator('text').allTextContents(), ['By pipe', 'Carried by hand']);
   await node('Coffee bar').click();
   await inCoffee();
   await node('Stores').click();
   await inStores();
   await node('Cold room').click();
   await is('Open: Stores. Picked: Cold room.', '1 open fault: Cold room', [door], stores);
-  // the kinds have looks of their own, and a press on the legend picks one. The faults stay
-  const kind = page.locator('.vzf-legend [role=button]'), dash = (drawn) => getComputedStyle(drawn).strokeDasharray;
-  assert.deepEqual(await kind.locator('text').allTextContents(), ['By pipe', 'Carried by hand']);
-  const looks = await kind.locator('line').evaluateAll((drawn) => drawn.map((one) => getComputedStyle(one).strokeDasharray));
-  assert.equal(new Set([...looks, 'none']).size, 3, 'neither kind looks like the line that stands for both');
-  const kinds = () => page.locator('.vzf-net-links path').evaluateAll((drawn, dashes) => drawn.filter((one) => one.closest('.vzf-net-edge') && !one.closest('.vzf-net-ring')).map((one) => dashes.indexOf(getComputedStyle(one).strokeDasharray)).sort(), looks);
-  assert.deepEqual(await kinds(), [0, 0, 1, 1, 1, 1, 1, 1, 1]);
+  // a press on the legend picks the lines of one kind. The faults stay
+  assert.deepEqual(await drawn(), { pipe: 2, hand: 7, both: 0 });
   await kind.filter({ hasText: 'By pipe' }).click();
   await is('Open: Stores. Picked: Cold room. Lines picked: By pipe.', '1 open fault: Cold room', [door], stores);
   assert.equal(await kind.filter({ hasText: 'By pipe' }).getAttribute('aria-pressed'), 'true');

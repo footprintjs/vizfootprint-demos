@@ -145,7 +145,7 @@ function Page({ cafe }: { readonly cafe: Cafe }) {
           </div>
         </div>
         {step.address === 'draw' && <p id="said"><strong>Read aloud:</strong> <span role="status">{told}</span>{!told && 'Go to the map with the Tab key, and move with the arrow keys.'}</p>}
-        {goesInside && <p className="keys">An unbroken line stands for lines of both kinds. Only what you press is remembered, as a step in the history. Where the boxes stand is not: the chart finds the places again from the same rows. What you press in steps 1 to 3 is in the same history, and changes nothing on this map.</p>}
+        {goesInside && <p className="keys">Only what you press is remembered, as a step in the history. Where the boxes stand is not: the chart finds the places again from the same rows. What you press in steps 1 to 3 is in the same history, and changes nothing on this map.</p>}
         <p className="keys"><strong>Keys:</strong> Tab to the map, arrow keys to move along the lines, {goesInside
           ? 'Enter to open a department or to pick a thing, Alt and Up (Option on a Mac) for the map above, Delete to let go.'
           : 'Enter to pick, Alt and Enter (Option on a Mac) for what a thing reaches, Delete to let go.'} The library says node for a box and edge for a line.</p>

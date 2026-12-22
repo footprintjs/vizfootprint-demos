@@ -17,8 +17,7 @@ export function InsideMap({ cafe, state, maps, width, height, em, title }: {
   const node = useMemo((): NetworkNodeSlot => ({ ...boxNode({ width: 185 * em }), words: ({ row }) => boxWords(row as Cafe['places'][number]) }), [em]);
   const nodes = useMemo(() => cafe.places.map((row) => ({ id: row.place, x: 0, y: 0, row })), [cafe]);
   const kinds = useMemo(() => edgeKinds({
-    // no kind takes the unbroken line: the chart draws it where one line stands for both kinds
-    field: 'how', looks: { pipe: { label: ways.pipe, line: 'dash-dot' }, hand: { label: ways.hand, line: 'dotted', light: true } }, emit: (emission) => cafe.view.emit(inside.edges, emission),
+    field: 'how', looks: { pipe: { label: ways.pipe }, hand: { label: ways.hand, light: true } }, emit: (emission) => cafe.view.emit(inside.edges, emission),
   }), [cafe]);
   // the chart moves its own frame for the keyboard, so the page only has to show the whole of that frame
   const [here, setHere] = useState(false);

@@ -82,8 +82,6 @@ footer { margin-top: 1.5rem; }
 .line.focused polygon { fill: var(--ring); }
 /* the chart moves its map in a frame. Here the frame is as high as the map, and moves sideways only */
 .map:not(.inside) .vzf-net-scroll { min-height: max-content; overflow-y: hidden; }
-/* the chart puts its notes 11 pixels apart at any size of text */
-.map .vzf-net-notes:has(text + text) text { font-size: 11px; }
 /* the ring of the library's chart, and the same one around the boxes D3 drew */
 .map .vzf-net-ring { stroke: var(--ring); stroke-width: 3; }
 .box.focused rect { stroke: var(--ring); stroke-width: 4; stroke-dasharray: none; }
