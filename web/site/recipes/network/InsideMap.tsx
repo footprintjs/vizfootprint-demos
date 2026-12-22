@@ -20,11 +20,11 @@ export function InsideMap({ cafe, state, maps, width, height, em, title }: {
     // no kind takes the unbroken line: the chart draws it where one line stands for both kinds
     field: 'how', looks: { pipe: { label: ways.pipe, line: 'dash-dot' }, hand: { label: ways.hand, line: 'dotted', light: true } }, emit: (emission) => cafe.view.emit(inside.edges, emission),
   }), [cafe]);
-  // the chart moves its own frame for the keyboard, so the page only has to show the whole of it
+  // the chart moves its own frame for the keyboard, so the page only has to show the whole of that frame
   const [here, setHere] = useState(false);
   useEffect(() => { showKeyboard(); }, [here, height]);
 
-  return <div className="map inside" data-here={here || undefined} onFocus={({ target }) => setHere(target.matches(':focus-visible'))} onBlur={() => setHere(false)}>
+  return <div className="map inside" data-here={here || undefined} onKeyUp={() => { setHere(true); showKeyboard(); }} onPointerDown={() => setHere(false)} onBlur={() => setHere(false)}>
     <VizTheme tokens={{ typography: { scale: String(1.2 * em) } }}>
       <VizNetwork
         ariaLabel={title} viewId="inside" nodes={nodes} edges={edges} keyField="place" maps={maps} layout={autoLayout(layered)} width={width} height={height}

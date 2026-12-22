@@ -191,6 +191,14 @@ async function goInside(where, viewport) {
   await key('Space');
   await faultsAre('Open: Stores.', '2 open faults: Stores', [slowly, door]);
   assert.deepEqual(await keys.history(), [opening, 'Opened Bakery by you', 'Opened Stores by you', 'Picked Water filter by you', 'Opened Stores by you', 'Went to all departments by you', 'Picked the lines “By pipe” by you']);
+  // from a press to the keys: the page has moved on since, and the first key brings the map back
+  await key('Alt+ArrowUp');
+  await keys.page.locator('[data-node="Coffee bar"]').click();
+  await keys.now('Open: Coffee bar.');
+  await keys.page.evaluate(() => scrollTo(0, scrollY + document.querySelector('.map').getBoundingClientRect().bottom - 200));
+  assert(await keys.page.locator('.vzf-net-scroll').evaluate((frame) => frame.getBoundingClientRect().top < 0), 'the top of the map has left the window');
+  await key('Home');
+  await keys.seen(ringed);
   await keys.fits();
   await keys.page.close();
 }
