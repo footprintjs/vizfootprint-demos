@@ -1,0 +1,73 @@
+/** A drawing of your own. The library finds what was pressed, moves with the keys and says the words. The tool only paints. */
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { SessionViewState } from 'vizfootprint/ui';
+import { networkSelected, networkSurface, type NetworkSurface, type NetworkSurfaceState } from 'vizfootprint/ui/binding';
+import type { Drawing } from './drawings/contract';
+import { network, type Plan } from './plan';
+import { held, selectionsFor, views, type Cafe } from './session';
+import { columns, ends } from './shop';
+
+const IDLE: NetworkSurfaceState = { pointed: undefined, focused: undefined, area: [] };
+
+/** How a mark stands, as the class names both tools paint by. */
+function lookOf(state: SessionViewState, frame: Parameters<typeof networkSelected>[0], { pointed, focused }: NetworkSurfaceState) {
+  const selected = networkSelected(frame);
+  const { walk } = held(state.selections, views.edges);
+  return (mark: Parameters<typeof selected>[0]) => {
+    const at = 'edge' in mark ? { edge: mark.edge } : { node: mark.node };
+    const is = (other: typeof focused) => !!other && ('edge' in at ? 'edge' in other && other.edge === at.edge : 'node' in other && other.node === at.node);
+    const reached = 'node' in at && walk?.ids.includes(String(mark.key));
+    const stands = selected(mark) ? 'chosen' : reached ? 'reached' : walk ? 'faded' : '';
+    return [stands, is(pointed) && 'pointed', is(focused) && 'focused'].filter(Boolean).join(' ');
+  };
+}
+
+export function OwnMap({ cafe, state, plan, draw, title, say }: {
+  readonly cafe: Cafe; readonly state: SessionViewState; readonly plan: Plan; readonly draw: () => Drawing; readonly title: string; readonly say: (words: string) => void;
+}) {
+  const parent = useRef<HTMLDivElement>(null);
+  const mounted = useRef<{ readonly drawing: Drawing; readonly surface: NetworkSurface }>();
+  const [marks, onState] = useState(IDLE);
+  const [, repaint] = useState(0);
+
+  useLayoutEffect(() => {
+    const drawing = draw();
+    parent.current!.append(drawing.element);
+    const surface = networkSurface(drawing.element, {
+      label: title, say, onState,
+      // Alt and a press asks the question of the button "What this reaches"
+      act: (gesture, picture) => cafe.act(gesture.kind === 'walk' ? { ...gesture, walk: { derivation: 'downstream' } } : gesture, picture),
+      sink: undefined, // no assistant reads this page
+    });
+    mounted.current = { drawing, surface };
+    return () => { surface.dispose(); drawing.element.remove(); };
+  }, [cafe, draw, title, say]);
+
+  // a canvas keeps the colours it was painted with, so it is painted again when the theme changes
+  useEffect(() => {
+    const stop = new AbortController();
+    for (const query of ['(prefers-color-scheme: dark)', '(forced-colors: active)']) {
+      matchMedia(query).addEventListener('change', () => repaint((n) => n + 1), { signal: stop.signal });
+    }
+    return () => stop.abort();
+  }, []);
+
+  useLayoutEffect(() => {
+    const { drawing, surface } = mounted.current!;
+    const frame = { network, picture: plan.picture, columns, labels: ends, title, ...selectionsFor(state) };
+    drawing.paint({ picture: plan.picture, width: plan.width, height: plan.height, box: plan.box, look: lookOf(state, frame, marks) });
+    surface.show(frame);
+  });
+
+  // the map may be wider than a phone: bring the mark the keyboard is on into view
+  const { focused } = marks;
+  const at = focused && ('node' in focused
+    ? plan.picture.nodes.find(({ node }) => node === focused.node)
+    : plan.picture.edges.find(({ edge }) => edge === focused.edge)?.middle);
+  const spot = useRef<HTMLSpanElement>(null);
+  useEffect(() => { if (at) spot.current!.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [at]);
+
+  return <div className="map" ref={parent} style={{ width: plan.width }}>
+    {at && <span ref={spot} className="spot" style={{ left: at.x, top: at.y, width: plan.box.width, height: plan.box.height }} />}
+  </div>;
+}
