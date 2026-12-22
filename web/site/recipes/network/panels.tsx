@@ -36,7 +36,8 @@ export function History({ cafe: { view }, state }: { readonly cafe: Cafe; readon
     </ol>
     {state.viewingPast && <p>You are at an earlier step. Press something on the map, and a new path starts here. The later steps are kept.</p>}
     {others.length > 0 && <p>{others.length === 1 ? 'Another path is kept.' : `${others.length} other paths are kept.`}{' '}
-      {others.map(({ name }) => <button key={name} onClick={() => void view.switchPath(name)}>Go to {name}</button>)}
+      {others.map(({ name }) => <button key={name} onClick={() => void view.switchPath(name)}>Go to {name}</button>)}{' '}
+      The path “main” is the first one. Another path has the name of the press that began it.
     </p>}
   </section>;
 }

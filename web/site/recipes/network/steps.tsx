@@ -22,8 +22,8 @@ export const steps = [
   },
   {
     address: 'draw', name: 'Draw it yourself', question: 'Can I draw it with the tool I know?',
-    attempt: <>Press a thing, switch from <b>D3</b> to <b>Canvas</b>, and press it again.</>,
-    look: <>Both drawings take the same presses and keys, say the same words and write to the same history. Only the code beside the map is different.</>,
+    attempt: <>Press a thing, switch from <b>D3</b> to <b>Canvas</b>, and press another. A second press on the same thing lets it go.</>,
+    look: <>Both drawings take the same presses and write to the same history. Move with the arrow keys, and both say the same words. Only the code beside the map is different.</>,
   },
 ] as const satisfies readonly Step[];
 
