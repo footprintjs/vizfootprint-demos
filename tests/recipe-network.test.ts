@@ -26,8 +26,8 @@ describe('the arrangements', () => {
   const all = (Object.keys(placements) as PlacementName[]).flatMap((name) => Object.entries(boxes).map(([where, [room, em]]) => [name, where, room, em] as const));
   /** The places of a layout for the boxes the page uses, as the chart asks for them. */
   const placesOf = (name: PlacementName, room: number, em: number) => {
-    const { layout, rowOf } = placements[name], box = boxOf(room, em, rowOf ? 1 : 0);
-    return { box, ...planOf(layout, box) };
+    const { layout, rowOf } = placements[name];
+    return planOf(layout, boxOf(room, em, rowOf ? 1 : 0));
   };
 
   it.each(all)('%s, %s: every box is whole and apart from the others', (name, _where, room, em) => {
