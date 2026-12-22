@@ -1,4 +1,4 @@
-// Walk the three steps of the café network by pointer and by keys, on a desk and on a phone.
+// Walk the four steps of the café network by pointer and by keys, on a desk and on a phone.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
@@ -29,15 +29,15 @@ async function open(address, { font = 16, ...options }) {
     page, at, now, press, box, fits,
     question: (text) => page.getByRole('heading', { level: 1, name: text }).waitFor(),
     history: async () => (await steps.allTextContents()).map((text) => text.replace(/^\d+ /, '')),
-    marked: (look) => page.locator(`.box.${look}`).evaluateAll((all) => all.map((g) => [...g.querySelectorAll('text:not(.row-name)')].map((t) => t.textContent).join(' ')).sort()),
+    marked: (look) => page.locator(`.box.${look}`).evaluateAll((all) => all.map((g) => [...g.querySelectorAll('text:not(.row)')].map((t) => t.textContent).join(' ')).sort()),
     code: async () => page.locator('pre').textContent(),
     lit: () => page.locator('.line.chosen').count(),
     pressed: () => page.locator('.asks [aria-pressed=true]').allTextContents(),
     shown: (text) => page.getByText(text).isVisible(),
     /** What the keyboard is on comes to rest whole in the part of the map that shows, with its ring, and above the bar. */
     seen: (mark) => page.waitForFunction((one) => {
-      const [box, room, bar] = [one, '.room', '.bar'].map((each) => document.querySelector(each).getBoundingClientRect());
-      return box.left - 4 >= room.left && box.right + 4 <= room.right && box.top >= 4 && box.bottom + 4 <= bar.top;
+      const [box, room, bar] = [one, '.room, .vzf-net-scroll', '.bar'].map((each) => document.querySelector(each).getBoundingClientRect());
+      return box.left - 4 >= room.left && box.right + 4 <= room.right && box.top >= 4 && box.bottom + 4 <= Math.min(bar.top, innerHeight);
     }, mark).catch(async (error) => { throw new Error(`${await page.locator(mark).textContent()} is not whole in view`, { cause: error }); }),
   };
 }
@@ -49,8 +49,8 @@ const eleven = ['Bread shelf', 'Cake bench', 'Cake stand', 'Coffee machine', 'Do
 async function emptySpot(page) {
   return page.locator('.map').evaluate((map) => {
     map.scrollIntoView({ block: 'start' });
-    const { left, top, right, bottom } = map.getBoundingClientRect(), room = map.parentElement.getBoundingClientRect();
-    const surface = map.querySelector('svg, canvas');
+    const { left, top, right, bottom } = map.getBoundingClientRect(), room = map.querySelector('.vzf-net-scroll').getBoundingClientRect();
+    const surface = map.querySelector('.vzf-net-picture');
     for (let y = Math.max(top, 0) + 4; y < Math.min(bottom, innerHeight); y += 6) for (let x = Math.max(left, room.left) + 4; x < Math.min(right, room.right); x += 6) {
       // nothing of the picture for a good way around
       const clear = [[0, 0], [16, 0], [-16, 0], [0, 16], [0, -16], [11, 11], [-11, 11], [11, -11], [-11, -11]]
@@ -61,6 +61,165 @@ async function emptySpot(page) {
   });
 }
 
+const all = ['No steam', 'The handle is loose', 'The water runs slowly', 'The door does not close', 'Too hot at the back', 'One bulb is out'];
+const [noSteam, handle, slowly, door, tooHot] = all;
+const departments = ['Bakery', 'Coffee bar', 'Counter', 'Deliveries', 'Kitchen', 'Stores'];
+
+async function goInside(where, viewport) {
+  const four = await open('#draw', { viewport }), { page } = four;
+  // a visitor who comes with a walk on the map meets the departments all the same
+  await four.press('What this reaches');
+  await page.getByRole('link', { name: '4 Go inside' }).click();
+  await four.question('Something is broken. Where is it, and what does it touch?');
+  const frame = page.locator('.vzf-net-scroll'), node = (name) => page.locator(`[data-node="${name}"]`);
+  /** What is open, what the list says, and which boxes stand on the map. */
+  const is = async (now, title, listed, boxes) => {
+    await four.now(now);
+    await page.getByRole('heading', { level: 2, name: title, exact: true }).waitFor();
+    assert.deepEqual(await page.locator('.faults b').allTextContents(), listed);
+    assert.deepEqual((await page.locator('[data-node]').evaluateAll((drawn) => drawn.map((box) => box.dataset.node))).sort(), [...boxes].sort());
+    assert.deepEqual((await page.locator('.vzf-net-box-name').allTextContents()).sort(), [...boxes].sort(), 'every name is whole');
+  };
+  const outside = () => is('All departments.', '6 open faults', all, departments);
+  const coffee = ['Bean grinder', 'Coffee machine', 'Counter', 'Milk jugs', 'Stores', 'Tea urn'], stores = ['Bakery', 'Coffee bar', 'Cold room', 'Deliveries', 'Dry store', 'Kitchen', 'Water filter'];
+  const inCoffee = () => is('Open: Coffee bar.', '2 open faults: Coffee bar', [noSteam, handle], coffee);
+  const inStores = () => is('Open: Stores.', '2 open faults: Stores', [slowly, door], stores);
+  const before = [opening, 'What Water filter reaches by you'];
+  const legend = page.locator('.vzf-legend'), kind = legend.getByRole('button');
+  /** How many lines are drawn as the legend shows a pipe, as it shows what is carried, and as two thin ones for both. */
+  const drawn = async () => {
+    const [pipe, hand] = await kind.locator('line').evaluateAll((shown) => shown.map((one) => getComputedStyle(one).strokeDasharray));
+    const looks = await page.locator('.vzf-net-links .vzf-net-edge').evaluateAll((edges) => edges.map((edge) => (edge.querySelector('.vzf-net-gap') ? 'both' : getComputedStyle(edge.querySelector('path')).strokeDasharray)));
+    const count = (look) => looks.filter((one) => one === look).length;
+    return { pipe: count(pipe), hand: count(hand), both: count('both') };
+  };
+  const left = page.getByText('You went back and then did something else.');
+
+  // by pointer: in, across, one thing, a kind of line, back in time by one each, and out by the path
+  await outside();
+  assert.deepEqual(await four.history(), before);
+  assert.deepEqual(await page.locator('[data-node]').evaluateAll((drawn) => Object.fromEntries(drawn.map((box) => [box.dataset.node, [box.querySelector('.vzf-net-box-badge').textContent, box.querySelector('.vzf-net-box-status').textContent]]))), {
+    Deliveries: ['0', 'works'], Stores: ['2', 'needs care'], Bakery: ['1', 'needs care'], Kitchen: ['0', 'works'], 'Coffee bar': ['2', 'one stopped'], Counter: ['1', 'needs care'],
+  });
+  assert.deepEqual(await drawn(), { pipe: 0, hand: 6, both: 2 });
+  assert.deepEqual(await legend.locator('text').allTextContents(), ['By pipe', 'Carried by hand', 'several kinds']);
+  assert.deepEqual(await kind.locator('text').allTextContents(), ['By pipe', 'Carried by hand']);
+  await node('Coffee bar').click();
+  await inCoffee();
+  await node('Stores').click();
+  await inStores();
+  await node('Cold room').click();
+  await is('Open: Stores. Picked: Cold room.', '1 open fault: Cold room', [door], stores);
+  // a press on the legend picks the lines of one kind. The faults stay
+  assert.deepEqual(await drawn(), { pipe: 2, hand: 7, both: 0 });
+  await kind.filter({ hasText: 'By pipe' }).click();
+  await is('Open: Stores. Picked: Cold room. Lines picked: By pipe.', '1 open fault: Cold room', [door], stores);
+  assert.equal(await kind.filter({ hasText: 'By pipe' }).getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('.vzf-net-links .vzf-selected').count(), 2);
+  const pressed = [...before, 'Opened Coffee bar by you', 'Opened Stores by you', 'Picked Cold room by you', 'Picked the lines “By pipe” by you'];
+  assert.deepEqual(await four.history(), pressed);
+  await four.press('← Back');
+  await is('Open: Stores. Picked: Cold room.', '1 open fault: Cold room', [door], stores);
+  await four.press('← Back');
+  await inStores();
+  await four.press('← Back');
+  await inCoffee();
+  await four.at('Step 3 of 6');
+  // the steps ahead still stand in the list, so nothing is said of a path that was left
+  assert.equal(await left.count(), 0);
+  await four.press('← Back');
+  await outside();
+  for (let i = 0; i < 2; i++) await four.press('Forward →');
+  await inStores();
+  assert.deepEqual(await four.history(), pressed);
+  const path = page.getByRole('navigation', { name: 'Breadcrumb' });
+  assert.deepEqual(await path.getByRole('listitem').allTextContents(), ['All', 'Stores']);
+  await path.getByRole('button', { name: 'All' }).click();
+  await outside();
+  // a press from an earlier step leaves the later ones on a path of their own, named by its last step
+  assert.deepEqual(await four.history(), [...pressed.slice(0, 4), 'Went to all departments by you']);
+  assert.equal(await left.count(), 1);
+  await four.press('Return to “Picked the lines “By pipe””');
+  await is('Open: Stores. Picked: Cold room. Lines picked: By pipe.', '1 open fault: Cold room', [door], stores);
+  // the walk of the steps before is still theirs
+  assert.deepEqual(await page.getByRole('heading', { name: /reaches/ }).count(), 0);
+  await page.getByRole('link', { name: '1 Follow the line' }).click();
+  await four.now('Picked: Water filter. Water filter reaches 11 things.');
+  assert.equal(await page.locator('.box').count(), 23);
+  assert.equal(await page.locator('.line').count(), 30);
+  await page.close();
+
+  // by keys, from the first Tab
+  const keys = await open('#inside', { viewport }), key = async (name) => { await keys.page.keyboard.press(name); await keys.page.waitForTimeout(80); };
+  const tabTo = async (test) => {
+    for (let i = 0; i < 40; i++) { await key('Tab'); if (await keys.page.evaluate(test)) return; }
+    assert.fail(`the Tab key does not reach ${test}`);
+  };
+  const ringed = '.map .vzf-net-nodes .vzf-net-ring', ring = () => keys.page.locator(ringed).evaluateAll(([one]) => one?.closest('[data-node]').dataset.node);
+  /** Go from box to box until the ring is on this one. Each comes to rest whole in the frame, above the bar. */
+  const goTo = async (name) => {
+    await key('Home');
+    for (let i = 0; i < 8; i++) {
+      await keys.seen(ringed);
+      if (await ring() === name) return;
+      await key('ArrowDown');
+    }
+    assert.fail(`the arrow keys do not reach ${name}`);
+  };
+  const saying = (text) => keys.page.locator('[role=status], [aria-live]').filter({ hasText: text }).first().waitFor({ state: 'attached' });
+  const faultsAre = async (now, title, listed) => {
+    await keys.now(now);
+    await keys.page.getByRole('heading', { level: 2, name: title, exact: true }).waitFor();
+    assert.deepEqual(await keys.page.locator('.faults b').allTextContents(), listed);
+  };
+  await tabTo(() => document.activeElement.matches('.vzf-net-picture'));
+  await goTo('Bakery');
+  await saying('Bakery, needs care, 1 open fault, 3 inside, press to open.');
+  await key('Enter');
+  await faultsAre('Open: Bakery.', '1 open fault: Bakery', [tooHot]);
+  await goTo('Stores');
+  await key('Enter');
+  await faultsAre('Open: Stores.', '2 open faults: Stores', [slowly, door]);
+  await goTo('Water filter');
+  await key('Enter');
+  await faultsAre('Open: Stores. Picked: Water filter.', '1 open fault: Water filter', [slowly]);
+  // a lower window: what the keyboard is on stays above the bar
+  for (const lower of [90, 0]) {
+    await keys.page.setViewportSize({ ...viewport, height: viewport.height - lower });
+    await keys.page.waitForTimeout(150);
+    await keys.seen(ringed);
+  }
+  await key('Delete');
+  await faultsAre('Open: Stores.', '2 open faults: Stores', [slowly, door]);
+  await key('Alt+ArrowUp');
+  await faultsAre('All departments.', '6 open faults', all);
+  await tabTo(() => document.activeElement.textContent === 'By pipe');
+  await key('Enter');
+  await faultsAre('All departments. Lines picked: By pipe.', '6 open faults', all);
+  // from outside, the two lines that stand for a pipe among others are marked too
+  assert.equal(await keys.page.locator('.vzf-net-links .vzf-selected').count(), 2);
+  await tabTo(() => document.activeElement.textContent === '← Back');
+  await key('Space');
+  await faultsAre('All departments.', '6 open faults', all);
+  await key('Space');
+  await faultsAre('Open: Stores.', '2 open faults: Stores', [slowly, door]);
+  assert.deepEqual(await keys.history(), [opening, 'Opened Bakery by you', 'Opened Stores by you', 'Picked Water filter by you', 'Let go of Water filter by you', 'Went to all departments by you', 'Picked the lines “By pipe” by you']);
+  // back to the first step and once more: the keyboard stays on the button, which says that there is nothing before
+  for (let i = 0; i < 5; i++) await key('Space');
+  await keys.at('Step 1 of 7');
+  assert.deepEqual(await keys.page.evaluate(() => [document.activeElement.textContent, document.activeElement.getAttribute('aria-disabled')]), ['← Back', 'true']);
+  // from a press to the keys: the page has moved on since, and the first key brings the map back
+  await key('Alt+ArrowUp');
+  await keys.page.locator('[data-node="Coffee bar"]').click();
+  await keys.now('Open: Coffee bar.');
+  await keys.page.evaluate(() => scrollTo(0, scrollY + document.querySelector('.map').getBoundingClientRect().bottom - 200));
+  assert(await keys.page.locator('.vzf-net-scroll').evaluate((frame) => frame.getBoundingClientRect().top < 0), 'the top of the map has left the window');
+  await key('Home');
+  await keys.seen(ringed);
+  await keys.fits();
+  await keys.page.close();
+}
+
 try {
   for (const [where, viewport] of [['desk', { width: 1240, height: 900 }], ['phone', { width: 360, height: 740 }], ['low phone', { width: 360, height: 560 }]]) {
     // ── 1. Follow the line, by pointer ──
@@ -69,7 +228,7 @@ try {
     assert.deepEqual(await one.history(), [opening]);
     assert(await one.page.getByRole('button', { name: '← Back' }).isDisabled());
     // the thing that is picked is in view, also where the map is wider than the room
-    const [picked, room] = [await one.box('Water filter').locator('rect').boundingBox(), await one.page.locator('.room').boundingBox()];
+    const [picked, room] = [await one.box('Water filter').locator('rect').boundingBox(), await one.page.locator('.vzf-net-scroll').boundingBox()];
     assert(picked.x >= room.x && picked.x + picked.width <= room.x + room.width, 'the map has moved to the picked thing');
     assert.deepEqual(await one.pressed(), []);
     await one.press('What this reaches');
@@ -126,10 +285,11 @@ try {
     assert.equal(await one.page.evaluate(() => document.activeElement.tagName), 'H1', 'a new step begins at its question');
     const picture = () => one.page.locator('.map .box').evaluateAll((all) => all.map((g) => { const { x, y } = g.getBoundingClientRect(); const map = g.closest('.map').getBoundingClientRect(); return `${Math.round(x - map.x)},${Math.round(y - map.y)}`; }));
     const pictures = [];
+    const rows = { Deliveries: 4, Stores: 3, Bakery: 3, Kitchen: 4, 'Coffee bar': 4, Counter: 5 }, hours = [4, 4, 5, 5, 6, 5, 4, 8, 7, 6, 8, 11, 10, 7, 6, 7, 6, 8, 9, 9, 9, 11, 13];
     for (const [i, [title, file, names, words]] of [
       ['In layers', 'layers', [], { desk: '', phone: '' }],
-      ['In a grid', 'grid', ['Deliveries', 'Stores', 'Bakery', 'Kitchen', 'Coffee', 'bar', 'Counter'], { desk: '7 edges run behind a node.', phone: '7 edges run behind a node.' }],
-      ['By my own function', 'clock', ['04:00', '05:00', '06:00', '08:00', '07:00', '11:00', '10:00', '09:00', '13:00'], { desk: '1 edge runs behind a node.', phone: '4 edges run behind a node.' }],
+      ['In a grid', 'grid', Object.entries(rows).flatMap(([name, n]) => Array(n).fill(name)), { desk: '7 edges run behind a node.', phone: '1 edge runs behind a node.' }],
+      ['By my own function', 'clock', hours.map((hour) => `${String(hour).padStart(2, '0')}:00`), { desk: '1 edge runs behind a node.', phone: '' }],
     ].entries()) {
       await one.press(title);
       await one.page.locator('#moves').getByText(`Moves of the map: ${i}. Steps in the history: 5.`).waitFor();
@@ -139,12 +299,16 @@ try {
       assert.deepEqual(await one.history(), before);
       assert.equal(await one.code(), (await source(`places/${file}.ts`)).trimEnd());
       pictures.push((await picture()).join(' '));
-      assert.deepEqual(await one.page.locator('.row-name').allTextContents(), names);
-      // the chart says how many lines run behind its boxes. Where the map is wider than the room, the page says it above
-      const [behind] = await one.page.locator('.map > svg > text').allTextContents();
-      assert.equal(behind ?? '', words[where === 'desk' ? 'desk' : 'phone']);
-      assert.equal(await one.page.getByText(/run(s)? behind a node/).filter({ visible: true }).count(), behind ? 1 : 0);
-      if (behind && where !== 'desk') assert(await one.page.locator('.wider').getByText(behind, { exact: true }).isVisible());
+      // what a row means stands in each of its boxes, also where the map is wider than its frame
+      assert.deepEqual(await one.page.locator('.box .row').allTextContents(), names);
+      // the chart says above its map how many lines run behind its boxes, and the count is of what it drew
+      const notes = one.page.locator('.vzf-net-notes text');
+      assert.equal((await notes.allTextContents()).join(' '), words[where === 'desk' ? 'desk' : 'phone']);
+      if (await notes.count()) assert(await notes.evaluate((note) => note.getBoundingClientRect().right <= note.closest('.map').getBoundingClientRect().right), 'the whole sentence shows');
+      // on a desk the whole map shows. On a phone it moves sideways, and the page says so
+      const wide = await one.page.locator('.vzf-net-scroll').evaluate((frame) => frame.scrollWidth > frame.clientWidth);
+      if (where === 'desk') assert(!wide, `${title} is wider than its room`);
+      assert.equal(await one.shown('The map is larger than its frame. Move it to see the rest.'), wide);
       await one.fits();
     }
     assert.equal(new Set(pictures).size, 3, 'each arrangement places the boxes in its own way');
@@ -153,7 +317,7 @@ try {
     await one.now('Picked: Milk jugs. 22 things lead to Lunch tray.');
     await one.at('Step 5 of 5');
     // that press began a path of its own, and the first one can be opened again
-    await one.press('Go to main');
+    await one.press('Return to “Let go of everything”');
     await one.now('Nothing is picked.');
     assert.deepEqual(await one.history(), [...walked, 'Let go of everything by you']);
     // Alt and a press asks what a thing reaches. With nothing picked, a walk goes on from where the last one began
@@ -227,7 +391,7 @@ try {
         await three.page.waitForTimeout(150);
         await say();
         // the box the keyboard is on is whole in view, also when it is only painted
-        if (await three.page.locator('.spot').count()) await three.seen('.spot');
+        if (await three.page.locator('.spot[data-here]').count()) await three.seen('.spot[data-here]');
       }
       await three.now('Nothing is picked.');
       // the words are gone once a button, the pointer or the other tool has changed what they speak of
@@ -254,7 +418,13 @@ try {
       await quiet();
       told[tool] = { light, dark, words, history: (await three.history()).slice(start) };
     }
-    assert.deepEqual(told.Canvas, told.D3);
+    // a canvas mixes the colour at an edge, so a painted point may be a hair away from the colour of the style
+    const colours = ({ light, dark }) => [light, dark].flatMap(({ fills, line, arrow, ring }) => [...fills, line, arrow, ring]);
+    colours(told.Canvas).forEach((painted, i) => {
+      const [a, b] = [painted, colours(told.D3)[i]].map((colour) => colour.match(/\d+/g).map(Number));
+      assert(a.every((part, at) => Math.abs(part - b[at]) <= 2), `Canvas paints ${a} where D3 paints ${b}`);
+    });
+    assert.deepEqual([told.Canvas.words, told.Canvas.history], [told.D3.words, told.D3.history]);
     assert(new Set(told.D3.words).size > 4 && told.D3.words.every(Boolean), 'each key says where it is');
     assert.equal(told.D3.history.length, 10);
     await three.fits();
@@ -293,6 +463,12 @@ try {
       await keys.page.keyboard.press('ArrowDown');
     }
     await here.filter({ hasText: 'Lunchtray' }).waitFor();
+    // the box rests just above the bar, and a lower window brings the bar up to it
+    for (const lower of [90, 0]) {
+      await keys.page.setViewportSize({ ...viewport, height: viewport.height - lower });
+      await keys.page.waitForTimeout(150);
+      await keys.seen(boxed);
+    }
     await keys.page.keyboard.press('Enter');
     await keys.now('Picked: Lunch tray. Water filter reaches 11 things.');
     await keys.seen(boxed);
@@ -311,20 +487,28 @@ try {
     await keys.page.locator('#moves').getByText('Moves of the map: 1. Steps in the history: 4.').waitFor();
     await keys.page.close();
 
-    console.log(where, 'network follow, place and draw passed by pointer and by keys');
+    // ── 4. Go inside ──
+    await goInside(where, viewport);
+    console.log(where, 'network follow, place, draw and inside passed by pointer and by keys');
   }
 
   // every step has an address of its own, and stands in the dark, in a forced theme and in large text
-  for (const [address, question] of [['#follow', 'The water filter stops. What else stops?'], ['#place', 'Does moving things change what you found?'], ['#draw', 'Can I draw it with the tool I know?'], ['#nothing', 'The water filter stops. What else stops?']]) {
+  for (const [address, question] of [['#follow', 'The water filter stops. What else stops?'], ['#place', 'Does moving things change what you found?'], ['#draw', 'Can I draw it with the tool I know?'], ['#inside', 'Something is broken. Where is it, and what does it touch?'], ['#nothing', 'The water filter stops. What else stops?']]) {
     for (const [width, colorScheme, forcedColors, font] of [[1240, 'dark', 'none', 16], [360, 'light', 'active', 16], [1240, 'light', 'none', 32], [360, 'dark', 'none', 32]]) {
       const { page, question: asked, press, now, fits } = await open(address, { viewport: { width, height: 900 }, colorScheme, forcedColors, font });
       await asked(question);
-      await press('What this reaches');
-      await now('Picked: Water filter. Water filter reaches 11 things.');
+      const goes = address === '#inside', box = page.locator(goes ? '.vzf-net-box-ground' : '.box rect').first();
+      if (goes) await page.locator('[data-node="Coffee bar"]').click();
+      else await press('What this reaches');
+      await now(goes ? 'Open: Coffee bar.' : 'Picked: Water filter. Water filter reaches 11 things.');
       await fits();
       // larger text makes a larger map
-      const { width: wide } = await page.locator('.box rect').first().boundingBox();
-      assert(font === 32 ? wide > 120 : wide < 100, `a box is ${wide} wide`);
+      const { width: wide } = await box.boundingBox(), { width: frame } = await page.locator('.vzf-net-scroll').boundingBox().catch(() => ({ width: Infinity }));
+      assert(font === 32 ? wide > (goes ? 240 : 120) : wide < (goes ? 200 : 100), `a box is ${wide} wide`);
+      if (goes) assert(wide <= frame, `a box is ${wide} wide, and its frame ${frame}`);
+      // the notes of the chart stand one under the other
+      const notes = await page.locator('.vzf-net-notes text').evaluateAll((all) => all.map((note) => note.getBoundingClientRect()).map(({ top, bottom }) => [top, bottom]));
+      for (const [i, [top]] of notes.entries()) if (i) assert(top > notes[i - 1][1] - 4, 'two notes of the chart stand on each other');
       assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
       if (forcedColors === 'none') assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), colorScheme === 'dark' ? 'rgb(20, 19, 25)' : 'rgb(251, 250, 248)');
       await page.close();

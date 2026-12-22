@@ -1,9 +1,14 @@
-import type { LayoutInput, NodePlace } from 'vizfootprint/analysis';
+import type { NetworkLayout } from 'vizfootprint/analysis';
 import type { Thing } from '../shop';
 
-/** The network as a layout of the library takes it, and the rows behind its nodes, in the same order. */
-export interface Placing extends LayoutInput {
-  readonly things: readonly Thing[];
+/** One way to place the things. */
+export interface Placement {
+  readonly title: string;
+  /** Gives the middle of each box in pixels, with y growing downward, in the order of the things. */
+  readonly layout: NetworkLayout;
+  /** What a row of the map means, when it means something. Each box says it under its name. */
+  readonly rowOf?: (thing: Thing) => string;
+  /** The file of `layout`, as it is in this folder. */
+  readonly file: string;
+  readonly code: string;
 }
-/** One place for each node: its middle, with y growing downward. Any unit will do, `../plan.ts` finds the scale. */
-export type Place = (network: Placing) => readonly NodePlace[];

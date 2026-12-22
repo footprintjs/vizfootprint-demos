@@ -1,14 +1,11 @@
-import { grid } from 'vizfootprint/analysis';
-import type { Place } from './contract';
+import { grid, type NetworkLayout } from 'vizfootprint/analysis';
+import { things } from '../shop';
 
+const names = [...new Set(things.map(({ department }) => department))];
+const filled = names.map(() => 0);
+const cells = things.map(({ department }) => {
+  const row = names.indexOf(department);
+  return [row, filled[row]!++] as const;
+});
 /** One row for each department. */
-export const inGrid: Place = ({ things, ...network }) => {
-  const all = things.map((thing) => thing.department);
-  const names = [...new Set(all)];
-  const filled = names.map(() => 0);
-  const cells = all.map((department) => {
-    const row = names.indexOf(department);
-    return [row, filled[row]!++] as const;
-  });
-  return grid.place({ ...network, options: { cells } });
-};
+export const inGrid: NetworkLayout = { name: 'grid', place: (network) => grid.place({ ...network, options: { cells } }) };

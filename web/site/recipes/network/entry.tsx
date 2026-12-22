@@ -1,41 +1,42 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useSessionView } from 'vizfootprint/ui';
-import { historyActions, timeTravelOf } from 'vizfootprint/ui/history';
+import { historyActions } from 'vizfootprint/ui/history';
 import 'vizfootprint/ui/styles.css';
 import './style.css';
 import { ChartMap } from './ChartMap';
 import { tools, type ToolName } from './drawings';
+import { InsideMap } from './InsideMap';
+import { showKeyboard } from './keyboard';
 import { OwnMap, type Said } from './OwnMap';
-import { Code, Found, History } from './panels';
+import { Ask, Code, Faults, Found, History } from './panels';
 import { placements, type PlacementName } from './places';
-import { planOf } from './plan';
-import { held, openCafe, views, type Cafe, type Direction } from './session';
+import { boxOf, named, planOf } from './plan';
+import { held, inside, openCafe, travelOf, views, type Cafe, type Direction } from './session';
 import { lines, things } from './shop';
 import { stepAt, steps } from './steps';
-import { pickWords, walkWords } from './words';
+import { insideWords, pickWords, walkWords } from './words';
 
 const onHash = (listen: () => void) => { window.addEventListener('hashchange', listen); return () => window.removeEventListener('hashchange', listen); };
 
-/** Bring what the keyboard is on into view, and say if it is on anything. */
-function showKeyboard() {
-  const here = document.querySelector('.map [data-here]');
-  here?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  return !!here;
-}
-
-/** The room there is for the map, and the size of text a person asked for: 1 is 16 pixels. */
+/** The room there is for the map in a window, above the bar, and the size of text a person asked for: 1 is 16 pixels. */
 function useRoom() {
-  const room = useRef<HTMLDivElement>(null), rem = useRef<HTMLSpanElement>(null);
-  const [size, setSize] = useState<{ readonly room: number; readonly em: number }>();
+  const room = useRef<HTMLDivElement>(null), rem = useRef<HTMLSpanElement>(null), bar = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState<{ readonly room: number; readonly high: number; readonly em: number }>();
   useEffect(() => {
-    const measure = () => setSize({ room: Math.floor(room.current!.clientWidth), em: rem.current!.offsetWidth / 160 });
+    const measure = () => {
+      const { offsetHeight } = bar.current!;
+      setSize({ room: Math.floor(room.current!.clientWidth), high: innerHeight - offsetHeight, em: rem.current!.offsetWidth / 160 });
+      // the bar stands over the end of the window, so what the keyboard is on comes to rest above it, however high it is
+      document.documentElement.style.setProperty('--bar', `${offsetHeight}px`);
+      showKeyboard();
+    };
     const observer = new ResizeObserver(measure);
-    observer.observe(room.current!);
-    observer.observe(rem.current!);
-    return () => observer.disconnect();
+    for (const { current } of [room, rem, bar]) observer.observe(current!);
+    window.addEventListener('resize', measure);
+    return () => { observer.disconnect(); window.removeEventListener('resize', measure); };
   }, []);
-  return { room, rem, size };
+  return { room, rem, bar, size };
 }
 
 function Choice<Name extends string>({ label, from, value, onChange }: {
@@ -51,16 +52,17 @@ function Page({ cafe }: { readonly cafe: Cafe }) {
   const { view, act } = cafe;
   const step = stepAt(useSyncExternalStore(onHash, () => location.hash));
   const state = useSessionView(view);
-  const { explore } = timeTravelOf(state);
-  const { onStepBack, onStepForward } = historyActions(view);
+  const { explore } = travelOf(state);
+  const { onStepBack, onStepForward } = historyActions(view, explore);
   const [placement, setPlacement] = useState<PlacementName>('layers');
   const [moves, setMoves] = useState(0);
   const [tool, setTool] = useState<ToolName>('d3');
   const [said, setSaid] = useState<Said>();
-  const [note, setNote] = useState('');
-  const { room, rem, size } = useRoom();
+  const [more, setMore] = useState(false);
+  const { room, rem, bar, size } = useRoom();
   const placed = placements[step.address === 'place' ? placement : 'layers'];
-  const plan = useMemo(() => size && planOf(placed, size.room, size.em), [size, placed]);
+  const box = useMemo(() => size && boxOf(size.room, size.em, placed.rowOf ? 1 : 0), [size?.room, size?.em, placed]);
+  const plan = useMemo(() => box && step.address === 'draw' ? planOf(placed.layout, box) : undefined, [box, placed, step]);
 
   // a new step begins at its question, also for a person who listens
   const question = useRef<HTMLHeadingElement>(null), shown = useRef(step);
@@ -74,31 +76,28 @@ function Page({ cafe }: { readonly cafe: Cafe }) {
   const { walk } = held(state.selections, views.edges);
   // the walk goes on from the thing that is picked. With none picked it starts where the last walk did
   const from = picked.length === 1 ? String(picked[0]) : picked.length ? undefined : walk?.seed;
-  const ask = (derivation: Direction) => {
-    const mark = plan!.picture.nodes.find(({ key }) => key === from)!;
-    return act({ kind: 'walk', mark: { node: mark.node }, walk: { derivation } }, plan!.picture);
-  };
+  const ask = (derivation: Direction) => act({ kind: 'walk', mark: { node: named.nodes.findIndex(({ key }) => key === from) }, walk: { derivation } }, named);
   const asked = (derivation: Direction) => walk?.derivation === derivation && walk.seed === from;
   const told = said?.step === state.cursor ? said.words : '';
   const next = steps[steps.indexOf(step) + 1];
   // on a phone the thing in question may stand outside the window on the map. What the keyboard is on comes first
   useEffect(() => {
-    if (showKeyboard()) return;
-    const at = plan?.picture.nodes.find(({ key }) => key === from);
-    const box = room.current!;
-    if (at && (at.x - plan!.box.width < box.scrollLeft || at.x + plan!.box.width > box.scrollLeft + box.clientWidth)) box.scrollLeft = at.x - box.clientWidth / 2;
-  }, [plan, from, room]);
-  // the bar stands over the end of the window, so what the keyboard is on comes to rest above it, however high it is
-  const bar = useRef<HTMLDivElement>(null);
+    const thing = document.querySelector('.map [data-asked]');
+    if (!thing || showKeyboard()) return;
+    const frame = thing.closest('.room, .vzf-net-scroll')!, [at, seen] = [thing.getBoundingClientRect(), frame.getBoundingClientRect()];
+    if (at.left < seen.left || at.right > seen.right) frame.scrollLeft += at.left + at.width / 2 - seen.left - seen.width / 2;
+  }, [box, step, from]);
   useEffect(() => {
-    const observer = new ResizeObserver(() => {
-      document.documentElement.style.setProperty('--bar', `${bar.current!.offsetHeight}px`);
-      showKeyboard();
-    });
-    observer.observe(bar.current!);
-    return () => observer.disconnect();
-  }, []);
-  const wide = !!plan && plan.width > size!.room;
+    const frame = document.querySelector('.room, .vzf-net-scroll');
+    setMore(!!frame && (frame.scrollWidth > frame.clientWidth + 1 || frame.scrollHeight > frame.clientHeight + 1));
+  });
+
+  // step 4 has a pick of its own
+  const maps = useSyncExternalStore(cafe.maps.subscribe, cafe.maps.getState);
+  const [department] = maps.status === 'ready' ? maps.map.path : [];
+  const own = state.selections.find(({ viewId, value }) => viewId === inside.nodes && value !== null);
+  const pickedPlace = own?.field === 'place' ? own.value : undefined, kind = held(state.selections, inside.edges).picked[0];
+  const goesInside = step.address === 'inside';
   const title = 'What supplies what in the café';
 
   return <main>
@@ -124,39 +123,40 @@ function Page({ cafe }: { readonly cafe: Cafe }) {
         </div>}
         {step.address === 'draw' && <div className="above"><Choice label="Drawn with" from={tools} value={tool} onChange={setTool} /></div>}
 
-        {wide && <p className="wider">The map is wider than this screen. Move it sideways to see the rest.</p>}
-        {/* the chart of the library counts the lines behind its boxes on the map itself, where a phone may not show it */}
-        {step.address === 'draw' ? !!plan?.picture.counts.edgesBehindNodes && <p className="wider">Lines that run behind a box: {plan.picture.counts.edgesBehindNodes}.</p>
-          : wide && note && <p className="wider">{note}</p>}
-        <div className={wide ? 'room wide' : 'room'} ref={room}>
-          {plan && (step.address === 'draw'
-            ? <OwnMap cafe={cafe} state={state} plan={plan} draw={tools[tool].draw} title={title} say={setSaid} />
-            : <ChartMap cafe={cafe} state={state} plan={plan} title={title} note={setNote} />)}
+        {more && <p className="more">The map is larger than its frame. Move it to see the rest.</p>}
+        <div ref={room}>
+          {size && goesInside && <InsideMap cafe={cafe} state={state} maps={maps} width={size.room} height={Math.max(300 * size.em, Math.min(size.high - 40, 760 * size.em))} em={size.em} title={title} />}
+          {plan && <OwnMap cafe={cafe} state={state} plan={plan} draw={tools[tool].draw} title={title} asked={from} say={setSaid} />}
+          {box && !plan && !goesInside && <ChartMap cafe={cafe} state={state} placement={placed} box={box} title={title} asked={from} />}
         </div>
         <span className="rem" ref={rem} />
 
         <div className="bar" ref={bar}>
-          <p id="now" role="status">{pickWords(picked, pickedLines)}{walk && ` ${walkWords(walk)}`}</p>
-          <div className="asks" role="group" aria-label={from ? `Ask about ${from}` : 'Pick one thing to ask about it'}>
-            <button disabled={!from} aria-pressed={asked('upstream')} onClick={() => void ask('upstream')}>What leads here</button>
-            <button disabled={!from} aria-pressed={asked('downstream')} onClick={() => void ask('downstream')}>What this reaches</button>
-          </div>
+          <p id="now" role="status">{goesInside ? insideWords(department === undefined ? undefined : String(department), pickedPlace, kind) : `${pickWords(picked, pickedLines)}${walk ? ` ${walkWords(walk)}` : ''}`}</p>
+          {!goesInside && <div className="asks" role="group" aria-label={from ? `Ask about ${from}` : 'Pick one thing to ask about it'}>
+            <Ask off={!from} pressed={asked('upstream')} onPress={() => ask('upstream')}>What leads here</Ask>
+            <Ask off={!from} pressed={asked('downstream')} onPress={() => ask('downstream')}>What this reaches</Ask>
+          </div>}
           <div className="moves">
             <span id="at">{explore.at === null ? 'No step' : `Step ${explore.at} of ${explore.bars.length}`}</span>
-            <button disabled={explore.back === null} onClick={() => void onStepBack()}>← Back</button>
-            <button disabled={explore.forward === null} onClick={() => void onStepForward()}>Forward →</button>
-            <button disabled={!state.selections.length} onClick={() => void act({ kind: 'clear' })}>Let go</button>
+            <Ask off={explore.back === null} onPress={onStepBack}>← Back</Ask>
+            <Ask off={explore.forward === null} onPress={onStepForward}>Forward →</Ask>
+            {!goesInside && <Ask off={!picked.length && !pickedLines.length && !walk} onPress={() => act({ kind: 'clear' })}>Let go</Ask>}
           </div>
         </div>
         {step.address === 'draw' && <p id="said"><strong>Read aloud:</strong> <span role="status">{told}</span>{!told && 'Go to the map with the Tab key, and move with the arrow keys.'}</p>}
-        <p className="keys"><strong>Keys:</strong> Tab to the map, arrow keys to move along the lines, Enter to pick, Alt and Enter (Option on a Mac) for what a thing reaches, Delete to let go. The library says node for a box and edge for a line.</p>
+        {goesInside && <p className="keys">Only what you press is remembered, as a step in the history. Where the boxes stand is not: the chart finds the places again from the same rows. What you press in steps 1 to 3 is in the same history, and changes nothing on this map.</p>}
+        <p className="keys"><strong>Keys:</strong> Tab to the map, arrow keys to move along the lines, {goesInside
+          ? 'Enter to open a department or to pick a thing, Alt and Up (Option on a Mac) for the map above, Delete to let go.'
+          : 'Enter to pick, Alt and Enter (Option on a Mac) for what a thing reaches, Delete to let go.'} The library says node for a box and edge for a line.</p>
       </section>
 
       <div className="side">
         {step.address === 'place' && <Code {...placed}>The code that places it</Code>}
         {step.address === 'draw' && <Code {...tools[tool]}>The code that draws it</Code>}
+        {goesInside && <Faults cafe={cafe} state={state} where={pickedPlace === undefined ? department as string | undefined : String(pickedPlace)} />}
         <History cafe={cafe} state={state} />
-        <Found walk={walk} />
+        {!goesInside && <Found walk={walk} />}
       </div>
     </div>
 
