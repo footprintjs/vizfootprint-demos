@@ -17,6 +17,13 @@ import { pickWords, walkWords } from './words';
 
 const onHash = (listen: () => void) => { window.addEventListener('hashchange', listen); return () => window.removeEventListener('hashchange', listen); };
 
+/** Bring what the keyboard is on into view, and say if it is on anything. */
+function showKeyboard() {
+  const here = document.querySelector('.map [data-here]');
+  here?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  return !!here;
+}
+
 /** The room there is for the map, and the size of text a person asked for: 1 is 16 pixels. */
 function useRoom() {
   const room = useRef<HTMLDivElement>(null), rem = useRef<HTMLSpanElement>(null);
@@ -74,8 +81,9 @@ function Page({ cafe }: { readonly cafe: Cafe }) {
   const asked = (derivation: Direction) => walk?.derivation === derivation && walk.seed === from;
   const told = said?.step === state.cursor ? said.words : '';
   const next = steps[steps.indexOf(step) + 1];
-  // on a phone the thing in question may stand outside the window on the map
+  // on a phone the thing in question may stand outside the window on the map. What the keyboard is on comes first
   useEffect(() => {
+    if (showKeyboard()) return;
     const at = plan?.picture.nodes.find(({ key }) => key === from);
     const box = room.current!;
     if (at && (at.x - plan!.box.width < box.scrollLeft || at.x + plan!.box.width > box.scrollLeft + box.clientWidth)) box.scrollLeft = at.x - box.clientWidth / 2;
@@ -85,7 +93,7 @@ function Page({ cafe }: { readonly cafe: Cafe }) {
   useEffect(() => {
     const observer = new ResizeObserver(() => {
       document.documentElement.style.setProperty('--bar', `${bar.current!.offsetHeight}px`);
-      document.querySelector('.map [data-here]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      showKeyboard();
     });
     observer.observe(bar.current!);
     return () => observer.disconnect();
