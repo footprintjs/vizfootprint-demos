@@ -48,6 +48,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_DATA_FILES } from '../src/data/files.js';
 import { brand } from '../scripts/brand/brand.mjs';
+import { stylesInOrder } from './stylesInOrder.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..');
@@ -140,7 +141,7 @@ export default defineConfig({
   root: SITE,
   worker: { format: 'es' },
   base: BASE,
-  plugins: [react(), committedData(), brand()],
+  plugins: [react(), committedData(), stylesInOrder(), brand()],
   // Render the linked Viz and StoryDeck components with the demo’s React instance.
   resolve: { dedupe: ['react', 'react-dom'] },
   server: {

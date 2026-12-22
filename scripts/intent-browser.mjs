@@ -62,7 +62,25 @@ async function oneCategory(page) {
   await button(ui, 'Trend').click();
 }
 
+/** A large window shows the whole dashboard. In a low one the page scrolls, and the map stays large enough to read. */
+async function room(page) {
+  const { width, height } = page.viewportSize();
+  const state = page.locator('[data-region="Texas"]');
+  await state.waitFor();
+  if (width === desktop.width) assert.equal(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), 0, 'The dashboard is higher than a large window');
+  await page.setViewportSize({ width, height: 640 });
+  await page.reload();
+  await state.waitFor();
+  const map = await page.locator('[data-region]').evaluateAll(marks => {
+    const boxes = marks.map(mark => mark.getBoundingClientRect());
+    return Math.max(...boxes.map(box => box.right)) - Math.min(...boxes.map(box => box.left));
+  });
+  assert.ok(map > 200, 'The map is ' + map + 'px wide in a low window');
+  await page.setViewportSize({ width, height });
+}
+
 async function cdc(page, width) {
+  await room(page);
   await button(page, 'Chart ideas').click();
   const ui = preview(page);
   await ui.getByText('Pertussis · 51 reporting areas').waitFor();
