@@ -76,6 +76,17 @@ The updates use synthetic data and run entirely in your browser.
 [See the code and keyboard controls](web/site/recipes/selections/README.md)
 or [build the lab locally](#run-it).
 
+## Follow a network
+
+[Follow the lines of a café](https://footprintjs.github.io/vizfootprint-demos/recipes/network/).
+The water filter stops, so press **What this reaches** to see the eleven things
+that need it. Press the lunch tray and **What leads here** to look the other way.
+[Place the same network](https://footprintjs.github.io/vizfootprint-demos/recipes/network/#place)
+in layers, in a grid or with a function of your own, and the history gains no step.
+[Draw it](https://footprintjs.github.io/vizfootprint-demos/recipes/network/#draw) with D3
+or on a canvas, with the same presses, keys and words. The
+[example](web/site/recipes/network/README.md) shows the code that places and draws it.
+
 ## Pick nearby dots or drag a box
 
 [Explore nearby trips](https://footprintjs.github.io/vizfootprint-demos/recipes/nearby/).
@@ -460,12 +471,12 @@ and the analyst see them.
 The education pages import source files from the VizFootprint repository.
 The gallery also links the library and its UI and Studio workspaces through
 `file:` dependencies. Use Node 22 or 24 and start in a shared parent
-directory. The [tested library commit](https://github.com/footprintjs/vizfootprint/commit/5fe494064b813a440d5ac6a949ad6f2253695c81) matches the [Pages workflow](.github/workflows/pages.yml).
+directory. The [tested library commit](https://github.com/footprintjs/vizfootprint/commit/dfdf2a1eb3faa62ca3b5a3e41bf2d7a9922566a5) matches the [Pages workflow](.github/workflows/pages.yml).
 
 ```sh
 git clone https://github.com/footprintjs/vizfootprint.git
 git clone https://github.com/footprintjs/vizfootprint-demos.git vizfootprint-demo
-git -C vizfootprint checkout 5fe494064b813a440d5ac6a949ad6f2253695c81
+git -C vizfootprint checkout dfdf2a1eb3faa62ca3b5a3e41bf2d7a9922566a5
 cd vizfootprint && npm ci
 cd ../vizfootprint-demo && npm ci --strict-peer-deps
 npm ci --prefix frameworks --strict-peer-deps --ignore-scripts

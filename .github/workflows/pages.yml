@@ -39,7 +39,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: footprintjs/vizfootprint
-          ref: 5fe494064b813a440d5ac6a949ad6f2253695c81
+          ref: dfdf2a1eb3faa62ca3b5a3e41bf2d7a9922566a5
           path: vizfootprint
 
       - uses: actions/setup-node@v4
@@ -77,7 +77,7 @@ jobs:
         env:
           SITE_BASE: ${{ steps.pages.outputs.base_path || '/vizfootprint-demos/' }}
         run: |
-          npm test -- --project unit tests/recipe-ranges.test.ts tests/catalog tests/chart-intent.test.tsx tests/nndss-intent.test.ts
+          npm test -- --project unit tests/recipe-ranges.test.ts tests/recipe-network.test.ts tests/catalog tests/chart-intent.test.tsx tests/nndss-intent.test.ts
           node --test scripts/local-analyst/*.test.mjs
           npx --no-install playwright-core install --with-deps chromium-headless-shell
           npm run gallery:check

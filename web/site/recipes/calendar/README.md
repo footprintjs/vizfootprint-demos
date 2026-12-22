@@ -18,7 +18,8 @@ styles. `VizLine` accepts the source
 rows with `x="day"`, `y="minutes"` and `seriesField="team"`. A session
 column declared as a date holds the ISO days. The chart reads `window`
 from that view and sends each completed zoom through `onWindow` to
-`view.navigate`. The UTC bounds can include time within a day.
+`view.navigate`. A zoom covers whole days and is recorded
+in plain dates, such as `2026-03-05`.
 `useViewInteractions` supplies the recorded selection and `onEmit`.
 `selectSeries` lets a legend entry and its plotted line pick the same team.
 Reloading starts a new local session.

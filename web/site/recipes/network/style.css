@@ -1,0 +1,123 @@
+:root {
+  color-scheme: light dark;
+  --page: #fbfaf8; --card: #fff; --ink: #2f2e34; --soft: #615f6b; --edge: #dcd8ea; --line: #7b7788; --faint: #b9b5c6;
+  --accent: #5437b2; --on-accent: #fff; --tint: #ece7fb; --ring: #c2410c;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #141319; --card: #1f1d27; --ink: #eeecf4; --soft: #b7b3c4; --edge: #3a3748; --line: #9d98ad; --faint: #5d596b;
+    --accent: #b9a6ff; --on-accent: #1a1430; --tint: #352c5c; --ring: #ffb454;
+  }
+}
+/* SVG and canvas are not repainted by a forced theme, so the page asks for its colours by name */
+@media (forced-colors: active) {
+  :root {
+    --page: Canvas; --card: Canvas; --ink: CanvasText; --soft: CanvasText; --edge: CanvasText; --line: CanvasText; --faint: GrayText;
+    --accent: Highlight; --on-accent: HighlightText; --tint: Canvas; --ring: CanvasText;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-padding: 1rem; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 1rem/1.5 system-ui, sans-serif; }
+main { max-width: 86rem; margin: 0 auto; padding: 1.1rem clamp(.75rem, 3vw, 2rem) 2rem; }
+p, dl, dd, ol, ul { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+a { color: var(--accent); }
+.eyebrow { color: var(--soft); font-size: .875rem; font-weight: 650; }
+nav ol { display: flex; flex-wrap: wrap; gap: .4rem; margin: .6rem 0 1rem; }
+nav a, button, .next {
+  display: inline-block; min-height: 2.5rem; padding: .5rem .9rem; border: 1px solid var(--line); border-radius: .5rem;
+  background: var(--card); color: var(--accent); font: 600 .875rem/1.4 system-ui, sans-serif; text-decoration: none; cursor: pointer;
+}
+nav a:hover, button:hover:enabled, .next:hover { border-color: var(--accent); text-decoration: underline; }
+/* a forced theme would put a plate behind the words, in the colour of the words */
+[aria-current=step], button[aria-pressed=true] { forced-color-adjust: none; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button[aria-pressed=true]::before { content: "✓ "; content: "✓ " / ""; }
+button:disabled { border-style: dashed; color: var(--soft); cursor: default; }
+:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+h1 { margin: 0; font-size: clamp(1.65rem, 3.4vw, 2.5rem); line-height: 1.15; letter-spacing: -.03em; }
+h1:focus { outline: none; }
+h2 { margin: 0 0 .5rem; font-size: 1.05rem; line-height: 1.35; }
+.guide { display: grid; gap: .3rem; margin: .7rem 0 1rem; max-width: 56rem; }
+.guide div { display: grid; grid-template-columns: 4.6rem 1fr; }
+dt { color: var(--soft); font-weight: 700; }
+/* the two columns become one when the text, not only the window, asks for the room */
+.stage { display: flex; flex-wrap: wrap; gap: 1rem; align-items: start; }
+.stage > .card { flex: 2 1 38rem; max-width: 100%; }
+.side { flex: 1 1 20rem; max-width: 100%; }
+.card { min-width: 0; padding: .9rem; border: 1px solid var(--edge); border-radius: .9rem; background: var(--card); }
+.side { display: grid; gap: 1rem; min-width: 0; }
+.above { display: grid; gap: .5rem; margin-bottom: .6rem; }
+.choice, .asks, .moves { display: flex; flex-wrap: wrap; gap: .4rem; }
+.keys, footer, .side p, #moves { color: var(--soft); font-size: .875rem; }
+.keys { margin-top: .6rem; }
+footer { margin-top: 1.5rem; }
+.next { margin-top: 1rem; }
+.wider { color: var(--soft); font-size: .875rem; }
+#at { align-self: center; font-size: .875rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ── the map ── */
+.room { overflow-x: auto; scroll-padding-inline: .5rem; }
+.map { position: relative; margin: 0 auto; background: none; font: inherit; }
+.map svg, .map canvas { display: block; user-select: none; }
+.map svg:focus-visible, .map canvas:focus-visible { outline: 3px solid var(--ring); outline-offset: -3px; border-radius: .5rem; }
+.box, .line { cursor: pointer; }
+.box text { fill: var(--ink); font-family: system-ui, sans-serif; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+.box .row-name { fill: var(--soft); stroke: var(--card); stroke-width: 5; paint-order: stroke; text-anchor: end; cursor: default; }
+.box rect { fill: var(--card); stroke: var(--line); stroke-width: 1.25; }
+.line path { fill: none; stroke: var(--line); stroke-width: 1.25; }
+.line polygon { fill: var(--line); }
+.box.faded rect { stroke: var(--faint); stroke-dasharray: 4 3; }
+.box.faded text { fill: var(--soft); }
+.line.faded path { stroke: var(--faint); }
+.line.faded polygon { fill: var(--faint); }
+.box.reached rect { fill: var(--tint); stroke: var(--accent); stroke-width: 2.5; }
+.box.chosen rect { fill: var(--accent); stroke: var(--accent); }
+.box.chosen text:not(.row-name) { fill: var(--on-accent); }
+.line.chosen path { stroke: var(--accent); stroke-width: 3; }
+.line.chosen polygon { fill: var(--accent); }
+.box.pointed rect { stroke-width: 2.5; }
+.line.pointed path { stroke-width: 3; }
+.line.focused path { stroke: var(--ring); stroke-width: 5; }
+.line.focused polygon { fill: var(--ring); }
+/* what the chart says about its own drawing */
+/* said above a map that moves sideways */
+.room.wide .map > svg > text { display: none; }
+.map > svg > text { fill: var(--soft); font: .8rem system-ui, sans-serif; transform: translateY(.4rem); }
+/* the ring of the library's chart, and the same one around the boxes D3 drew */
+.map .vzf-net-ring { stroke: var(--ring); stroke-width: 3; }
+.box.focused rect { stroke: var(--ring); stroke-width: 4; stroke-dasharray: none; }
+/* this page fades a mark by its line and its ink, so the names stay readable */
+.map .vzf-net-body.vzf-dim { opacity: 1; }
+.spot { position: absolute; transform: translate(-50%, -50%); pointer-events: none; }
+.rem { display: block; width: 10rem; height: 0; }
+
+/* ── under the map: what is on it, and what to ask next ── */
+.bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; margin-top: .5rem; padding: .6rem 0 .3rem; border-top: 1px solid var(--edge); background: var(--card); }
+.bar p { flex: 1 0 100%; font-weight: 600; }
+/* over the end of the window, so nothing scrolls to rest behind it. The page measures `--bar` */
+@media (min-height: 34rem) {
+  .bar { position: sticky; bottom: 0; }
+  html { scroll-padding-bottom: calc(var(--bar) + 1rem); }
+}
+#said { margin-top: .5rem; min-height: 3rem; }
+
+/* ── beside the map ── */
+.history { display: grid; gap: .35rem; max-height: 15rem; overflow-y: auto; padding: 4px; position: relative; }
+.history button { width: 100%; text-align: left; border-color: var(--edge); color: var(--ink); }
+.history button[aria-current] { color: var(--on-accent); }
+.history .ahead { border-style: dashed; }
+.history small { font-weight: 500; }
+.history + p, .history + p + p { margin-top: .5rem; }
+.names { display: flex; flex-wrap: wrap; gap: .35rem; }
+.names li { padding: .2rem .6rem; border-radius: .4rem; background: var(--tint); border: 1px solid var(--accent); font-size: .875rem; }
+pre { margin: .5rem 0 0; max-height: 26rem; overflow: auto; padding: .7rem; border: 1px solid var(--edge); border-radius: .5rem; background: var(--page); font: .75rem/1.5 ui-monospace, monospace; }
+
+@media (max-width: 40rem) {
+  .card { padding: .6rem; }
+  .guide div { grid-template-columns: 1fr; }
+  nav a { padding-inline: .6rem; }
+  .asks, .moves { width: 100%; }
+  #at { flex: 1 0 100%; }
+  .asks button, .moves button { flex: 1 1 auto; padding-inline: .4rem; }
+}
