@@ -2,12 +2,18 @@
 import { describe, expect, it } from 'vitest';
 import { placements, type PlacementName } from '../web/site/recipes/network/places';
 import { boxOf, network, planOf } from '../web/site/recipes/network/plan';
-import { held, inside, openCafe, travelOf, views, type Cafe } from '../web/site/recipes/network/session';
+import { held, inside, openCafe, stepBefore, travelOf, views, type Cafe } from '../web/site/recipes/network/session';
 import { faults, lines, places, things } from '../web/site/recipes/network/shop';
 import { boxWords, faultWords, insideWords, pickWords, reachedBy, stepWords, walkWords } from '../web/site/recipes/network/words';
 
 const names = things.map(({ thing }) => thing);
 const settle = () => new Promise((done) => { setTimeout(done, 0); });
+const stateOf = async ({ view }: Cafe) => { await view.refresh(); return view.getState(); };
+/** The history as the page shows it. */
+const told = (state: Awaited<ReturnType<typeof stateOf>>) => travelOf(state).explore.bars.map(({ id }) => {
+  const step = state.commits.find((one) => one.id === id)!;
+  return stepWords(step, stepBefore(state.commits, step));
+});
 
 describe('the café', () => {
   it('names each thing once and draws each line once, between two things of the table', () => {
@@ -86,9 +92,6 @@ function follow(seed: string, way: 'upstream' | 'downstream'): string[] {
 
 describe('the session', () => {
   const { picture } = planOf(placements.layers.layout, boxOf(732, 1));
-  /** The history as the page shows it. */
-  const told = (state: Awaited<ReturnType<typeof stateOf>>) => travelOf(state).explore.bars.map(({ id }) => stepWords(state.commits.find((step) => step.id === id)!));
-  const stateOf = async ({ view }: Cafe) => { await view.refresh(); return view.getState(); };
   const node = (name: string) => network.nodes.findIndex(({ key }) => key === name);
 
   it('opens with one step, by the page', async () => {
@@ -132,7 +135,6 @@ describe('the session', () => {
 });
 
 describe('going inside', () => {
-  const stateOf = async ({ view }: Cafe) => { await view.refresh(); return view.getState(); };
   const press = (cafe: Cafe, field: 'place' | 'department', rawValue: string | null) => cafe.view.emit(inside.nodes, { rawValue, encoding: { kind: 'point', field } });
   const shown = async (cafe: Cafe) => {
     await stateOf(cafe);
@@ -187,8 +189,20 @@ describe('going inside', () => {
     await press(cafe, 'place', null);
     expect((await shown(cafe)).path).toEqual([]);
     expect(await listed(cafe)).toHaveLength(6);
-    const state = await stateOf(cafe), { bars } = travelOf(state).explore;
-    expect(bars.map(({ id }) => stepWords(state.commits.find((step) => step.id === id)!))).toEqual(['Picked Water filter', 'Opened Coffee bar', 'Opened Stores', 'Picked Cold room', 'Went to all departments']);
+    expect(told(await stateOf(cafe))).toEqual(['Picked Water filter', 'Opened Coffee bar', 'Opened Stores', 'Picked Cold room', 'Went to all departments']);
+  });
+  it('says what was let go of, and not that the department was opened once more', async () => {
+    const cafe = await openCafe();
+    await press(cafe, 'place', 'Cold room');
+    // a step on the lines comes in between, and is no step of the boxes
+    await cafe.view.emit(inside.edges, { rawValue: 'pipe', encoding: { kind: 'point', field: 'how' } });
+    await press(cafe, 'department', 'Stores');
+    expect((await shown(cafe)).path).toEqual(['Stores']);
+    // from a thing of one department to another department is a step to that department
+    await press(cafe, 'place', 'Flour');
+    await press(cafe, 'department', 'Kitchen');
+    await press(cafe, 'department', 'Stores');
+    expect(told(await stateOf(cafe)).slice(1)).toEqual(['Picked Cold room', 'Picked the lines “By pipe”', 'Let go of Cold room', 'Picked Flour', 'Opened Kitchen', 'Opened Stores']);
   });
   it('shares no pick with the other steps, in either direction', async () => {
     const cafe = await openCafe();
@@ -201,6 +215,11 @@ describe('going inside', () => {
     await cafe.view.emit(inside.edges, { rawValue: 'pipe', encoding: { kind: 'point', field: 'how' } });
     expect(held((await stateOf(cafe)).selections, views.edges)).toEqual(before);
     expect(await listed(cafe)).toEqual([]);
+    // to let go of everything in the steps before leaves the open department and the picked lines alone
+    await cafe.act({ kind: 'clear' });
+    const { selections } = await stateOf(cafe);
+    expect([held(selections, views.nodes), held(selections, views.edges), held(selections, inside.edges)]).toEqual([{ picked: [] }, { picked: [] }, { picked: ['pipe'] }]);
+    expect((await shown(cafe)).path).toEqual(['Kitchen']);
   });
 });
 

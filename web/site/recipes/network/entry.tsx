@@ -9,7 +9,7 @@ import { tools, type ToolName } from './drawings';
 import { InsideMap } from './InsideMap';
 import { showKeyboard } from './keyboard';
 import { OwnMap, type Said } from './OwnMap';
-import { Code, Faults, Found, History } from './panels';
+import { Ask, Code, Faults, Found, History } from './panels';
 import { placements, type PlacementName } from './places';
 import { boxOf, named, planOf } from './plan';
 import { held, inside, openCafe, travelOf, views, type Cafe, type Direction } from './session';
@@ -125,7 +125,7 @@ function Page({ cafe }: { readonly cafe: Cafe }) {
 
         {more && <p className="more">The map is larger than its frame. Move it to see the rest.</p>}
         <div ref={room}>
-          {size && goesInside && <InsideMap cafe={cafe} state={state} maps={maps} width={size.room} height={Math.max(300, Math.min(size.high - 40, 760 * size.em))} em={size.em} title={title} />}
+          {size && goesInside && <InsideMap cafe={cafe} state={state} maps={maps} width={size.room} height={Math.max(300 * size.em, Math.min(size.high - 40, 760 * size.em))} em={size.em} title={title} />}
           {plan && <OwnMap cafe={cafe} state={state} plan={plan} draw={tools[tool].draw} title={title} asked={from} say={setSaid} />}
           {box && !plan && !goesInside && <ChartMap cafe={cafe} state={state} placement={placed} box={box} title={title} asked={from} />}
         </div>
@@ -134,14 +134,14 @@ function Page({ cafe }: { readonly cafe: Cafe }) {
         <div className="bar" ref={bar}>
           <p id="now" role="status">{goesInside ? insideWords(department === undefined ? undefined : String(department), pickedPlace, kind) : `${pickWords(picked, pickedLines)}${walk ? ` ${walkWords(walk)}` : ''}`}</p>
           {!goesInside && <div className="asks" role="group" aria-label={from ? `Ask about ${from}` : 'Pick one thing to ask about it'}>
-            <button disabled={!from} aria-pressed={asked('upstream')} onClick={() => void ask('upstream')}>What leads here</button>
-            <button disabled={!from} aria-pressed={asked('downstream')} onClick={() => void ask('downstream')}>What this reaches</button>
+            <Ask off={!from} pressed={asked('upstream')} onPress={() => ask('upstream')}>What leads here</Ask>
+            <Ask off={!from} pressed={asked('downstream')} onPress={() => ask('downstream')}>What this reaches</Ask>
           </div>}
           <div className="moves">
             <span id="at">{explore.at === null ? 'No step' : `Step ${explore.at} of ${explore.bars.length}`}</span>
-            <button disabled={explore.back === null} onClick={() => void onStepBack()}>← Back</button>
-            <button disabled={explore.forward === null} onClick={() => void onStepForward()}>Forward →</button>
-            {!goesInside && <button disabled={!picked.length && !pickedLines.length && !walk} onClick={() => void act({ kind: 'clear' })}>Let go</button>}
+            <Ask off={explore.back === null} onPress={onStepBack}>← Back</Ask>
+            <Ask off={explore.forward === null} onPress={onStepForward}>Forward →</Ask>
+            {!goesInside && <Ask off={!picked.length && !pickedLines.length && !walk} onPress={() => act({ kind: 'clear' })}>Let go</Ask>}
           </div>
         </div>
         {step.address === 'draw' && <p id="said"><strong>Read aloud:</strong> <span role="status">{told}</span>{!told && 'Go to the map with the Tab key, and move with the arrow keys.'}</p>}

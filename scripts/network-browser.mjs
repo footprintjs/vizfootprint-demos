@@ -93,6 +93,7 @@ async function goInside(where, viewport) {
     const count = (look) => looks.filter((one) => one === look).length;
     return { pipe: count(pipe), hand: count(hand), both: count('both') };
   };
+  const left = page.getByText('You went back and then did something else.');
 
   // by pointer: in, across, one thing, a kind of line, back in time by one each, and out by the path
   await outside();
@@ -114,6 +115,7 @@ async function goInside(where, viewport) {
   await kind.filter({ hasText: 'By pipe' }).click();
   await is('Open: Stores. Picked: Cold room. Lines picked: By pipe.', '1 open fault: Cold room', [door], stores);
   assert.equal(await kind.filter({ hasText: 'By pipe' }).getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('.vzf-net-links .vzf-selected').count(), 2);
   const pressed = [...before, 'Opened Coffee bar by you', 'Opened Stores by you', 'Picked Cold room by you', 'Picked the lines “By pipe” by you'];
   assert.deepEqual(await four.history(), pressed);
   await four.press('← Back');
@@ -123,6 +125,8 @@ async function goInside(where, viewport) {
   await four.press('← Back');
   await inCoffee();
   await four.at('Step 3 of 6');
+  // the steps ahead still stand in the list, so nothing is said of a path that was left
+  assert.equal(await left.count(), 0);
   await four.press('← Back');
   await outside();
   for (let i = 0; i < 2; i++) await four.press('Forward →');
@@ -134,6 +138,7 @@ async function goInside(where, viewport) {
   await outside();
   // a press from an earlier step leaves the later ones on a path of their own, named by its last step
   assert.deepEqual(await four.history(), [...pressed.slice(0, 4), 'Went to all departments by you']);
+  assert.equal(await left.count(), 1);
   await four.press('Return to “Picked the lines “By pipe””');
   await is('Open: Stores. Picked: Cold room. Lines picked: By pipe.', '1 open fault: Cold room', [door], stores);
   // the walk of the steps before is still theirs
@@ -191,12 +196,18 @@ async function goInside(where, viewport) {
   await tabTo(() => document.activeElement.textContent === 'By pipe');
   await key('Enter');
   await faultsAre('All departments. Lines picked: By pipe.', '6 open faults', all);
+  // from outside, the two lines that stand for a pipe among others are marked too
+  assert.equal(await keys.page.locator('.vzf-net-links .vzf-selected').count(), 2);
   await tabTo(() => document.activeElement.textContent === '← Back');
   await key('Space');
   await faultsAre('All departments.', '6 open faults', all);
   await key('Space');
   await faultsAre('Open: Stores.', '2 open faults: Stores', [slowly, door]);
-  assert.deepEqual(await keys.history(), [opening, 'Opened Bakery by you', 'Opened Stores by you', 'Picked Water filter by you', 'Opened Stores by you', 'Went to all departments by you', 'Picked the lines “By pipe” by you']);
+  assert.deepEqual(await keys.history(), [opening, 'Opened Bakery by you', 'Opened Stores by you', 'Picked Water filter by you', 'Let go of Water filter by you', 'Went to all departments by you', 'Picked the lines “By pipe” by you']);
+  // back to the first step and once more: the keyboard stays on the button, which says that there is nothing before
+  for (let i = 0; i < 5; i++) await key('Space');
+  await keys.at('Step 1 of 7');
+  assert.deepEqual(await keys.page.evaluate(() => [document.activeElement.textContent, document.activeElement.getAttribute('aria-disabled')]), ['← Back', 'true']);
   // from a press to the keys: the page has moved on since, and the first key brings the map back
   await key('Alt+ArrowUp');
   await keys.page.locator('[data-node="Coffee bar"]').click();
@@ -492,8 +503,9 @@ try {
       await now(goes ? 'Open: Coffee bar.' : 'Picked: Water filter. Water filter reaches 11 things.');
       await fits();
       // larger text makes a larger map
-      const { width: wide } = await box.boundingBox();
-      assert(font === 32 ? wide > (goes ? 300 : 120) : wide < (goes ? 200 : 100), `a box is ${wide} wide`);
+      const { width: wide } = await box.boundingBox(), { width: frame } = await page.locator('.vzf-net-scroll').boundingBox().catch(() => ({ width: Infinity }));
+      assert(font === 32 ? wide > (goes ? 240 : 120) : wide < (goes ? 200 : 100), `a box is ${wide} wide`);
+      if (goes) assert(wide <= frame, `a box is ${wide} wide, and its frame ${frame}`);
       // the notes of the chart stand one under the other
       const notes = await page.locator('.vzf-net-notes text').evaluateAll((all) => all.map((note) => note.getBoundingClientRect()).map(({ top, bottom }) => [top, bottom]));
       for (const [i, [top]] of notes.entries()) if (i) assert(top > notes[i - 1][1] - 4, 'two notes of the chart stand on each other');

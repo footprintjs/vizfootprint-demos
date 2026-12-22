@@ -4,7 +4,7 @@ import type { NetworkPicture } from 'vizfootprint/interaction';
 import type { ChartEmission } from 'vizfootprint/selection';
 import { bindNetwork, type NetworkGesture } from 'vizfootprint/session';
 import { selectionForView } from 'vizfootprint/ui/binding';
-import { createSessionView, networkMaps, sessionSource, type SessionViewState } from 'vizfootprint/ui';
+import { createSessionView, networkMaps, sessionSource, type CommitView, type SessionViewState } from 'vizfootprint/ui';
 import { timeTravelOf } from 'vizfootprint/ui/history';
 import { columns, ends, faults, lines, places, things, type Fault, type Place } from './shop';
 
@@ -103,6 +103,14 @@ export type Cafe = Awaited<ReturnType<typeof openCafe>>;
 
 /** The history as this page shows it. What the page counted before it opened is no step of a person. */
 export const travelOf = (state: SessionViewState) => timeTravelOf(state, { skip: ({ family }) => family === 'analysis' });
+
+/** The step before this one that spoke of the same layer, on the way to it. */
+export function stepBefore(commits: readonly CommitView[], step: CommitView): CommitView | undefined {
+  const parentOf = ({ parent }: CommitView) => commits.find(({ id }) => id === parent);
+  let before = parentOf(step);
+  while (before && before.viewId !== step.viewId) before = parentOf(before);
+  return before;
+}
 
 export interface Walk {
   readonly seed: string;

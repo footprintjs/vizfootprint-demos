@@ -42,7 +42,7 @@ map up.
 | [`OwnMap.tsx`](OwnMap.tsx) | step 3: `networkSurface` finds the press, moves with the keys and says the words |
 | [`drawings/`](drawings/) | one file for each tool. It only paints |
 | [`InsideMap.tsx`](InsideMap.tsx) | step 4: `VizNetwork` with its own boxes, two kinds of lines and a legend |
-| [`panels.tsx`](panels.tsx) | what stands beside the map: faults, history, answers and code |
+| [`panels.tsx`](panels.tsx) | what stands beside the map: faults, history, answers and code. Its button keeps the keyboard when there is nothing to press |
 | [`keyboard.ts`](keyboard.ts) | keeps what the keyboard is on in view, above the bar |
 | [`words.ts`](words.ts) | what the page says, made from the record |
 | [`steps.tsx`](steps.tsx) | the four steps: address, question, what to try and what to look at |
@@ -82,4 +82,6 @@ Open `dist/network/index.html` directly or run `SITE_BASE=/ npm run site:dev` an
 open `/recipes/network/`. The [browser check](../../../../scripts/network-browser.mjs)
 walks the four steps by pointer and by keys, at the width of a desk and of a
 phone. The [unit tests](../../../../tests/recipe-network.test.ts) follow every
-line without the library and compare the answers.
+line without the library and compare the answers, and
+[one file](../../../../tests/recipe-network-panels.test.tsx) lets an answer come
+late, or not at all.

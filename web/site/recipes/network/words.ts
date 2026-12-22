@@ -12,8 +12,12 @@ const lineName = (key: unknown) => {
 /** The two ways a line of step 4 is supplied, as the legend says them. */
 export const ways = { pipe: 'By pipe', hand: 'Carried by hand' } as const;
 
-/** One step of the history. */
-export function stepWords(step: Pick<CommitView, 'viewId' | 'kind' | 'field' | 'value'>): string {
+type Told = Pick<CommitView, 'viewId' | 'kind' | 'field' | 'value'>;
+
+/** One step of the history. `before` is the step before it on the same layer. */
+export function stepWords(step: Told, before?: Told): string {
+  // to let go of a thing is to pick its department again, which is open already
+  if (step.viewId === inside.nodes && step.field === 'department' && before?.field === 'place' && things.some(({ thing, department }) => thing === before.value && department === step.value)) return `Let go of ${before.value}`;
   if (step.viewId === inside.nodes) return step.value === null ? 'Went to all departments' : step.field === 'department' ? `Opened ${step.value}` : `Picked ${step.value}`;
   if (step.viewId === inside.edges) return step.value === null ? 'Let go of the kind' : `Picked the lines “${ways[step.value as keyof typeof ways]}”`;
   if (step.value === null) return step.viewId === views.edges ? 'Let go of the lines' : step.viewId === views.nodes ? 'Let go of the pick' : 'Let go of everything';
