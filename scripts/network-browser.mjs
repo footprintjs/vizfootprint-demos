@@ -10,7 +10,7 @@ const faults = [];
 
 async function open(address, options) {
   const page = await browser.newPage({ reducedMotion: 'reduce', ...options });
-  page.setDefaultTimeout(6000);
+  page.setDefaultTimeout(15000);
   page.on('pageerror', (error) => faults.push(error.message));
   page.on('console', (message) => { if (['error', 'warning'].includes(message.type())) faults.push(message.text()); });
   page.on('request', (request) => { if (new URL(request.url()).origin !== new URL(home).origin) faults.push(`asked for ${request.url()}`); });

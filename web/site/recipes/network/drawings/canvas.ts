@@ -17,7 +17,7 @@ export function drawOnCanvas(): Drawing {
 
       for (const line of picture.edges) {
         const on = look(line), is = (state: string) => on.includes(state);
-        pen.strokeStyle = pen.fillStyle = colour(is('chosen') ? 'accent' : is('faded') ? 'faint' : 'line');
+        pen.strokeStyle = pen.fillStyle = colour(is('focused') ? 'ring' : is('chosen') ? 'accent' : is('faded') ? 'faint' : 'line');
         pen.lineWidth = is('focused') ? 5 : is('chosen') || is('pointed') ? 3 : 1.25;
         pen.stroke(new Path2D(line.path));
         pen.beginPath();
