@@ -40,7 +40,7 @@ export function stylesInOrder(): Plugin {
         const files = [...filesUnder(chunk!.facadeModuleId!)];
         const place = (link: string) => files.findIndex((file) => link.includes(file));
         const links = html.match(/<link rel="stylesheet"[^>]*>/g) ?? [];
-        const inOrder = links.toSorted((a, b) => place(a) - place(b));
+        const inOrder = [...links].sort((a, b) => place(a) - place(b));
         return html.replace(/<link rel="stylesheet"[^>]*>/g, () => inOrder.shift()!);
       },
     },
