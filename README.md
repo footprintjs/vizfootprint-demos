@@ -97,11 +97,11 @@ and a scripted agent opens the boxes on the way to it, or press them yourself. T
 another, from what the [npm registry](data/npm/README.md) says.
 
 [Ask why a flight was late](https://footprintjs.github.io/vizfootprint-demos/flights/).
-On 6 July 2026, 6,859 flights in the United States came in late, and most of them lost time
-because their plane came in late. Press one, and walk back through the day of its plane to
-where the delay began. For 22 of 100 late flights the [record](data/flights/README.md) does
-not say it, and then the page says so. The [example](web/site/flights/README.md) lays a
-network over a map.
+On 6 July 2026, 6,859 flights in the United States came in 15 minutes late or more, and
+most of them lost time because their plane came in late. Press one, and walk back through
+the day of its plane to where the delay began. For 22 of 100 late flights the
+[record](data/flights/README.md) does not say it, and then the page says so. The
+[example](web/site/flights/README.md) lays a network over a map.
 
 [Find out who got a bad batch](https://footprintjs.github.io/vizfootprint-demos/recipes/recall/).
 Guests fell sick at two shops of an invented salad maker. Press each shop to see what leads

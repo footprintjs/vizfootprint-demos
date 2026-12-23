@@ -59,7 +59,7 @@ describe('the text', () => {
   it('explains each colour, and what is not counted', () => {
     const box = drawn(<Meanings />);
     expect(all(box, 'dt').map((one) => [one.querySelector('i')!.className, one.textContent!.trim()])).toEqual([['key handed', 'Came with the plane'], ['key airline', 'Airline'], ['key system', 'Air traffic'], ['key weather', 'Extreme weather'], ['key security', 'Security']]);
-    expect(texts(box, 'p').at(-1)).toContain('Of 21,225 flights that day, by 12 airlines, 985 were cancelled and 125 were sent to another airport first. They are not counted here.');
+    expect(texts(box, 'p').at(-1)).toContain('Of 21,225 flights that day, by 12 airlines, 985 were cancelled and 125 had to land somewhere else. The other counts on this page leave these out.');
     expect([record.cancelled, record.turnedAway]).toEqual([985, 125]);
     // the two limits of the rule, as `the tables believe a flight before only where it can be the one` holds them
     expect(texts(box, 'p')[0]).toContain('if it was late by at least as many minutes as the next one lost, or by up to 14 fewer');
@@ -137,7 +137,7 @@ describe('the day of a plane', () => {
     expect(texts(await day('PHX 17:08 N604AW'), '.stops')).toEqual(['The record stops here: the record shows no flight by this plane in the 5 h 11 min before']);
   });
   it('draws each minute equally long, with the look of its reason', async () => {
-    // one with every kind of bar among them: no reason kept, sent elsewhere first, all four reasons, and one flight alone
+    // one with every kind of bar among them: no reason kept, one that had to land somewhere else first, all four reasons, and one flight alone
     const days = [example.flight, several.flight, unknown.flight, 'JFK 06:59 N330TJ', 'SJU 01:00 N17420', 'CLE 00:40 N660FR', ...asked.filter(({ fresh }) => fresh.some(([reason]) => reason === 'security')).slice(0, 4).map(keyOf)], seen = new Set<string>();
     for (const key of days) for (const room of [494, 334]) {
       const box = await day(key, room), flights = all(box, '.day .flight'), chain = flights.map((one) => row(one.parentElement!.parentElement!.getAttribute('data-node')!));

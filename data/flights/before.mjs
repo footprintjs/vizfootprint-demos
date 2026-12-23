@@ -4,7 +4,8 @@
  * On a bad day planes do not fly in the order of the plan, so this goes by the time each flight really left. A flight
  * here has a `plane`, a `from`, a `to` and a `day` that is a number. It was `planned` to leave and `lands` at times of
  * the two airports, like `0920`. In minutes it `takes` so long by the plan, `left` so much after it, and was so `late`
- * at the other end, or null when it never came there. `flew` is false when it was cancelled.
+ * at the other end, or null when it never came there. `flew` is false when it was cancelled. And `brought` is the plane
+ * that came in with it, or null: a flight that had to land somewhere else may end there, or go on with another plane.
  */
 const DAY = 1440;
 const minutes = (time) => Math.floor(time / 100) * 60 + (time % 100);
@@ -40,13 +41,22 @@ export function timesOf({ day, from, planned, takes, left, late }, clocks) {
   return { planned: at, left: at + left, came: late === null ? null : at + takes + late };
 }
 
-/** For each flight the one that its plane flew last before it. A cancelled flight moves no plane. */
+/**
+ * For each flight the last one that its plane flew before it. Or `part`, when it flew only a part of that one: up to
+ * where it had to land, or on from there. A cancelled flight moves no plane.
+ */
 export function flightsBefore(flights, clocks) {
+  const turns = [];
+  for (const one of flights.filter(({ flew }) => flew)) {
+    const { left, came } = timesOf(one, clocks);
+    turns.push({ at: left, plane: one.plane, one });
+    // a second plane had it just before it came in, and that is enough to put this into the order of what that plane flew
+    if (one.brought !== null && one.brought !== one.plane) turns.push({ at: came, plane: one.brought });
+  }
   const before = new Map(), last = new Map();
-  const flown = flights.filter(({ flew }) => flew).map((one) => ({ one, at: timesOf(one, clocks).left })).sort((a, b) => a.at - b.at);
-  for (const { one } of flown) {
-    if (last.has(one.plane)) before.set(one, last.get(one.plane));
-    last.set(one.plane, one);
+  for (const { plane, one } of turns.sort((a, b) => a.at - b.at)) {
+    if (one && last.has(plane)) before.set(one, last.get(plane));
+    last.set(plane, one?.brought === plane ? one : 'part');
   }
   return before;
 }

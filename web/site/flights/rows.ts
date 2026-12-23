@@ -31,7 +31,7 @@ const wordsOf = (text: string): Line => text.split(' ').map((word) => ({ word })
 
 /** What a flight brought in itself, under its bar. If most of the delay in question began there, it says that first. */
 function noteOf(one: Flight, origin?: Origin): Line {
-  if (one.handed === null) return wordsOf(one.turnedAway ? 'sent to another airport first, no reason is kept' : 'no reason is kept under 15 min');
+  if (one.handed === null) return wordsOf(one.turnedAway ? 'had to land somewhere else first, no reason is kept' : 'no reason is kept under 15 min');
   const fresh = newMinutes(one);
   if (!fresh.length) return wordsOf('nothing new');
   return [...wordsOf(`${beginWords(origin, one) || 'new'}:`), ...fresh.flatMap(({ reason, minutes }, i) => {

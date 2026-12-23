@@ -32,6 +32,6 @@ export function Meanings() {
     </dl>
     <p>Airlines write these minutes down themselves, for flights that come in 15 minutes late or more. They do not write down which flight came before. This page finds it by the number of the plane, the times and the places. It believes that flight if it was late by at least as many minutes as the next one lost, or by up to 14 fewer, because airlines count in ways of their own. And it must have come in no more than two hours before the next one was to leave.</p>
     <p>A plane can also make up time. So the page names a flight only if it brought more than half of the delay, whichever minutes the plane made up.</p>
-    <p>Of {count(planned, 'flight')} that day, by {airlines} airlines, {number(cancelled)} were cancelled and {number(turnedAway)} were sent to another airport first. They are not counted here. Dots that would cover each other on the map stand side by side.</p>
+    <p>Of {count(planned, 'flight')} that day, by {airlines} airlines, {number(cancelled)} were cancelled and {number(turnedAway)} had to land somewhere else. The other counts on this page leave these out. Dots that would cover each other on the map stand side by side.</p>
   </section>;
 }

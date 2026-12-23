@@ -3,7 +3,7 @@ import { flightOf, gaps, handovers, reasons, type Flight, type Gap, type Reason 
 
 const before = new Map(handovers.map((one) => [one.after, one.before])), after = new Map(handovers.map((one) => [one.before, one.after]));
 
-/** All flights that hang together with this one, from the first to the last. */
+/** All flights that are connected to this one, from the first to the last. */
 export function chainOf(key: string): readonly Flight[] {
   let first = key;
   while (before.has(first)) first = before.get(first)!;

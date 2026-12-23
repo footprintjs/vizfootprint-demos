@@ -33,10 +33,10 @@ export function stopWords(first: Flight): string {
   const stop = stopAt(first), { late, stood } = gaps.get(first.flight) ?? {};
   return stop === undefined ? '' : {
     little: 'no reason is kept under 15 minutes',
-    'turned away': 'no reason is kept for a flight that was sent to another airport first',
+    'turned away': 'no reason is kept for a flight that had to land somewhere else first',
     none: 'the record of this month shows no earlier flight by this plane',
+    part: 'the flight before had to land somewhere else, and this plane flew only a part of it',
     elsewhere: 'the flight before ended at another airport',
-    'never came': 'the flight before was sent to another airport',
     'long before': `the record shows no flight by this plane in the ${span(stood ?? 0)} before`,
     'on time': `the flight before came in ${lateWords(late ?? 0, 'minute')}`,
     'too little': `the flight before was only ${lateWords(late ?? 0, 'minute')}`,
@@ -48,7 +48,7 @@ export const beginWords = (origin: Origin | undefined, one: Flight): string => (
 
 /** The answer to "why was it late?": how much came with the plane, and where most of the delay began. */
 export function whyWords(one: Flight): string {
-  if (one.turnedAway) return `It was sent to another airport first, and came in ${lateWords(one.late, 'minute')}. No reason is kept for such a flight.`;
+  if (one.turnedAway) return `It had to land somewhere else first, and came in ${lateWords(one.late, 'minute')}. No reason is kept for such a flight.`;
   if (one.handed === null) return `It was only ${lateWords(one.late, 'minute')}, and under 15 minutes no reason is kept.`;
   const way = wayTo(one), origin = originOf(one), backTo = (at: Flight) => way.length - 1 - way.indexOf(at);
   if (origin.says === 'one' && origin.at === one) return `${origin.all ? 'This' : 'Most of this'} delay began here. The record names ${causes(one)}.${one.handed ? ` ${span(one.handed, 'minute')} more came with the plane.` : ''}`;
@@ -64,17 +64,17 @@ export function whyWords(one: Flight): string {
   if (origin.because === 'rest') return `${came} For up to ${origin.rest} of them the record does not say where they are from, and they could make the difference. So it ${no}`;
   const first = way[0]!, stop = stopAt(first), back = way.length - 1, where = back ? `The walk back ends ${earlier(back)}, at ${titleOf(first)}. ` : '';
   const why = stop === 'little' ? `It was only ${lateWords(first.late, 'minute')}, and under 15 minutes no reason is kept.`
-    : stop === 'turned away' ? `It was sent to another airport first, and came in ${lateWords(first.late, 'minute')}. No reason is kept for such a flight.`
+    : stop === 'turned away' ? `It had to land somewhere else first, and came in ${lateWords(first.late, 'minute')}. No reason is kept for such a flight.`
     : `${back ? 'There' : 'But'} ${stopWords(first)}${stop === 'too little' ? `, too little for ${span(first.handed!, 'minute')}` : ''}.`;
   return `${came} ${where}${why} So the record ${no}`;
 }
-/** The answer to "what came after it?". */
+/** The answer to "what came after it?". The plane may have gone on late the day after, and the page does not look there. */
 export function afterWords(one: Flight): string {
   const all = chainOf(one.flight), rest = all.slice(all.indexOf(one) + 1), last = rest.at(-1);
   if (!last) return 'The page finds no later flight on this day that lost time because of this one.';
   const late = lateWords(last.late, 'minute');
-  return rest.length === 1 ? `One more flight lost time because the plane came in late: ${titleOf(last)}. It was ${late}.`
-    : `${rest.length} more flights lost time because the plane came in late. The last one, ${titleOf(last)}, was ${late}.`;
+  return rest.length === 1 ? `The page finds one more flight that lost time because the plane came in late: ${titleOf(last)}. It was ${late}.`
+    : `The page finds ${rest.length} more flights that lost time because the plane came in late. The last of them, ${titleOf(last)}, was ${late}.`;
 }
 export const answerWords = ({ seed, derivation }: Walk): string => (derivation === 'upstream' ? whyWords : afterWords)(flightOf(seed));
 
@@ -99,7 +99,7 @@ export function stepWords(step: Pick<CommitView, 'viewId' | 'kind' | 'field' | '
 export function nowWords({ walk, airport, hours }: Asked): string {
   if (walk) {
     const all = chainOf(walk.seed).map(({ flight }, i) => ({ flight, nth: i + 1 }));
-    if (all.length === 1) return 'This is the way it flew. No other late flight hangs together with it.';
+    if (all.length === 1) return 'This is the way it flew. The page finds no other late flight on this day that is connected to it.';
     const others = all.filter(({ flight }) => flight !== walk.seed && !walk.ids.includes(flight)).map(({ nth }) => nth);
     return `The numbers follow the plane from flight to flight.${others.length ? ` ${listed(others)} ${others.length === 1 ? 'is' : 'are'} not part of the answer.` : ''}`;
   }

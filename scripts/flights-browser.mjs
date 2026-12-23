@@ -1,5 +1,6 @@
 // Walk the page about late flights by pointer, by keys and with its scripted agent, on a desk and on a phone.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { visitor } from './network-page.mjs';
 
 const { open, walkAll } = await visitor(process.argv[2] ?? new URL('../dist/flights/index.html', import.meta.url).href);
@@ -20,6 +21,12 @@ const found = {
 };
 const noon = '30 late flights from San Diego between 12:00 and 16:00';
 const working = 'The agent is on its way to the answer.', nothing = 'Find a flight';
+/** How many late flights flew between two airports of the map, by the names of their cities, as the file has them. */
+const table = JSON.parse(readFileSync(new URL('../data/flights/2026-07-06.json', import.meta.url), 'utf8'));
+function between(...names) {
+  const [here, there] = names.map((name) => table.airports.filter(([code, city]) => [city, city.replace(/, .*/, ''), `${city.replace(/, .*/, '')} (${code})`].includes(name)).map(([code]) => code));
+  return table.flights.filter(([, from, to, day, , late, why]) => day === 0 && late >= 15 && why !== 'turned away' && ((here.includes(from) && there.includes(to)) || (here.includes(to) && there.includes(from)))).length;
+}
 
 async function visit(options) {
   const visited = await open('', options), { page } = visited;
@@ -68,6 +75,9 @@ async function byPointer(viewport) {
   await answers(because);
   await now(follows);
   assert.deepEqual([await numbers(), await looking('reached'), await looking('chosen'), await looking('origin')], [[[1, 2, 3, 4], []], [1, 2, 3], [4], [1]]);
+  // on a phone the words under a bar take two lines
+  const weights = await page.locator('.day .flight').evaluateAll((all) => all.map((one) => [...new Set([...one.querySelectorAll('.note')].map((note) => getComputedStyle(note).fontWeight))].join()));
+  assert.deepEqual(weights, ['600', '400', '400', '400'], 'the flight where most of it began says so in bold');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'panel', 'the button that was pressed is gone, so its answer has the keyboard');
   await whole();
   await fits();
@@ -85,7 +95,7 @@ async function byPointer(viewport) {
   await node(day[0]).click();
   await answers('This delay began here. The record names the airline (48 min) and the air traffic system (8 min).');
   await press('What came after it?');
-  await answers('3 more flights lost time because the plane came in late. The last one, the 13:30 from San Diego to St. Louis, was 95 minutes late.');
+  await answers('The page finds 3 more flights that lost time because the plane came in late. The last of them, the 13:30 from San Diego to St. Louis, was 95 minutes late.');
   const steps = ['Flights from San Diego', 'Flights between 12:00 and 16:00', why, 'What came after the 13:30 from San Diego to St. Louis?', 'Why was the 11:50 from Dallas to San Diego late?', 'Why was the 05:40 from Nashville to Washington (DCA) late?', 'What came after the 05:40 from Nashville to Washington (DCA)?'];
   assert.deepEqual(await history(), steps.map((step) => `${step} by you`));
 
@@ -151,7 +161,8 @@ async function byKeys(viewport) {
   const told = async () => (await page.locator('[aria-live]').allTextContents()).join(' ');
   assert.match(await told(), /Seattle, 140 late flights/);
   await key('ArrowRight');
-  assert.match(await told(), /Edge between Seattle and .*Caption: \d+ late flights?/);
+  const [, there, late] = /Edge between Seattle and (.+)\. Caption: (\d+) late flights? between them/.exec(await told()) ?? assert.fail(await told());
+  assert.equal(Number(late), between('Seattle', there), `the late flights between Seattle and ${there}`);
   await goTo('#map', 'SEA');
   await key('Enter');
   await now(SEA);
@@ -280,6 +291,10 @@ async function dressed([width, colorScheme, forcedColors, font]) {
   assert(names.length >= 4, `${where}: the largest airports have their names`);
   apart(names, 'names');
   within(names, card, 'the name');
+  const look = (marks) => page.locator(marks).first().evaluate((one) => { const { fill, stroke, strokeWidth, fontSize } = getComputedStyle(one); return { colours: `${fill} ${stroke}`, wide: parseFloat(strokeWidth), letters: parseFloat(fontSize) }; });
+  /** The letters of both charts are as large as a person asked for. A small map takes a little of that. */
+  const letters = async (marks, least) => { const { letters } = await look(marks); assert(letters >= (least * font) / 16 && letters <= (13 * font) / 16, `${where}: ${marks} has letters of ${letters}`); };
+  await letters('#map .over > g > text', 10);
   const row = page.locator('ol.late button').first();
   assert(await row.evaluate((one) => one.scrollWidth <= one.clientWidth + 1), `${where}: a flight of the list stands whole in its row`);
   // the times of day under the bars have room between them, and the key has the looks of the bars
@@ -328,9 +343,12 @@ async function dressed([width, colorScheme, forcedColors, font]) {
   // the flight in question, its answer and the rest are told apart, and not by colour alone
   await node('PIA 16:22 N587NN').click();
   await page.locator('.day .flight.faded').waitFor();
-  const look = (which) => page.locator(`.day .flight.${which} .tile`).first().evaluate((one) => { const { fill, stroke, strokeWidth } = getComputedStyle(one); return [`${fill} ${stroke}`, parseFloat(strokeWidth)]; });
-  const [chosen, reached, faded] = [await look('chosen'), await look('reached'), await look('faded')];
-  assert(chosen[1] >= 2 * reached[1] && reached[0] !== faded[0], `${where}: ${JSON.stringify([chosen, reached, faded])}`);
+  const [chosen, reached, faded] = [await look('.day .chosen .tile'), await look('.day .reached .tile'), await look('.day .faded .tile')];
+  assert(chosen.wide >= 2 * reached.wide && reached.colours !== faded.colours, `${where}: ${JSON.stringify([chosen, reached, faded])}`);
+  // and so are their ways and numbers on the map
+  const [way, otherWay, nth, otherNth] = [await look('.leg:not(.other)'), await look('.leg.other'), await look('.nth:not(.other) circle'), await look('.nth.other circle')];
+  assert(way.wide >= 2 * otherWay.wide && way.colours !== otherWay.colours && nth.colours !== otherNth.colours, `${where}: ${JSON.stringify([way, otherWay, nth, otherNth])}`);
+  await letters('.day .when', 13);
   assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
   await page.close();
 }

@@ -1,5 +1,5 @@
 /** Where most of the minutes of a flight began, and when the record does not say it. */
-import { added, stopAt, wayTo } from './chain';
+import { added, wayTo } from './chain';
 import { lateOnes, type Flight } from './flights';
 
 type Way = readonly Flight[];
@@ -32,8 +32,8 @@ export type Origin =
   /** No flight did, even if it brought all the minutes without a place as well. */
   | { readonly says: 'several' }
   /**
-   * The record does not say it, because the walk back came to a `stop`, or the plane `made up` time on the way. Or a
-   * `rest` of the minutes makes the difference: up to so many without a place, and less than half of them.
+   * The record does not say it. The walk back came to a `stop`, and half of the minutes or more can be from before it.
+   * Or it matters which ones the plane `made up`. Or the `rest` makes the difference: up to so many without a place.
    */
   | { readonly says: 'unknown'; readonly because: 'stop' | 'made up' | 'rest'; readonly rest: number };
 
@@ -46,8 +46,9 @@ function find(one: Flight): Origin {
     if (least > half) return { says: 'one', at, all: least === one.late };
   }
   if (way.every((_, n) => own(n, true)[1] <= half)) return { says: 'several' };
-  const [, rest] = reach(way, (i) => unplaced(way, i));
-  return { says: 'unknown', because: stopAt(way[0]!) && rest >= half ? 'stop' : way.some((_, n) => own(n)[1] > half) ? 'made up' : 'rest', rest };
+  // the first flight has minutes without a place only where the record stops
+  const [, before] = reach(way, (i) => (i ? 0 : unplaced(way, 0))), [, rest] = reach(way, (i) => unplaced(way, i));
+  return { says: 'unknown', because: before >= half ? 'stop' : way.some((_, n) => own(n)[1] > half) ? 'made up' : 'rest', rest };
 }
 const found = new Map<string, Origin>();
 /** Where most of the minutes of this flight began. */

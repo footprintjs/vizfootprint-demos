@@ -4,7 +4,7 @@
 On Monday, 6 July 2026, 6,859 flights in the United States came in 15 minutes
 late or more, and 4,107 of them lost time because their plane came in late. The
 page walks back from such a flight, through the day of its plane, to where the
-delay began.
+delay began. Flights that had to land somewhere else first are not among them.
 
 1. Press an airport on the map, or choose it by its name. Then press a time of
    day. The list holds the flights that are left.
@@ -32,7 +32,9 @@ page works that out in three steps.
 
 1. **Which flight came before.** It is the last one the same plane really flew before
    this one. On a bad day that is not always the one before it in the plan.
-   [`before.mjs`](../../../data/flights/README.md) goes by the times each flight left.
+   [`before.mjs`](../../../data/flights/README.md) goes by the times each flight left,
+   in the record of the whole month. A flight that has to land somewhere else may go on
+   with another plane. If this plane flew only a part of it, the walk back ends there.
 2. **Whether it can be the one.** It must have ended where this one begins, and come in
    no more than two hours before this one was to leave. A plane that came in earlier
    was there in time. If this flight had to wait for it after all, it most likely flew
@@ -40,7 +42,8 @@ page works that out in three steps.
    And it must have been late enough: a flight that was on time cannot make
    the next one late, and one that was 46 minutes late cannot hand on 101. Airlines count
    these minutes in ways of their own, so up to 14 more may go on.
-   [`flights.ts`](flights.ts) holds this rule. Of 4,197 pairs it believes 3,359.
+   [`flights.ts`](flights.ts) holds this rule. The file has 4,198 flights whose plane
+   came in late, and for 3,357 of them it believes the flight before.
 3. **Where most of the delay began.** Between two flights a plane makes up time, and the
    record does not say which minutes those were. So [`origin.ts`](origin.ts) names a
    flight only if it brought more than half of the delay, whichever minutes the plane
@@ -55,11 +58,12 @@ That gives four answers. For the 6,859 late flights, most of the delay began
 | 94 | on no single one: it came bit by bit, on several flights |
 | 1,540 | where the record does not say |
 
-In 1,113 of the last ones the walk back comes to a flight where the record stops: the
-flight before it cannot be the one, or no reason is kept. That is so for a flight less
-than 15 minutes late, and for one that was sent to another airport first. In 301 it
-matters which minutes the plane made up. And in 126 the record does not say where a few
-of the minutes are from, and those make the difference.
+In 1,083 of the last ones the walk back comes to a flight where the record stops, and
+half of the delay or more can be from before it. There the flight before cannot be the
+one, or no reason is kept: there is none for a flight less than 15 minutes late, and none
+for one that had to land somewhere else first. In 310 it matters which minutes the plane
+made up. And in 147 the record does not say where some of the minutes are from, and those
+make the difference.
 
 A reason is what the airline wrote down. It is no proof.
 
@@ -96,7 +100,7 @@ no model, and asks the network for nothing. Reloading starts a new session.
 - **A name that has no room is left out.** The largest airports come first, and
   each dot says its name under the pointer and to the keyboard.
 - **Words take a second line** where a row has no room for them, so large letters
-  stay large. The page fits windows from 280 pixels on.
+  stay large. With letters of the usual size the page fits windows from 280 pixels on.
 
 ## Another day
 
@@ -104,7 +108,8 @@ no model, and asks the network for nothing. Reloading starts a new session.
 file in [`flights.ts`](flights.ts), choose the three examples in [`guide.ts`](guide.ts),
 one for each answer, and change the date where the page says it, in
 [`Page.tsx`](Page.tsx) and [`Find.tsx`](Find.tsx). All other numbers follow. The tests
-hold those of this day, so they ask for a look.
+hold those of this day, so they ask for a look. The first day of a month and the last two
+do not work: a walk back needs the days around it, and the file of a month ends there.
 
 ## Run it
 
@@ -123,5 +128,5 @@ large letters. The unit tests are in three files. [One](../../../tests/flights.t
 walks back from every late flight a second time, plays its minutes one by one, and
 compares the answers. [One](../../../tests/flights-page.test.tsx) counts what a person
 sees, from the text at the top to the length of each bar. And
-[one](../../../tests/flights-data.test.ts) tries the rules of the data on small days made
-by hand.
+[one](../../../tests/flights-data.test.ts) makes the table of small days that were written
+by hand, as the bureau writes them.
