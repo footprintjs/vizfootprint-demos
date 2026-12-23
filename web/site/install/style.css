@@ -1,0 +1,19 @@
+.numbers { display: flex; flex-wrap: wrap; gap: .2rem 2rem; margin: .7rem 0 .9rem; color: var(--soft); }
+.numbers b { margin-right: .2rem; color: var(--ink); font-size: 1.6rem; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.lead { font-weight: 600; }
+
+/* the bar along the bottom of a box: the room of the open box, and the part of it this one takes */
+.whole { fill: var(--tint); }
+.share { fill: var(--accent); }
+.vzf-dim .share { fill: var(--faint); }
+/* a neighbour of the open box: joined to it, and not in it */
+.map .outside .vzf-net-box-ground { stroke-dasharray: 5 4; }
+@media (forced-colors: active) { .whole { stroke: CanvasText; } }
+
+.facts { display: grid; gap: .35rem; margin-bottom: .5rem; font-size: .9rem; }
+/* side by side where there is room for both, and one under the other in large text */
+.facts div { display: flex; flex-wrap: wrap; gap: 0 .5rem; }
+.facts dt { flex: 0 0 6.5rem; }
+.facts dd { flex: 1 1 9rem; min-width: 0; overflow-wrap: anywhere; }
+/* the chart keeps room at its left for an axis it does not draw. With that room each year is wide enough to press, also on a phone of 360 pixels */
+#years { margin-left: -27px; }

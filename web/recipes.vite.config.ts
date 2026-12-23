@@ -12,6 +12,8 @@ const folders = {
   nearby: ['site/recipes/nearby', 'nearby'],
   calendar: ['site/recipes/calendar', 'calendar'],
   network: ['site/recipes/network', 'network'],
+  install: ['site/install', 'install'],
+  recall: ['site/recipes/recall', 'recall'],
   accessible: ['site/recipes/accessible', 'accessible'],
   catalog: ['site/recipes/catalog', 'catalog'],
   prices: ['site/recipes/prices', 'prices'],

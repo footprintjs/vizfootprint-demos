@@ -1,8 +1,9 @@
 /** The café network of `web/site/recipes/network`: its data, its three arrangements, its session and its words. */
 import { describe, expect, it } from 'vitest';
+import { held, stepBefore, travelOf } from '../web/site/network-page/steps';
 import { placements, type PlacementName } from '../web/site/recipes/network/places';
 import { boxOf, network, planOf } from '../web/site/recipes/network/plan';
-import { held, inside, openCafe, stepBefore, travelOf, views, type Cafe } from '../web/site/recipes/network/session';
+import { inside, openCafe, views, type Cafe } from '../web/site/recipes/network/session';
 import { faults, lines, places, things } from '../web/site/recipes/network/shop';
 import { boxWords, faultWords, insideWords, pickWords, reachedBy, stepWords, walkWords } from '../web/site/recipes/network/words';
 

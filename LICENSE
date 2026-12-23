@@ -36,3 +36,6 @@ they are:
                converted by the ISC-licensed `us-atlas` package, whose
                copyright notice travels with the file it produced; see
                `data/geo/LICENSE-us-atlas`.
+  data/npm/    names, versions, dates, sizes and licences of packages, as the
+               public npm registry states them. Facts only: the code of each
+               package belongs to its authors.

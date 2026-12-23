@@ -42,10 +42,10 @@ map up.
 | [`OwnMap.tsx`](OwnMap.tsx) | step 3: `networkSurface` finds the press, moves with the keys and says the words |
 | [`drawings/`](drawings/) | one file for each tool. It only paints |
 | [`InsideMap.tsx`](InsideMap.tsx) | step 4: `VizNetwork` with its own boxes, two kinds of lines and a legend |
-| [`panels.tsx`](panels.tsx) | what stands beside the map: faults, history, answers and code. Its button keeps the keyboard when there is nothing to press |
-| [`keyboard.ts`](keyboard.ts) | keeps what the keyboard is on in view, above the bar |
+| [`panels.tsx`](panels.tsx) | what stands beside the map: faults, answers and code |
 | [`words.ts`](words.ts) | what the page says, made from the record |
 | [`steps.tsx`](steps.tsx) | the four steps: address, question, what to try and what to look at |
+| [`../../network-page/`](../../network-page/README.md) | what this page shares with the other pages about a network: the history, the buttons, the room for the map and the keyboard |
 
 Everything comes from the public doors of the library. The page needs no key
 and no model, and asks the network for nothing. Reloading starts a new session.

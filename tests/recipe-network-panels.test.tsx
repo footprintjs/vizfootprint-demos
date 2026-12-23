@@ -4,7 +4,8 @@ import { act, type ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, expect, it } from 'vitest';
 import type { SessionViewState } from 'vizfootprint/ui';
-import { Ask, Faults } from '../web/site/recipes/network/panels';
+import { Ask } from '../web/site/network-page/Ask';
+import { Faults } from '../web/site/recipes/network/panels';
 import type { Cafe } from '../web/site/recipes/network/session';
 import { faults, type Fault } from '../web/site/recipes/network/shop';
 
