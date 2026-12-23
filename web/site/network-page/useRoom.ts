@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { showKeyboard } from './keyboard';
+import { LEAST } from './useWidth';
 
 /** The room there is for the map in a window, above the bar, and the size of text a person asked for: 1 is 16 pixels. */
 export function useRoom() {
@@ -8,7 +9,8 @@ export function useRoom() {
   useEffect(() => {
     const measure = () => {
       const { offsetHeight } = bar.current!;
-      setSize({ room: Math.floor(room.current!.clientWidth), high: innerHeight - offsetHeight, em: rem.current!.offsetWidth / 80 });
+      // a page that is hidden has no room and no letters. Its map keeps the least size there is, until it comes back
+      setSize({ room: Math.max(LEAST, Math.floor(room.current!.clientWidth)), high: innerHeight - offsetHeight, em: rem.current!.offsetWidth / 80 || 1 });
       // the bar stands over the end of the window, so what the keyboard is on comes to rest above it, however high it is
       document.documentElement.style.setProperty('--bar', `${offsetHeight}px`);
       showKeyboard();

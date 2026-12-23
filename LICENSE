@@ -39,3 +39,8 @@ they are:
   data/npm/    names, versions, dates, sizes and licences of packages, as the
                public npm registry states them. Facts only: the code of each
                package belongs to its authors.
+  data/flights/
+               U.S. Bureau of Transportation Statistics on-time records — a
+               work of the United States Government, public domain. Where the
+               airports are is from OurAirports, public domain. The outline of
+               the country is made from `us-atlas`: see `data/geo/` above.
