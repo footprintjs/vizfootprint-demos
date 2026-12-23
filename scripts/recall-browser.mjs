@@ -12,6 +12,7 @@ const says = {
 };
 const story = ['What leads to Station?', 'What leads to School?', 'Who gets what River field sends?'];
 const [whence, who] = ['Where does it come from?', 'Who else got it?'];
+const working = 'The agent is on its way to the answer.';
 
 async function visit(options) {
   const visited = await open('', options), { page } = visited;
@@ -23,12 +24,14 @@ async function visit(options) {
     marks: async () => Object.fromEntries(await page.locator('#map .place:has(.leads)').evaluateAll((all) => all.map((one) => [one.querySelector(':scope > text:not(.note)').textContent, one.querySelector('.leads').textContent]))),
     counted: async () => (await page.locator('.cards .vzf-barval').allTextContents()).map(Number),
     lines: () => page.locator('#map .trip.reached').count(),
+    stop: page.getByRole('button', { name: 'Stop', exact: true }),
+    shelf: (shop) => page.locator('.cards').getByRole('button', { name: `select ${shop} ` }),
   };
 }
 
 /** By pointer: the story in three presses, and what else a person can press. */
 async function byPointer(viewport) {
-  const { page, place, now, at, press, history, fits, looking, marks, counted, lines } = await visit({ viewport });
+  const { page, place, now, at, press, history, fits, looking, marks, counted, lines, shelf } = await visit({ viewport });
   await now(start);
   await at('No step');
   await fits();
@@ -68,13 +71,20 @@ async function byPointer(viewport) {
   await now(says.Station);
   assert.deepEqual(Object.keys(await marks()), ['Hill field', 'River field', 'Kitchen 1', 'Truck 1'], 'a step back takes away what was found after it');
   assert.equal(await page.getByText('On both lists').count(), 0);
+  // a bar asks about its shop, as the shop on the map does, and is marked while the answer stands
+  await shelf('Airport').click({ force: true });
+  await now('4 places lead to Airport: Hill field, River field, Kitchen 1 and Truck 1.');
+  assert.equal(await shelf('Airport').getAttribute('aria-pressed'), 'true');
+  await shelf('Airport').click({ force: true });
+  await now(start);
+  assert.equal(await shelf('Airport').getAttribute('aria-pressed'), 'false');
   await fits();
   await page.close();
 }
 
 /** With the keyboard alone, from the first Tab. */
 async function byKeys(viewport) {
-  const { page, now, tabTo, seen, history } = await visit({ viewport });
+  const { page, now, tabTo, seen, history, stop, isOn } = await visit({ viewport });
   const ring = '#map .vzf-net-ring', key = async (name) => { await page.keyboard.press(name); await page.waitForTimeout(120); };
   const on = (name) => page.locator(`#map [data-node="${name}"] .vzf-net-ring`).count();
   const goTo = async (name) => {
@@ -106,13 +116,28 @@ async function byKeys(viewport) {
   const told = page.locator('[aria-live]').filter({ hasText: 'River field' });
   await goTo('River field');
   assert.match((await told.allTextContents()).join(' '), /River field, a field, it grows lettuce, it leads to Station and School/);
+
+  // Stop does not vanish from under the keyboard: not when the agent is done, and not when it is pressed
+  for (const pressed of [false, true]) {
+    await page.reload();
+    await now(start);
+    await page.getByRole('button', { name: who, exact: true }).focus();
+    await page.keyboard.press('Enter');
+    await stop.focus();
+    if (pressed) await page.keyboard.press('Enter');
+    await page.waitForFunction((text) => document.querySelector('#now').textContent !== text, working);
+    if (!pressed) await now(says.River);
+    assert(await isOn('Stop'), 'the keyboard is still on Stop');
+    assert.equal(await stop.getAttribute('aria-disabled'), 'true', 'there is nothing to stop any more');
+    await page.keyboard.press('Tab');
+    await stop.waitFor({ state: 'detached' });
+  }
   await page.close();
 }
 
 /** The agent, with its arrow in motion as a visitor sees it. */
 async function byAgent(viewport) {
-  const { page, now, at, press, place, history, marks } = await visit({ viewport, reducedMotion: 'no-preference' });
-  const stop = page.getByRole('button', { name: 'Stop', exact: true }), working = 'The agent is on its way to the answer.';
+  const { page, now, at, press, place, history, marks, stop, told } = await visit({ viewport, reducedMotion: 'no-preference' });
   await press(whence);
   await now(working);
   await page.getByText('What leads to Station?', { exact: true }).first().waitFor();
@@ -123,11 +148,25 @@ async function byAgent(viewport) {
   await page.waitForFunction(() => document.getAnimations().length === 0);
   await press(who);
   await now(says.River);
-  assert.deepEqual(await history(), story.map((step) => `${step} by an assistant`));
+  assert.deepEqual(await history(), story.map((step) => `${step} by the agent`));
   // it knows what was found already, and presses no more than it has to
   await press(whence);
   await now(says.both);
   await at('Step 4 of 4');
+  // the other question about the same place is not its answer
+  await press('Who gets it');
+  await now('School sends nothing on. The salad is eaten there.');
+  await press(whence);
+  await now(says.both);
+  await at('Step 6 of 6');
+  // the same question again begins again, and the page says so until the answer is there
+  await page.reload();
+  await now(start);
+  const lines = await told();
+  await page.getByRole('button', { name: whence, exact: true }).dblclick();
+  await now(says.both);
+  assert.deepEqual(await lines(), [start, working, says.both]);
+  assert.equal(await stop.count(), 0);
 
   // Stop keeps what the agent has done, and a person comes first
   await page.reload();

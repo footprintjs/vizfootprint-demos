@@ -26,6 +26,21 @@ export async function visitor(home) {
       press: (name) => page.getByRole('button', { name, exact: true }).click(),
       history: async () => (await steps.allTextContents()).map((text) => text.replace(/^\d+ /, '')),
       fits: async () => assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the page is wider than the window'),
+      /** The box of this name comes to stand whole in the frame of the map, from side to side. */
+      inFrame: (name) => page.waitForFunction((key) => {
+        const [frame, box] = ['.room, .vzf-net-scroll', `[data-node="${key}"]`].map((one) => document.querySelector(one)?.getBoundingClientRect());
+        return !!box && box.left >= frame.left && box.right <= frame.right;
+      }, name).catch(async (error) => { throw new Error(`${name} is not whole in the frame of the map`, { cause: error }); }),
+      /** From now on, every line under the map, one after another. */
+      told: async () => {
+        await page.evaluate(() => {
+          const line = document.querySelector('#now'), lines = (window.told = [line.textContent]);
+          new MutationObserver(() => { if (lines.at(-1) !== line.textContent) lines.push(line.textContent); }).observe(line, { childList: true, characterData: true, subtree: true });
+        });
+        return () => page.evaluate(() => window.told);
+      },
+      /** Whether the keyboard is on the button of this name. */
+      isOn: (name) => page.evaluate((text) => document.activeElement.textContent === text, name),
       /** Presses Tab until the test holds of the page. */
       tabTo: async (test) => {
         for (let i = 0; i < 40; i++) {

@@ -6,7 +6,9 @@ import '../network-page/look.css';
 import './style.css';
 import { Ask } from '../network-page/Ask';
 import { History, Moves } from '../network-page/History';
+import { Stop } from '../network-page/Stop';
 import { useAsked } from '../network-page/useAsked';
+import { useCentre } from '../network-page/useCentre';
 import { useLarger } from '../network-page/useLarger';
 import { useRoom } from '../network-page/useRoom';
 import { questionsOn } from './guide';
@@ -29,6 +31,8 @@ function Page({ install }: { readonly install: Install }) {
   const path = useMemo(() => (open.status === 'ready' ? open.map.path.map(String) : []), [open]);
   const own = state.selections.find(({ viewId, value }) => viewId === map.nodes && value !== null);
   const picked = own?.field === 'place' ? String(own.value) : undefined;
+  const named = picked ?? packageIn(path.at(-1));
+  useCentre(`[data-node="${named}"]`, [named, path, size?.room]);
   const onMap = packages.map(({ name }) => name).filter((name) => path.every((box) => boxesOf(name).includes(box)));
 
   return <main>
@@ -38,7 +42,7 @@ function Page({ install }: { readonly install: Install }) {
       <ul className="numbers">
         <li><b>1</b> you asked for</li>
         <li><b>{heldBy(FIRST).length}</b> came with it</li>
-        <li><b>{(all.bytes / 1e6).toFixed(1)} MB</b> on your disk, and {all.unsaid} give no size</li>
+        <li><b>{(all.bytes / 1e6).toFixed(1)} MB</b> {all.unsaid ? `or more on your disk: ${all.unsaid} state no size` : 'on your disk'}</li>
         <li><b>{oldest().year}</b> is the oldest</li>
       </ul>
     </header>
@@ -55,12 +59,12 @@ function Page({ install }: { readonly install: Install }) {
       <span className="rem" ref={rem} />
       <div className="bar" ref={bar}>
         <p id="now" role="status">{asked ? 'The agent is on its way to the answer.' : answer ?? nowWords(picked, path.at(-1))}</p>
-        <div className="moves"><Moves view={view} state={state} />{asked && <Ask onPress={agent.stop}>Stop</Ask>}</div>
+        <div className="moves"><Moves view={view} state={state} /><Stop on={asked !== undefined} onPress={agent.stop} /></div>
       </div>
     </section>
     <div className="cards">
-      <About name={picked ?? packageIn(path.at(-1))} />
-      <Years install={install} state={state} inside={new Set(picked === undefined ? onMap : [picked])} em={size?.em ?? 1} />
+      <About name={named} />
+      <Years install={install} state={state} inside={new Set(picked === undefined ? onMap : [picked])} scope={picked ?? 'what is on the map'} em={size?.em ?? 1} />
       <History view={view} state={state} words={stepWords} />
     </div>
     <footer>

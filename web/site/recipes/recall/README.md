@@ -12,8 +12,9 @@ fell sick at two of the shops. Where does it come from, and who else got it?
 
 A press asks one question: at a shop what leads there, at every other place who
 gets what it sends. **What leads here** and **Who gets it** turn the question
-round. The same press again lets go. Each question is one step, so **Back** and
-**Forward** move between the answers, and the marks come and go with them.
+round. A bar of the chart under the map asks about its shop too. The same press
+again lets go. Each question is one step, so **Back** and **Forward** move between
+the answers, and the marks come and go with them.
 
 The two buttons above the map start a scripted agent. No model is called. It
 presses the same places, an arrow shows each press, and every step is in the

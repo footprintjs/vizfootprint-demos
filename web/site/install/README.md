@@ -44,8 +44,10 @@ no model, and asks the network for nothing. Reloading starts a new session.
   map, and those that run behind a box, and says so above the map.
 - **A size that nobody states stays unknown.** The registry gives none for two of
   the packages. Their boxes say so, and a sum with one of them in it says "or more".
+  The largest package is the largest of those that state a size, and the answer says so.
 - **Another package:** `npm run data:npm -- express` writes `data/npm/express.json`.
-  Read that file in [`packages.ts`](packages.ts) instead.
+  Read that file in [`packages.ts`](packages.ts) instead, and name one of its
+  packages in the first question of [`guide.ts`](guide.ts).
 
 ## Run it
 

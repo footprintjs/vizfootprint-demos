@@ -15,5 +15,3 @@
 .facts div { display: flex; flex-wrap: wrap; gap: 0 .5rem; }
 .facts dt { flex: 0 0 6.5rem; }
 .facts dd { flex: 1 1 9rem; min-width: 0; overflow-wrap: anywhere; }
-/* the chart keeps room at its left for an axis it does not draw. With that room each year is wide enough to press, also on a phone of 360 pixels */
-#years { margin-left: -27px; }

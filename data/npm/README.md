@@ -7,7 +7,7 @@ them needs which. The page [What comes with one install](../../web/site/install/
 |---|---|
 | `asked`, `registry`, `retrievedAt` | the package that was asked for, where, and when. So there is no `PROVENANCE.json` beside it |
 | `packages` | name, version, the day that version was published, the size and the number of files after unpacking, and the licence |
-| `needs` | pairs: the first package lists the second one among its dependencies |
+| `needs` | pairs: the first package lists the second one among its dependencies, or among the ones it wants beside it |
 
 ## Where it comes from
 
@@ -17,8 +17,11 @@ which versions belong together, and nothing is downloaded or run. Then it asks t
 
 ```sh
 npm run data:npm              # axios
-npm run data:npm -- express   # any other package, into a file of its own
+npm run data:npm -- express   # another package, into a file of its own
 ```
+
+It stops and says why where one list would not be true: when a package comes in two versions, since the page
+tells packages apart by name, and when some of them are for one kind of computer only.
 
 A newer answer has other versions, and maybe other packages. The tests of the page hold the numbers it says
 today, so they ask for a look after a new fetch.

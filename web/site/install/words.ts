@@ -10,10 +10,10 @@ type Told = Pick<CommitView, 'viewId' | 'field' | 'value'>;
 /** One step of the history. `before` is the step before it in the same chart. */
 export function stepWords({ viewId, field, value }: Told, before?: Told): string {
   if (viewId === YEARS) return value === null ? 'Let go of the year' : `Lit what is from ${String(value)}`;
-  if (viewId !== map.nodes || value === null) return 'Went to the first map';
-  // to let go of a package is to pick its box again, which is open already
+  // to let go of a package is to pick its box again, which is open already. On the first map there is no box, so it is to pick nothing
   const left = before?.field === 'place' && before.value !== null ? String(before.value) : undefined;
-  if (isLevel(field) && left !== undefined && boxesOf(left).at(-1) === value) return `Let go of ${left}`;
+  if (left !== undefined && (boxesOf(left).at(-1) ?? null) === value) return `Let go of ${left}`;
+  if (viewId !== map.nodes || value === null) return 'Went to the first map';
   return `${isLevel(field) ? 'Opened' : 'Picked'} ${String(value)}`;
 }
 
@@ -51,12 +51,14 @@ export function nowWords(picked: string | undefined, box: string | undefined): s
   return `${name} and ${held.length} more: ${roomWords([name, ...held])}. ${box === undefined ? 'Press a box to see what is in it.' : held.length === 1 ? `The other one is only here because of ${name}.` : `The ${held.length} are only here because of ${name}.`}`;
 }
 
-export const largest = (): Package => packages.filter((one) => one.name !== FIRST).reduce((a, b) => ((b.bytes ?? 0) > (a.bytes ?? 0) ? b : a));
+/** Those that came along and state a size. Nobody knows about the others. */
+const sized = packages.filter((one) => one.name !== FIRST && one.bytes !== null);
+export const largest = (): Package => sized.reduce((a, b) => (b.bytes! > a.bytes! ? b : a));
 export const oldest = (): Package => packages.reduce((a, b) => (b.published < a.published ? b : a));
 
 export const answers = {
   why: (name: string) => `${wayWords(name)} ${others(name)}`,
-  room: () => { const { name, bytes } = largest(); return `${name}, with ${kb(bytes!)}. ${wayWords(name)}`; },
+  room: () => { const { name, bytes } = largest(); return `${name}, with ${kb(bytes!)}${sized.length < packages.length - 1 ? `, of the ${sized.length} that state a size` : ''}. ${wayWords(name)}`; },
   oldest: () => { const { name, published } = oldest(); return `${name}, from ${dayWords(published)}. ${wayWords(name)}`; },
 } as const;
 

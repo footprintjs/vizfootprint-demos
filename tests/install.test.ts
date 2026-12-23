@@ -107,7 +107,8 @@ describe('the words', () => {
     expect(answers.why('math-intrinsics')).toBe('axios needs form-data, which needs es-set-tostringtag, which needs get-intrinsic, which needs math-intrinsics. Nothing else here needs it.');
     expect(answers.why('hasown')).toMatch(/^axios needs form-data, which needs hasown\. 2 others here need it too\.$/);
     expect(neededBy('hasown')).toHaveLength(3);
-    expect(answers.room()).toBe('mime-db, with 205.5 KB. axios needs form-data, which needs mime-types, which needs mime-db.');
+    // two of the 25 do not say how large they are, and one of them could be the largest
+    expect(answers.room()).toBe('mime-db, with 205.5 KB, of the 23 that state a size. axios needs form-data, which needs mime-types, which needs mime-db.');
     expect(answers.oldest()).toBe('delayed-stream, from 30 April 2015. axios needs form-data, which needs combined-stream, which needs delayed-stream.');
   });
   it('say what is open, or what is picked and why it is there', () => {
@@ -126,6 +127,10 @@ describe('the words', () => {
     // to pick the box that is open is what the chart does to let go of a package in it
     expect(stepWords(step(map.nodes, 'inside', 'form-data +19'), step(map.nodes, 'place', 'hasown'))).toBe('Let go of hasown');
     expect(stepWords(step(map.nodes, 'inside', 'form-data +19'), step(map.nodes, 'place', 'ms'))).toBe('Opened form-data +19');
+    // on the first map no box is open, so there it is to pick nothing. Out of a box that is the way back
+    expect(stepWords(step(map.nodes, 'place', null), step(map.nodes, 'place', 'axios'))).toBe('Let go of axios');
+    expect(stepWords(step(map.nodes, 'place', null), step(map.nodes, 'place', 'hasown'))).toBe('Went to the first map');
+    expect(stepWords(step(map.nodes, 'inside', null), step(map.nodes, 'inside', 'form-data +19'))).toBe('Went to the first map');
     // a step after one that let go has a step before it with no value
     expect(stepWords(step(map.nodes, 'inside', 'form-data +19'), step(map.nodes, 'place', null))).toBe('Opened form-data +19');
     expect(stepWords(step(YEARS, 'year', '2015'))).toBe('Lit what is from 2015');
@@ -170,8 +175,13 @@ describe('the page’s one session', () => {
       const before = page.view.getState().commits.length, boxes: string[] = [];
       await questionsOn(page)[i]!.script(async (one) => {
         const to = 'value' in one ? one.value : undefined;
-        // a press is one a person could make: what is pressed stands on the map that is open
-        if (one.viewId === map.nodes && to !== null) expect((await shown(page)).boxes, where).toContain(to);
+        if (one.viewId === map.nodes) {
+          const { path, boxes } = await shown(page);
+          // a press is one a person could make: what is pressed stands on the map that is open
+          if (to !== null) expect(boxes, where).toContain(to);
+          // and it leaves a box only when that one is not on the way
+          else expect(boxesOf(name).slice(0, path.length), where).not.toEqual(path);
+        }
         const { ok } = (await tools.call('viz.dispatch', { verb: 'select', ...one })) as unknown as { readonly ok: boolean };
         expect(ok, where).toBe(true);
         boxes.push(String(to));

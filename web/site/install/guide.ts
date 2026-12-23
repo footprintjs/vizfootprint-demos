@@ -13,7 +13,8 @@ export function questionsOn({ maps, view }: Install): readonly Question[] {
     const way = boxesOf(name), now = maps.getState(), open = now.status === 'ready' ? now.map.path.map(String) : [];
     const known = open.every((box, i) => box === way[i]) ? open.length : 0;
     const own = view.getState().selections.find(({ viewId, value }) => viewId === map.nodes && value !== null);
-    if (!known && own) await press({ viewId: map.nodes, field: own.field!, value: null, intent: 'begin at the first map' });
+    // out of a box that is not on the way
+    if (own && open.length > known) await press({ viewId: map.nodes, field: own.field!, value: null, intent: 'begin at the first map' });
     for (const [i, box] of way.entries()) {
       if (i >= known) await press({ viewId: map.nodes, field: LEVELS[i]!, value: box, intent: `${name} is in there` });
     }
@@ -21,7 +22,7 @@ export function questionsOn({ maps, view }: Install): readonly Question[] {
   };
   return [
     { ask: `Why is ${WHY} here?`, answer: () => answers.why(WHY), script: goTo(WHY, 'this is the one') },
-    { ask: 'What takes the most room, after axios itself?', answer: answers.room, script: (press) => goTo(largest().name, 'the largest of the others')(press) },
+    { ask: 'What takes the most room, after axios itself?', answer: answers.room, script: (press) => goTo(largest().name, 'the largest that states a size')(press) },
     { ask: 'Which one is the oldest?', answer: answers.oldest, script: async (press) => {
       const { name, year } = oldest();
       await press({ viewId: YEARS, field: 'year', value: year, intent: 'the first year with a package' });

@@ -12,9 +12,11 @@ map and its own words. What is the same for all of them is here.
 | [`Ask.tsx`](Ask.tsx) | a button that says when there is nothing to press, and keeps the keyboard then |
 | [`agent.ts`](agent.ts) | runs a script of presses with an arrow on the map. A person comes first |
 | [`useAsked.ts`](useAsked.ts) | which question the agent works on, and the answer it came back with |
+| [`Stop.tsx`](Stop.tsx) | the button that ends the agent's turn, and does not vanish from under the keyboard |
 | [`useRoom.ts`](useRoom.ts) | how much room the map has, and how large the letters are that a person asked for |
 | [`useWidth.ts`](useWidth.ts) | how wide a card is, for the chart in it |
 | [`useLarger.ts`](useLarger.ts) | says when the map is larger than its frame |
+| [`useCentre.ts`](useCentre.ts) | then brings the thing in question to the middle of the frame |
 | [`keyboard.ts`](keyboard.ts) | brings what the keyboard is on into view, above the bar |
 | [`KeyboardHere.tsx`](KeyboardHere.tsx) | the same for a map whose boxes the library draws |
 | [`useInView.ts`](useInView.ts) | the same for a box that a page draws |

@@ -11,7 +11,7 @@ const inFormData = ['asynckit', 'axios', 'combined-stream +1', 'es-set-tostringt
 const [why, room, oldest] = ['Why is math-intrinsics here?', 'What takes the most room, after axios itself?', 'Which one is the oldest?'];
 const answers = {
   [why]: 'axios needs form-data, which needs es-set-tostringtag, which needs get-intrinsic, which needs math-intrinsics. Nothing else here needs it.',
-  [room]: 'mime-db, with 205.5 KB. axios needs form-data, which needs mime-types, which needs mime-db.',
+  [room]: 'mime-db, with 205.5 KB, of the 23 that state a size. axios needs form-data, which needs mime-types, which needs mime-db.',
   [oldest]: 'delayed-stream, from 30 April 2015. axios needs form-data, which needs combined-stream, which needs delayed-stream.',
 };
 
@@ -29,6 +29,8 @@ async function visit(address, options) {
     },
     about: (name) => page.getByRole('heading', { level: 2, name, exact: true }).waitFor(),
     counted: async () => (await page.locator('#years .vzf-barval').allTextContents()).map(Number),
+    /** The chart says of which packages it counts the years. */
+    countsOf: (scope) => page.locator('#years').getByLabel(` · ${scope} · 2015 to 2026`).waitFor(),
     /** The look of the boxes that match what is picked, and of those that do not. */
     looks: () => page.locator('#map .vzf-net-nodes .vzf-net-body').evaluateAll((bodies) => bodies.map((body) => {
       const [ground, name] = ['ground', 'name'].map((part) => getComputedStyle(body.querySelector(`.vzf-net-box-${part}`)));
@@ -39,7 +41,7 @@ async function visit(address, options) {
 
 /** By pointer: in, one package, a year, and out again. */
 async function byPointer(where, viewport) {
-  const { page, node, now, at, press, boxes, about, larger, year, counted, looks, history, fits } = await visit('', { viewport });
+  const { page, node, now, at, press, boxes, about, larger, year, counted, countsOf, looks, history, fits, inFrame } = await visit('', { viewport });
   await now(all);
   await at('No step');
   await boxes(...first);
@@ -52,6 +54,9 @@ async function byPointer(where, viewport) {
   await now(formData);
   await boxes(...inFormData);
   await about('form-data');
+  // on a phone it comes to the middle, and does not begin outside the frame
+  await inFrame('form-data');
+  await countsOf('what is on the map');
   // axios stands beside the box and is not in it, so it has no share of it
   assert.deepEqual(await page.locator('#map .outside .vzf-net-box-name').allTextContents(), ['axios']);
   assert.equal(await page.locator('#map .whole').count(), inFormData.length - 1);
@@ -61,6 +66,7 @@ async function byPointer(where, viewport) {
   await page.locator('#now').getByText(/^hasown: 10\.3 KB in \d+ files\. It is only here because of form-data\.$/).waitFor();
   await about('hasown');
   assert.deepEqual((await counted()).filter(Boolean), [1]);
+  await countsOf('hasown');
   await press('← Back');
   await now(formData);
   await at('Step 1 of 2');
@@ -129,7 +135,7 @@ async function byKeys(where, viewport) {
 
 /** The agent, with its arrow in motion as a visitor sees it. */
 async function byAgent(where, viewport) {
-  const { page, now, at, press, node, about, history } = await visit('', { viewport, reducedMotion: 'no-preference' });
+  const { page, now, at, press, node, about, history, told, inFrame } = await visit('', { viewport, reducedMotion: 'no-preference' });
   const stop = page.getByRole('button', { name: 'Stop', exact: true }), working = page.locator('#now').getByText('The agent is on its way to the answer.');
   let steps = 0;
   for (const [question, presses] of [[why, 4], [oldest, 5]]) {
@@ -138,13 +144,14 @@ async function byAgent(where, viewport) {
     assert.equal(await page.getByRole('button', { name: question }).getAttribute('aria-pressed'), 'true');
     await now(answers[question]);
     assert.equal(await stop.count(), 0);
+    await inFrame(question === why ? 'math-intrinsics' : 'delayed-stream');
     steps += presses;
     await at(`Step ${steps} of ${steps}`);
   }
   assert.deepEqual(await history(), [
     'Opened form-data +19', 'Opened es-set-tostringtag +11', 'Opened get-intrinsic +7', 'Picked math-intrinsics',
     'Lit what is from 2015', 'Went to the first map', 'Opened form-data +19', 'Opened combined-stream +1', 'Picked delayed-stream',
-  ].map((step) => `${step} by an assistant`));
+  ].map((step) => `${step} by the agent`));
   // an answer stands while the page is at its step, and no longer
   await press('← Back');
   await page.locator('#now').getByText('combined-stream and 1 more').waitFor();
@@ -168,16 +175,25 @@ async function byAgent(where, viewport) {
   await now(all);
   await node('https-proxy-agent +3').click();
   await about('https-proxy-agent');
+  // the same question again begins again, and the page says so until the answer is there
+  await page.reload();
+  await now(all);
+  const lines = await told();
+  await page.getByRole('button', { name: room, exact: true }).dblclick();
+  await now(answers[room]);
+  assert.deepEqual(await lines(), [all, 'The agent is on its way to the answer.', answers[room]]);
   await page.close();
 }
 
-/** Dark, a forced theme and large text: everything fits, and what is lit is told apart. */
+/** Dark, a forced theme, a small window and large text: everything fits, and what is lit is told apart. */
 async function dressed([width, colorScheme, forcedColors, font]) {
-  const { page, node, now, year, looks, fits, boxes } = await visit('', { viewport: { width, height: 900 }, colorScheme, forcedColors, font });
+  const { page, node, now, larger, year, looks, fits, boxes } = await visit('', { viewport: { width, height: 900 }, colorScheme, forcedColors, font });
   await node('form-data +19').click();
   await now(formData);
   await boxes(...inFormData);
   await fits();
+  // the widest map stands whole in its frame from here on
+  assert.equal(await larger.count(), width < 1000 * font / 16 ? 1 : 0, 'a map is larger than its frame only where it has to be');
   await year(2024).click({ force: true });
   await page.waitForFunction(() => document.querySelector('#map .vzf-dim'));
   const seen = await looks(), [lit] = seen.filter(({ faded }) => !faded), [rest] = seen.filter(({ faded }) => faded);
@@ -189,14 +205,16 @@ async function dressed([width, colorScheme, forcedColors, font]) {
   const years = await page.locator('#years .vzf-tick').evaluateAll((ticks) => ticks.map((tick) => { const { left, right } = tick.getBoundingClientRect(); return { text: tick.textContent, left, right, slanted: tick.hasAttribute('transform') }; }));
   assert.deepEqual(years.map(({ text }) => text), Array.from({ length: 12 }, (_, i) => String(2015 + i)), 'every year is whole');
   assert(years.every(({ left, slanted }, i) => slanted || !i || left - years[i - 1].right >= 3), 'two years run into each other');
-  if (font === 16) assert.equal(await page.locator('#years .vzf-crowded-note').count(), 0, 'each year is wide enough to press');
+  const middles = await page.locator('#years').getByRole('button').evaluateAll((bars) => bars.map((bar) => { const { left, right } = bar.getBoundingClientRect(); return (left + right) / 2; }));
+  assert.equal(middles.length, 12);
+  if (font === 16) assert(middles.every((x, i) => !i || x - middles[i - 1] > 23.9), 'each year is wide enough for a finger');
   assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
   if (forcedColors === 'none') assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), colorScheme === 'dark' ? 'rgb(20, 19, 25)' : 'rgb(251, 250, 248)');
   await page.close();
 }
 
 const [desk, phone] = [{ width: 1360, height: 900 }, { width: 390, height: 844 }];
-const looks = [[1240, 'dark', 'none', 16], [360, 'light', 'active', 16], [1240, 'light', 'none', 32], [360, 'dark', 'none', 32]];
+const looks = [[1240, 'dark', 'none', 16], [1000, 'light', 'none', 16], [360, 'light', 'active', 16], [320, 'light', 'none', 16], [1240, 'light', 'none', 32], [360, 'dark', 'none', 32]];
 await walkAll(Object.fromEntries([
   ...[byPointer, byKeys, byAgent].flatMap((walk) => [[`desk, ${walk.name}`, () => walk('desk', desk)], [`phone, ${walk.name}`, () => walk('phone', phone)]]),
   ...looks.map((look) => [look.join(' '), () => dressed(look)]),

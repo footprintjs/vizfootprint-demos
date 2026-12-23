@@ -9,7 +9,7 @@ interface Props {
   readonly view: SessionView;
   readonly state: SessionViewState;
 }
-const writers = { person: 'you', system: 'this page', agent: 'an assistant', unknown: 'not known' } as const;
+const writers = { person: 'you', system: 'this page', agent: 'the agent', unknown: 'not known' } as const;
 
 export function Moves({ view, state }: Props) {
   const { explore } = travelOf(state);
@@ -38,7 +38,7 @@ export function History({ view, state, words }: Props & { readonly words: (step:
 
   return <section className="card" aria-labelledby="history">
     <h2 id="history">History</h2>
-    {!explore.bars.length && <p>Every step is kept here, yours and the agent’s.</p>}
+    {!explore.bars.length && <p>Every step is kept here, with who made it.</p>}
     <ol className="history" ref={list}>
       {explore.bars.map((bar) => <li key={bar.id}>
         <button type="button" className={bar.ahead ? 'ahead' : undefined} aria-current={bar.cursor ? 'step' : undefined} onClick={() => void view.seek(bar.id)}>
