@@ -15,8 +15,8 @@ type Maps = ReturnType<Install['maps']['getState']>;
 const nodes = places.map((row) => ({ id: row.place, label: row.package, x: 0, y: 0, row }));
 const edges = needs.map((row) => ({ source: row.from, target: row.to, sx: 0, sy: 0, tx: 0, ty: 0, row }));
 
-/** A box with room for every name, in pixels at a scale of 1. */
-const BOX = { width: 218, height: 72 };
+/** A box with room for every name, in pixels at a scale of 1. The longest name needs 218.04 of them. */
+const BOX = { width: 219, height: 72 };
 /** What the chart writes above a map, and the margin it keeps beside it, in pixels at a scale of 1. */
 const [ABOVE, BESIDE] = [122, 36];
 /** At a smaller scale the names get hard to read. */

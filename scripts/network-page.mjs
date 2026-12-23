@@ -24,6 +24,13 @@ export async function visitor(home) {
       at: (text) => page.locator('#at').getByText(text, { exact: true }).waitFor(),
       now: (text) => page.locator('#now').getByText(text, { exact: true }).waitFor(),
       press: (name) => page.getByRole('button', { name, exact: true }).click(),
+      /** Two presses of a person who does not wait. A double click is too fast: both come before anything has begun. */
+      twice: async (name) => {
+        const button = page.getByRole('button', { name, exact: true });
+        await button.click();
+        await page.waitForTimeout(150);
+        await button.click();
+      },
       history: async () => (await steps.allTextContents()).map((text) => text.replace(/^\d+ /, '')),
       fits: async () => assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the page is wider than the window'),
       /** The box of this name comes to stand whole in the frame of the map, from side to side. */

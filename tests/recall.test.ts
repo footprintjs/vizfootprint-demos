@@ -9,7 +9,7 @@ import { foundBy, leadsTo, placesOn, suspects, walkNow } from '../web/site/recip
 import { questionsOn } from '../web/site/recipes/recall/guide';
 import { openRecall, questionOf, type Direction, type Recall } from '../web/site/recipes/recall/session';
 import { MARGIN, sizesOf } from '../web/site/recipes/recall/sizes';
-import { nowWords, placeWords, stepWords } from '../web/site/recipes/recall/words';
+import { nowWords, placeWords, shelfWords, stepWords } from '../web/site/recipes/recall/words';
 
 const names = places.map(({ place }) => place);
 /** All that lies on the way from this place, or on the way to it, found without the library. */
@@ -153,6 +153,18 @@ describe('the words', () => {
     await page.ask('Mill field', 'upstream');
     expect((await now(page)).says).toBe('Nothing leads to Mill field. The salad begins there.');
     page.agent.dispose();
+  });
+});
+
+describe('the words about the shelves', () => {
+  const shops = (from?: string) => places.filter(({ place, kind }) => kind === 'shop' && (from === undefined || follow(from, 'downstream').has(place)));
+  const press = 'A press on a bar asks what leads to that shop.';
+  it('count the boxes in the shops a place reaches, and those in shops that do not know yet', () => {
+    expect(shelfWords(undefined, shops())).toBe(`70 boxes in 8 shops. Press a field, and only the shops that got something from it stay. ${press}`);
+    expect(shelfWords('River field', shops('River field'))).toBe(`River field reaches 51 boxes in 6 shops. 42 boxes are in shops that do not know yet. ${press}`);
+  });
+  it('speak of no bar where there is none', () => {
+    for (const { place } of shops()) expect(shelfWords(place, shops(place))).toBe(`${place} sends nothing on, so there is no shelf to show.`);
   });
 });
 

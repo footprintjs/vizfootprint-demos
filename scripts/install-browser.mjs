@@ -7,6 +7,7 @@ const { open, walkAll } = await visitor(process.argv[2] ?? new URL('../dist/inst
 const all = 'axios and 25 more: 3,222.9 KB or more. Press a box to see what is in it.';
 const formData = 'form-data and 19 more: 571.7 KB or more. The 19 are only here because of form-data.';
 const first = ['axios', 'follow-redirects', 'form-data +19', 'https-proxy-agent +3'];
+const inGetIntrinsic = ['call-bind-apply-helpers', 'es-define-property', 'es-errors', 'es-object-atoms', 'es-set-tostringtag', 'function-bind', 'get-intrinsic', 'get-proto +1', 'gopd', 'has-symbols', 'hasown', 'math-intrinsics'];
 const inFormData = ['asynckit', 'axios', 'combined-stream +1', 'es-set-tostringtag +11', 'form-data', 'function-bind', 'hasown', 'mime-types +1'];
 const [why, room, oldest] = ['Why is math-intrinsics here?', 'What takes the most room, after axios itself?', 'Which one is the oldest?'];
 const answers = {
@@ -115,11 +116,13 @@ async function byKeys(where, viewport) {
   await boxes(...inFormData);
   assert(await page.evaluate(() => !!document.activeElement.closest('#map')), 'the keyboard is still on the map');
   await goTo('function-bind', inFormData.length);
-  await goTo('hasown', inFormData.length);
+  await goTo('asynckit', inFormData.length);
   await key('Enter');
-  await about('hasown');
+  await about('asynckit');
   await key('Delete');
   await now(formData);
+  // the page speaks of form-data again, which on a phone stands outside the frame. What the keyboard is on comes first
+  await seen(ring);
   await key('Alt+ArrowUp');
   await now(all);
   await at('Step 4 of 4');
@@ -135,7 +138,7 @@ async function byKeys(where, viewport) {
 
 /** The agent, with its arrow in motion as a visitor sees it. */
 async function byAgent(where, viewport) {
-  const { page, now, at, press, node, about, history, told, inFrame } = await visit('', { viewport, reducedMotion: 'no-preference' });
+  const { page, now, at, press, twice, node, about, history, told, inFrame } = await visit('', { viewport, reducedMotion: 'no-preference' });
   const stop = page.getByRole('button', { name: 'Stop', exact: true }), working = page.locator('#now').getByText('The agent is on its way to the answer.');
   let steps = 0;
   for (const [question, presses] of [[why, 4], [oldest, 5]]) {
@@ -179,7 +182,7 @@ async function byAgent(where, viewport) {
   await page.reload();
   await now(all);
   const lines = await told();
-  await page.getByRole('button', { name: room, exact: true }).dblclick();
+  await twice(room);
   await now(answers[room]);
   assert.deepEqual(await lines(), [all, 'The agent is on its way to the answer.', answers[room]]);
   await page.close();
@@ -200,7 +203,7 @@ async function dressed([width, colorScheme, forcedColors, font]) {
   assert.notEqual(lit.border, rest.border);
   const { width: wide } = await page.locator('.vzf-net-box-ground').first().boundingBox(), { width: frame } = await page.locator('.vzf-net-scroll').boundingBox();
   assert(wide <= frame, `a box is ${wide} wide, and its frame ${frame}`);
-  assert(font === 16 || wide > 240, `larger text makes a larger box, and this one is ${wide} wide`);
+  assert(font < 32 || wide > 240, `larger text makes a larger box, and this one is ${wide} wide`);
   // the years stand apart, or on the slant
   const years = await page.locator('#years .vzf-tick').evaluateAll((ticks) => ticks.map((tick) => { const { left, right } = tick.getBoundingClientRect(); return { text: tick.textContent, left, right, slanted: tick.hasAttribute('transform') }; }));
   assert.deepEqual(years.map(({ text }) => text), Array.from({ length: 12 }, (_, i) => String(2015 + i)), 'every year is whole');
@@ -210,11 +213,16 @@ async function dressed([width, colorScheme, forcedColors, font]) {
   if (font === 16) assert(middles.every((x, i) => !i || x - middles[i - 1] > 23.9), 'each year is wide enough for a finger');
   assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
   if (forcedColors === 'none') assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), colorScheme === 'dark' ? 'rgb(20, 19, 25)' : 'rgb(251, 250, 248)');
+  // the map with the longest name
+  await node('es-set-tostringtag +11').click();
+  await node('get-intrinsic +7').click();
+  await boxes(...inGetIntrinsic);
+  await fits();
   await page.close();
 }
 
 const [desk, phone] = [{ width: 1360, height: 900 }, { width: 390, height: 844 }];
-const looks = [[1240, 'dark', 'none', 16], [1000, 'light', 'none', 16], [360, 'light', 'active', 16], [320, 'light', 'none', 16], [1240, 'light', 'none', 32], [360, 'dark', 'none', 32]];
+const looks = [[1240, 'dark', 'none', 16], [1280, 'light', 'none', 20], [1000, 'light', 'none', 16], [360, 'light', 'active', 16], [320, 'light', 'none', 16], [1240, 'light', 'none', 32], [360, 'dark', 'none', 32]];
 await walkAll(Object.fromEntries([
   ...[byPointer, byKeys, byAgent].flatMap((walk) => [[`desk, ${walk.name}`, () => walk('desk', desk)], [`phone, ${walk.name}`, () => walk('phone', phone)]]),
   ...looks.map((look) => [look.join(' '), () => dressed(look)]),

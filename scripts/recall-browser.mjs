@@ -78,6 +78,19 @@ async function byPointer(viewport) {
   await shelf('Airport').click({ force: true });
   await now(start);
   assert.equal(await shelf('Airport').getAttribute('aria-pressed'), 'false');
+  // with Shift a second bar asks about its own shop. A drag over several names no one shop, so it asks nothing and lets go of nothing
+  await shelf('Airport').click({ force: true });
+  await shelf('Hospital').click({ force: true, modifiers: ['Shift'] });
+  const hospital = '4 places lead to Hospital: River field, Lake field, Kitchen 2 and Truck 2.';
+  await now(hospital);
+  const steps = await history(), middle = async (shop) => { const { x, y, width, height } = await shelf(shop).boundingBox(); return [x + width / 2, y + height / 2]; };
+  await page.mouse.move(...await middle('Hospital'));
+  await page.mouse.down();
+  await page.mouse.move(...await middle('Airport'), { steps: 6 });
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  assert.deepEqual(await history(), steps);
+  await now(hospital);
   await fits();
   await page.close();
 }
@@ -137,7 +150,7 @@ async function byKeys(viewport) {
 
 /** The agent, with its arrow in motion as a visitor sees it. */
 async function byAgent(viewport) {
-  const { page, now, at, press, place, history, marks, stop, told } = await visit({ viewport, reducedMotion: 'no-preference' });
+  const { page, now, at, press, twice, place, history, marks, stop, told } = await visit({ viewport, reducedMotion: 'no-preference' });
   await press(whence);
   await now(working);
   await page.getByText('What leads to Station?', { exact: true }).first().waitFor();
@@ -156,6 +169,7 @@ async function byAgent(viewport) {
   // the other question about the same place is not its answer
   await press('Who gets it');
   await now('School sends nothing on. The salad is eaten there.');
+  await page.getByText('School sends nothing on, so there is no shelf to show.', { exact: true }).waitFor();
   await press(whence);
   await now(says.both);
   await at('Step 6 of 6');
@@ -163,7 +177,7 @@ async function byAgent(viewport) {
   await page.reload();
   await now(start);
   const lines = await told();
-  await page.getByRole('button', { name: whence, exact: true }).dblclick();
+  await twice(whence);
   await now(says.both);
   assert.deepEqual(await lines(), [start, working, says.both]);
   assert.equal(await stop.count(), 0);
