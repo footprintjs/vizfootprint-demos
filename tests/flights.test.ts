@@ -1,45 +1,34 @@
-/** The page `web/site/flights`: the tables, the walk back and where it ends, the words, the map and the rows at every size, a press, and the scripted agent. */
+/** The page `web/site/flights`: the tables, the walk back, where a delay began, the words, the map and the rows at every size, a press, and the scripted agent. */
 import { vizAsTools } from 'vizfootprint';
 import { describe, expect, it } from 'vitest';
 import record from '../data/flights/2026-07-06.json';
-import { chainOf, endOf, ends, handedOn, newMinutes, wayTo, type End } from '../web/site/flights/chain';
-import { countryAt, indexOf, legsOf, linesOf, MARGIN, radius, sizesOf } from '../web/site/flights/country';
-import { airports, flightOf, flights, gaps, handovers, lateOnes, nameOf, parts, reasons, spots, tally, type Flight } from '../web/site/flights/flights';
-import { example, questionsOn, small, unknown } from '../web/site/flights/guide';
+import states from '../data/geo/us-states.geo.json';
+import { chainOf, newMinutes, stopAt, wayTo } from '../web/site/flights/chain';
+import { countryAt, ground, indexOf, legsOf, linesOf, MARGIN, radius, sizesOf } from '../web/site/flights/country';
+import { airports, flightOf, flights, gaps, handedOn, handovers, lateOnes, nameOf, parts, reasons, spots, tally, type Flight } from '../web/site/flights/flights';
+import { example, questionsOn, several, unknown } from '../web/site/flights/guide';
 import { boxOf, crosses, labelsFor, type Dot } from '../web/site/flights/labels';
+import { answers, originOf } from '../web/site/flights/origin';
 import { inLines, LEFT, lettersOf, passedOn, RIGHT, rowsOf, SMALL, WIDE, type Line } from '../web/site/flights/rows';
 import { askedNow, chain, HOURS, MAP, openFlights, type Flights } from '../web/site/flights/session';
 import { afterWords, hourWords, lateWords, nowWords, questionWords, shownWords, stepWords, whyWords } from '../web/site/flights/words';
 import { travelOf } from '../web/site/network-page/steps';
+import { asked, back, keyOf, rows, today, type Row } from './flightRows';
 
-/** The rows of the file, by name, read here without the code of the page. */
-const rows = record.flights.map(([plane, from, to, day, planned, late, why, earlier], i) => {
-  const [airline, weather, system, security, handed] = (why ?? []) as readonly number[];
-  return { i, plane, from: from as string, to: to as string, today: day === 0, planned: planned as string, late: late as number, own: airline! + weather! + system! + security!, handed, earlier: earlier as number | string | null };
-});
-const keyOf = ({ i }: { readonly i: number }) => { const { from, today, planned, plane } = rows[i]!; return `${from} ${today ? '' : 'Sunday '}${planned.replace(/..$/, ':$&')} ${plane}`; };
-/** The walk back from a row, done a second time with a plain loop: the rows it goes through, and why it ends. */
-function back(i: number): { readonly way: readonly number[]; readonly end: End } {
-  const way = [i];
-  for (let one = rows[i]!; ; one = rows[one.earlier as number]!, way.unshift(one.i)) {
-    if (one.late < 15) return { way, end: 'little' };
-    const before = typeof one.earlier === 'number' ? rows[one.earlier]! : undefined, lacks = before && one.handed! - before.late;
-    if (before && before.late > 0 && lacks! < 15) continue;
-    if (one.own > one.handed!) return { way, end: 'cause' };
-    return { way, end: before ? (before.late > 0 ? 'too little' : 'on time') : (one.earlier as End) };
-  }
-}
 /** The day of every plane that has a late flight, once. */
 const days = [...new Map(lateOnes.map(({ flight }) => { const day = chainOf(flight); return [day[0]!.flight, day]; })).values()];
-const asked = rows.filter(({ today, late, handed }) => today && late >= 15 && handed! > 0);
 
 describe('the tables', () => {
   it('hold every late flight of the day, and the minutes of each add up', () => {
     expect([record.planned, record.cancelled, record.turnedAway, record.airlines, airports.length]).toEqual([21225, 985, 125, 12, 348]);
-    expect([lateOnes.length, handedOn.length, asked.length]).toEqual([6859, 4107, 4107]);
+    expect([lateOnes.length, handedOn.length]).toEqual([6859, 4107]);
+    expect(lateOnes.map(({ flight }) => flight)).toEqual(today.map(keyOf));
     for (const one of lateOnes) expect(one.handed! + reasons.reduce((sum, reason) => sum + one[reason]!, 0), one.flight).toBe(one.late);
-    // below 15 minutes no reason is kept, and nothing is made up for it
-    for (const one of flights.filter(({ late }) => late < 15)) expect([one.handed, newMinutes(one)], one.flight).toEqual([null, []]);
+    // all minutes of each reason, as a count of the bureau's own rows gave them: of the late flights, and with those before them
+    const each = (of: readonly Flight[]) => [...reasons, 'handed' as const].map((reason) => of.reduce((sum, one) => sum + (one[reason] ?? 0), 0));
+    expect([each(lateOnes), each(flights)]).toEqual([[198389, 57786, 114861, 631, 272185], [210959, 65705, 123780, 631, 282533]]);
+    // no reason is kept below 15 minutes, and for one that was sent to another airport first, and nothing is made up for it
+    for (const one of flights.filter(({ late, turnedAway }) => late < 15 || turnedAway)) expect([one.handed, newMinutes(one)], one.flight).toEqual([null, []]);
   });
   it('name each flight once, and between two airports of the map', () => {
     expect(new Set(flights.map(({ flight }) => flight)).size).toBe(flights.length);
@@ -48,21 +37,56 @@ describe('the tables', () => {
       expect(indexOf.has(from) && indexOf.has(to) && from !== to, flight).toBe(true);
       expect(planned >= part.slice(0, 2) && planned < part.slice(3), `${flight} is of ${part}`).toBe(true);
     }
-    expect(parts.map((part) => tally(lateOnes, (one) => one.part).get(part))).toEqual([9, 48, 534, 904, 1248, 1698, 1713, 705]);
+    expect(parts.map((part) => [part, tally(lateOnes, (one) => one.part).get(part)])).toEqual([['00–04', 9], ['04–08', 379], ['08–12', 1107], ['12–16', 1740], ['16–20', 2396], ['20–24', 1228]]);
+    // the flights of an airport are those that went straight to where they should, so none of its late ones is more than there are
+    for (const { airport, flew, late } of airports) expect(late, airport).toBeLessThanOrEqual(flew);
+    expect(airports.reduce((sum, { flew }) => sum + flew, 0)).toBe(record.planned - record.cancelled - record.turnedAway);
   });
-  it('believe a flight before only where it can hand on what the next one lost', () => {
-    const lacks = ({ before, after }: { readonly before: Flight; readonly after: Flight }) => after.handed! - before.late;
+  it('put each airport into its own state, and on the land', () => {
+    type Ring = readonly (readonly number[])[];
+    const shapes = states.features.map(({ properties: { name }, geometry: { type, coordinates } }) => ({ name, rings: (type === 'Polygon' ? [coordinates] : coordinates).flat() as unknown as readonly Ring[] }));
+    const land = ground.split('M').slice(1).map((ring): Ring => ring.replace('Z', '').split('L').map((at) => at.split(' ').map(Number)));
+    /** How far a place is from a shape: nothing when it stands in it. */
+    const beside = (rings: readonly Ring[], x: number, y: number) => {
+      let within = false, far = Infinity;
+      for (const ring of rings) ring.forEach(([x2, y2], i) => {
+        const [x1, y1] = ring.at(i - 1) as [number, number], [dx, dy] = [x2! - x1, y2! - y1], on = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy || 1)));
+        if (y1 > y !== y2! > y && x < x1 + (dx * (y - y1)) / dy) within = !within;
+        far = Math.min(far, Math.hypot(x - x1 - on * dx, y - y1 - on * dy));
+      });
+      return within ? 0 : far;
+    };
+    const homes = new Map<string, Set<string>>();
+    record.airports.forEach(([, city], i) => {
+      const { x, y } = spots[i]!, state = (city as string).slice(-2);
+      expect(beside(land, x, y), `${city} at ${x} ${y}`).toBeLessThan(2);
+      const [home] = shapes.map(({ name, rings }) => ({ name, far: beside(rings, x, y) })).sort((a, b) => a.far - b.far);
+      homes.set(state, (homes.get(state) ?? new Set()).add(home!.name));
+    });
+    // both airports of Washington stand in Virginia, and the one of Cincinnati in Kentucky. The islands are not among the states
+    expect([homes.get('DC'), homes.get('OH')]).toEqual([new Set(['Virginia']), new Set(['Ohio', 'Kentucky'])]);
+    homes.get('OH')!.delete('Kentucky');
+    for (const other of ['DC', 'PR', 'VI', 'TT']) homes.delete(other);
+    for (const [state, names] of homes) expect([...names].join().toUpperCase(), state).toMatch(new RegExp(`^${state[0]}[^,]*${state[1]}[^,]*$`));
+    expect(new Set([...homes.values()].flatMap((names) => [...names])).size).toBe(homes.size);
+  });
+  it('believe a flight before only where it can be the one', () => {
     const believed = handovers.map(({ before, after }) => ({ before: flightOf(before), after: flightOf(after) }));
     for (const { before, after } of believed) {
       expect([after.plane, after.from], after.flight).toEqual([before.plane, before.to]);
       expect(before.late, after.flight).toBeGreaterThan(0);
     }
-    // the two sides of the border, both of them in the record
-    expect(Math.max(...believed.map(lacks))).toBe(14);
-    expect(Math.min(...[...gaps].filter(([, { gap }]) => gap === 'too little').map(([after, { before }]) => lacks({ before: before!, after: flightOf(after) })))).toBe(15);
-    // so many of the late flights had one before them that ended where they began, and so many of those are believed
-    const pairs = handedOn.filter(({ flight }) => gaps.get(flight)?.before || !gaps.has(flight));
-    expect([pairs.length, pairs.filter(({ flight }) => !gaps.has(flight)).length]).toEqual([3844, 3230]);
+    // the two sides of each border, all of them in the record
+    const lacks = ({ before, after }: { readonly before: number; readonly after: Flight }) => after.handed! - before;
+    expect(Math.max(...believed.map(({ before, after }) => lacks({ before: before.late, after })))).toBe(14);
+    expect(Math.min(...[...gaps].filter(([, { gap }]) => gap === 'too little').map(([after, { late }]) => lacks({ before: late!, after: flightOf(after) })))).toBe(15);
+    const stood = new Map(rows.map((row) => [keyOf(row), row.stood]));
+    expect(Math.max(...believed.map(({ after }) => stood.get(after.flight)!))).toBe(105);
+    const long = [...gaps].filter(([, { gap }]) => gap === 'long before').map(([after, { late, stood }]) => ({ late: late!, stood: stood!, after: flightOf(after) }));
+    expect(Math.min(...long.map(({ stood }) => stood))).toBeGreaterThan(120);
+    // and of those that fit by their minutes, the next one is far away
+    expect(Math.min(...long.filter(({ late, after }) => late > 0 && lacks({ before: late, after }) < 15).map(({ stood }) => stood))).toBe(162);
+    expect([handovers.length, gaps.size]).toEqual([3359, 843]);
     // a plane flies on once, so the flights of one plane never part and never meet
     expect(new Set(handovers.map(({ before }) => before)).size).toBe(handovers.length);
     // and there is one or the other for each flight that lost time to its plane
@@ -72,19 +96,17 @@ describe('the tables', () => {
 });
 
 describe('the walk back', () => {
-  it('goes through the same flights as a plain loop over the file, and ends for the same reason', () => {
-    for (const { i } of asked) {
-      const { way, end } = back(i), mine = wayTo(flightOf(keyOf({ i })));
-      expect(mine.map(({ flight }) => flight)).toEqual(way.map((one) => keyOf({ i: one })));
-      expect(endOf(mine[0]!), mine[0]!.flight).toBe(end);
+  it('goes through the same flights as a plain loop over the file, and stops for the same reason', () => {
+    for (const row of asked) {
+      const { way, stop } = back(row), mine = wayTo(flightOf(keyOf(row)));
+      expect(mine.map(({ flight }) => flight)).toEqual(way.map(keyOf));
+      expect(stopAt(mine[0]!), mine[0]!.flight).toBe(stop);
     }
-  });
-  it('ends as often in each way as a count in another language found, from the file of the bureau itself', () => {
-    expect(ends).toEqual({ cause: 2243, little: 745, 'on time': 412, 'too little': 364, none: 42, elsewhere: 170, 'turned away': 131 });
-    expect(Object.fromEntries(tally(handedOn, (one) => String(wayTo(one).length)))).toEqual({ 1: 877, 2: 1855, 3: 881, 4: 341, 5: 117, 6: 30, 7: 6 });
+    expect(Object.fromEntries(tally(asked, (row) => String(back(row).way.length)))).toEqual({ 1: 813, 2: 1880, 3: 906, 4: 348, 5: 122, 6: 31, 7: 7 });
+    expect(Object.fromEntries(tally(asked, (row) => back(row).stop ?? 'began'))).toEqual({ began: 1794, little: 740, 'on time': 628, 'too little': 406, 'long before': 251, elsewhere: 155, 'turned away': 125, none: 5, 'never came': 3 });
   });
   it('is the first part of the day of the plane, however it is entered', () => {
-    const day = ['LAX 09:20 N3765', 'SFO 11:45 N3765', 'LAX 14:30 N3765', 'SFO 16:48 N3765', 'LAX 19:27 N3765'];
+    const day = ['BNA 05:40 N8910Q', 'DCA 09:05 N8910Q', 'DAL 11:50 N8910Q', 'SAN 13:30 N8910Q'];
     for (const [i, flight] of day.entries()) {
       expect(chainOf(flight).map((one) => one.flight)).toEqual(day);
       expect(wayTo(flightOf(flight)).map((one) => one.flight)).toEqual(day.slice(0, i + 1));
@@ -92,40 +114,115 @@ describe('the walk back', () => {
   });
 });
 
-describe('the words', () => {
-  const flight = (key: string) => whyWords(flightOf(key));
-  it('say where a delay began, and why', () => {
-    expect(whyWords(example)).toBe('All 31 minutes came with the plane. It began 4 flights earlier: the 09:20 from Los Angeles to San Francisco was 45 minutes late. The record names the air traffic system (45 min). 18 minutes more came up on the way.');
-    expect(flight('SFO 00:16 N446AN')).toBe('All 19 minutes came with the plane. It began one flight earlier: the Sunday 20:18 from Charlotte to San Francisco was 62 minutes late. The record names extreme weather (56 min) and the air traffic system (6 min).');
-    expect(flight('CLE 00:40 N660FR')).toBe('This delay began here. The record names extreme weather (5 h 39 min) and the air traffic system (1 min).');
+/**
+ * The way of the minutes, played one by one: each of them knows the number of the flight it began on, or -1 when the
+ * record does not say it. Between two flights the plane makes up as many as the table says, and `stays` says which
+ * minutes are the last to go.
+ */
+function play(way: readonly Row[], stays: (from: number) => number): readonly number[] {
+  let minutes: readonly number[] = [];
+  way.forEach(({ late, own, handed }, n) => {
+    const kept = n === 0 ? [] : minutes.map((from) => ({ from, stays: stays(from) })).sort((a, b) => b.stays - a.stays).slice(0, handed!).map(({ from }) => from);
+    minutes = [...kept, ...Array<number>(own).fill(n), ...Array<number>(late! - own - kept.length).fill(-1)];
   });
-  it('claim no more than most of it where some minutes came with the plane as well', () => {
-    expect(flight('SJU 01:00 N17420')).toBe('Most of this delay began here. The record names the airline (8 h 58 min) and the air traffic system (6 min). 5 h 18 min more came with the plane.');
-    for (const one of lateOnes) {
-      const first = wayTo(one)[0]!, says = whyWords(one);
-      if (endOf(first) === 'cause') expect(/(^|\. )Most of (this delay|it) began /.test(says), says).toBe(first.handed! > 0);
-      else expect(says).not.toMatch(/\bbegan (here|one|\d)/);
+  return minutes;
+}
+/** Dice that fall the same way each time. */
+function dice(seed: number): () => number {
+  let state = seed;
+  return () => { state = (state * 48271) % 2147483647; return state / 2147483647; };
+}
+
+describe('where a delay began', () => {
+  const many = (minutes: readonly number[], ...from: readonly number[]) => minutes.filter((one) => from.includes(one)).length;
+  it('is what the minutes themselves say, played one by one as badly and as well as they can go', () => {
+    const found = { itself: 0, earlier: 0, several: 0, unknown: 0 }, because = { stop: 0, 'made up': 0, rest: 0 };
+    for (const row of today) {
+      const { way, stop } = back(row), one = flightOf(keyOf(row)), half = one.late / 2, each = [...way.keys()], says = originOf(one);
+      const least = each.map((n) => many(play(way, (from) => (from === n ? 0 : 1)), n)), most = each.map((n) => many(play(way, (from) => (from === n ? 1 : 0)), n));
+      const began = least.findIndex((minutes) => minutes > half);
+      if (began >= 0) {
+        expect(says, one.flight).toEqual({ says: 'one', at: flightOf(keyOf(way[began]!)), all: least[began] === one.late });
+        found[began === way.length - 1 ? 'itself' : 'earlier']++;
+      } else if (each.every((n) => many(play(way, (from) => (from === n || from === -1 ? 1 : 0)), n, -1) <= half)) {
+        expect(says, one.flight).toEqual({ says: 'several' });
+        found.several++;
+      } else {
+        const rest = many(play(way, (from) => (from === -1 ? 1 : 0)), -1), why = stop && rest >= half ? 'stop' : most.some((minutes) => minutes > half) ? 'made up' : 'rest';
+        expect(says, one.flight).toEqual({ says: 'unknown', because: why, rest });
+        found.unknown++;
+        because[why]++;
+      }
+    }
+    expect(found).toEqual({ itself: 3930, earlier: 1295, several: 94, unknown: 1540 });
+    expect(answers).toEqual(found);
+    expect(because).toEqual({ stop: 1113, 'made up': 301, rest: 126 });
+  });
+  it('stays true however the plane makes up time', () => {
+    const throws = dice(20260706);
+    for (const row of asked) {
+      const { way } = back(row), one = flightOf(keyOf(row)), says = originOf(one);
+      for (let turn = 0; turn < 3; turn++) {
+        const minutes = play(way, throws), from = [...way.keys()].map((n) => many(minutes, n));
+        if (says.says === 'one') expect(from[way.findIndex((one) => keyOf(one) === says.at.flight)], one.flight).toBeGreaterThan(one.late / 2);
+        if (says.says === 'several') expect(Math.max(...from), one.flight).toBeLessThanOrEqual(one.late / 2);
+      }
     }
   });
+  it('is no earlier flight when only a few minutes came with the plane', () => {
+    // 1 of 67 minutes came with the plane, and 22 minutes of 23 hours and 29 minutes
+    for (const key of ['JFK 17:30 N579DT', 'MGM 18:09 N534AE']) expect(originOf(flightOf(key)), key).toMatchObject({ says: 'one', at: { flight: key }, all: false });
+  });
+});
+
+describe('the words', () => {
+  const flight = (key: string) => whyWords(flightOf(key));
+  it('say where most of a delay began, and why', () => {
+    expect(whyWords(example)).toBe('81 of 95 minutes came with the plane. Most of it began 3 flights earlier: the 05:40 from Nashville to Washington (DCA) was 56 minutes late. The record names the airline (48 min) and the air traffic system (8 min).');
+    expect(flight('OMA 10:00 N298WN')).toBe('All 3 h 1 min came with the plane. It began 2 flights earlier: the 06:25 from Cleveland to St. Louis was 4 h 1 min late. The record names the airline (4 h 1 min).');
+    expect(flight('SJU 06:32 N439FR')).toBe('47 of 53 minutes came with the plane. Most of it began 2 flights earlier: the Sunday 19:08 from Washington (IAD) to Dallas/Fort Worth was 118 minutes late. The record names the air traffic system (118 min).');
+    expect(flight('CLE 00:40 N660FR')).toBe('This delay began here. The record names extreme weather (5 h 39 min) and the air traffic system (1 min).');
+    expect(flight('SJU 01:00 N17420')).toBe('Most of this delay began here. The record names the airline (8 h 58 min) and the air traffic system (6 min). 5 h 18 min more came with the plane.');
+    expect(whyWords(several)).toBe('86 of 90 minutes came with the plane. No single flight brought most of it. New minutes came up on 6 flights, the most at the 19:10 from Dallas to Las Vegas: the airline (22 min) and the air traffic system (9 min).');
+  });
   it('say why the record does not know, each time in its own way', () => {
-    const no = 'So the record does not say where this delay began.';
-    expect(whyWords(small)).toBe('86 of 90 minutes came with the plane. The walk back ends 6 flights earlier, at the 06:00 from Memphis to Orlando. It was only 1 minute late, and under 15 minutes no reason is kept. 90 minutes more came up on the way, the most at the 19:10 from Dallas to Las Vegas: the airline (22 min) and the air traffic system (9 min).');
-    expect(whyWords(unknown)).toBe(`101 of 117 minutes came with the plane. The walk back ends 4 flights earlier, at the 08:35 from Dallas/Fort Worth to Houston (IAH). There the flight before was only 46 minutes late, too little for 101 minutes. ${no} 57 minutes more came up on the way.`);
-    expect(flight('MIA 09:55 N404AN')).toBe(`All 39 minutes came with the plane. The walk back ends one flight earlier, at the Sunday 22:00 from Los Angeles to Miami. There the flight before came in 11 minutes early. ${no}`);
-    expect(flight('LFT 10:52 N587NN')).toBe(`All 5 h 40 min came with the plane. The walk back ends one flight earlier, at the 08:50 from Dallas/Fort Worth to Lafayette, LA. There the record holds no earlier flight of this plane. ${no}`);
-    expect(flight('DTW 06:10 N543EA')).toBe(`All 8 h 36 min came with the plane. But the flight before ended in another city. ${no}`);
-    expect(flight('JFK 06:59 N330TJ')).toBe(`4 h 50 min of 5 h 26 min came with the plane. But the flight before was sent to another airport. ${no}`);
+    const no = 'So the record does not say where most of this delay began.';
+    expect(whyWords(unknown)).toBe(`5 h 26 min of 6 h 11 min came with the plane. The walk back ends 4 flights earlier, at the 08:50 from Dallas/Fort Worth to Lafayette, LA. There the flight before ended at another airport. ${no}`);
+    expect(flight('DFW 20:41 N882NN')).toBe(`101 of 117 minutes came with the plane. The walk back ends 4 flights earlier, at the 08:35 from Dallas/Fort Worth to Houston (IAH). There the flight before was only 46 minutes late, too little for 101 minutes. ${no}`);
+    expect(flight('PHX 17:08 N604AW')).toBe(`142 of 158 minutes came with the plane. The walk back ends 2 flights earlier, at the 13:49 from Dallas/Fort Worth to San Antonio. There the record shows no flight by this plane in the 5 h 11 min before. ${no}`);
+    expect(flight('TPA 21:52 N676FR')).toBe(`All 3 h 31 min came with the plane. The walk back ends 3 flights earlier, at the 13:02 from Cleveland to Raleigh/Durham. There the flight before came in 8 minutes early. ${no}`);
+    expect(flight('JFK 06:59 N330TJ')).toBe(`4 h 50 min of 5 h 26 min came with the plane. The walk back ends one flight earlier, at the Sunday 13:04 from Las Vegas to New York (JFK). It was sent to another airport first, and came in 13 h 22 min late. No reason is kept for such a flight. ${no}`);
+    expect(flight('ORD 08:00 N756US')).toBe(`All 23 minutes came with the plane. The walk back ends one flight earlier, at the 06:32 from Buffalo to Chicago (ORD). It was only 9 minutes late, and under 15 minutes no reason is kept. ${no}`);
+    expect(flight('DTW 06:10 N543EA')).toBe(`All 8 h 36 min came with the plane. But the flight before ended at another airport. ${no}`);
+    expect(flight('LGA 10:00 N27292')).toBe(`4 h 34 min of 4 h 57 min came with the plane. But the flight before was sent to another airport. ${no}`);
+    expect(flight('JFK 10:59 N952JB')).toBe(`54 of 73 minutes came with the plane. But the record of this month shows no earlier flight by this plane. ${no}`);
+    expect(flight('ORD 00:44 N637FR')).toBe('31 of 52 minutes came with the plane. The plane made up time on the way, and the record does not say which minutes those were. So it does not say where most of this delay began.');
+    expect(flight('RIC 11:30 N476WN')).toBe('49 of 73 minutes came with the plane. For up to 16 of them the record does not say where they are from, and they could make the difference. So it does not say where most of this delay began.');
+  });
+  it('do so for a flight before the day as well', () => {
+    expect(flight('LAS Sunday 13:04 N330TJ')).toBe('It was sent to another airport first, and came in 13 h 22 min late. No reason is kept for such a flight.');
+    expect(flight('BUF 06:32 N756US')).toBe('It was only 9 minutes late, and under 15 minutes no reason is kept.');
+  });
+  it('name a place only where the record has one, and every time it has', () => {
+    for (const one of lateOnes) {
+      const says = whyWords(one), origin = originOf(one).says;
+      expect(/\bbegan (here|one|\d)/.test(says), says).toBe(origin === 'one');
+      expect(says.endsWith('not say where most of this delay began.'), says).toBe(origin === 'unknown');
+      expect(says.includes('No single flight brought most of it.'), says).toBe(origin === 'several');
+    }
   });
   it('hold for every flight of the page, both ways', () => {
     for (const one of flights) for (const says of [whyWords(one), afterWords(one), questionWords(one.flight, 'upstream'), questionWords(one.flight, 'downstream')]) expect(says, one.flight).not.toMatch(/undefined|null|NaN|: \.| {2}|\b0 min|\b1 (minutes|flights)\b/);
-    expect(afterWords(flightOf('LAX 09:20 N3765'))).toBe('4 more flights were late because the plane was. The last one, the 19:27 from Los Angeles to Seattle, was 31 minutes late.');
-    expect(afterWords(example)).toBe('The record names no later flight that was late because of this one.');
+    expect(afterWords(flightOf('BNA 05:40 N8910Q'))).toBe('3 more flights lost time because the plane came in late. The last one, the 13:30 from San Diego to St. Louis, was 95 minutes late.');
+    expect(afterWords(flightOf('DAL 11:50 N8910Q'))).toBe('One more flight lost time because the plane came in late: the 13:30 from San Diego to St. Louis. It was 95 minutes late.');
+    // the plane flew on, and the table of this page ends with the day
+    expect(afterWords(flightOf('SLC 23:59 N615DN'))).toBe('The page finds no later flight on this day that lost time because of this one.');
   });
   it('count a time and the parts of a day as a person does', () => {
     expect([1, 45, 179, 180, 190].map((late) => lateWords(late, 'minute'))).toEqual(['1 minute late', '45 minutes late', '179 minutes late', '3 h late', '3 h 10 min late']);
     expect([lateWords(-3), lateWords(0)]).toEqual(['3 min early', 'on time']);
-    expect([['18–21'], ['21–24', '18–21'], ['06–09', '18–21']].map(hourWords)).toEqual(['between 18:00 and 21:00', 'between 18:00 and 24:00', 'in 2 parts of the day']);
-    expect(shownWords({ airport: 'LAX', hours: ['18–21'] })).toBe(' from Los Angeles between 18:00 and 21:00');
+    expect([['16–20'], ['20–24', '16–20'], ['04–08', '16–20']].map(hourWords)).toEqual(['between 16:00 and 20:00', 'between 16:00 and 24:00', 'in 2 parts of the day']);
+    expect(shownWords({ airport: 'LAX', hours: ['16–20'] })).toBe(' from Los Angeles between 16:00 and 20:00');
   });
 });
 
@@ -152,6 +249,11 @@ describe('the map', () => {
       return [Math.round(width), Math.round(Math.max(...at.map(({ x, y }, i) => Math.hypot(x - moved.x - spots[i]!.x * scale, y - moved.y - spots[i]!.y * scale))))];
     };
     expect([738, 342].map(farthest)).toEqual([[704, 18], [331, 16]]);
+  });
+  it('draws the way of a plane from airport to airport, in the order it flew', () => {
+    const { scale, disc } = sizesOf(740, 1), country = countryAt(scale), legs = legsOf(chainOf(example.flight), country, disc, 1);
+    expect(legs.map(({ number, line }) => { const [, x1, y1, x2, y2] = /^M(\S+) (\S+)Q\S+ \S+ (\S+) (\S+)$/.exec(line)!.map(Number), at = (x: number, y: number) => airports[country.at.findIndex((one) => Math.hypot(one.x - x, one.y - y) < 0.01)]?.airport; return [number, at(x1!, y1!), at(x2!, y2!)]; }))
+      .toEqual([[1, 'BNA', 'DCA'], [2, 'DCA', 'DAL'], [3, 'DAL', 'SAN'], [4, 'SAN', 'STL']]);
   });
   it('keeps every number of every plane on the map, and none on another', () => {
     for (const [room, em] of sizes) {
@@ -184,17 +286,27 @@ describe('the rows of a day', () => {
     for (const width of [38, 26, 18, 11]) for (const day of days) for (const { one, way, ways, notes } of rowsOf(day, width)) {
       expect(way ?? said(ways.map(({ line }) => line)), one.flight).toBe(`${nameOf(one.from)} → ${nameOf(one.to)}`);
       const note = said(notes.map(({ line }) => line)), fresh = newMinutes(one);
-      if (one.handed === null) expect(note, one.flight).toBe('no reason is kept under 15 min');
-      else if (!fresh.length) expect(note, one.flight).toBe('nothing new, all of it came with the plane');
-      else expect(notes.flatMap(({ line }) => line.flatMap(({ reason }) => reason ?? [])), one.flight).toEqual(fresh.map(({ reason }) => reason));
+      if (one.turnedAway) expect(note, one.flight).toBe('sent to another airport first, no reason is kept');
+      else if (one.handed === null) expect(note, one.flight).toBe('no reason is kept under 15 min');
+      else if (!fresh.length) expect(note, one.flight).toBe('nothing new');
+      else {
+        expect(note, one.flight).toMatch(/^new: /);
+        expect(notes.flatMap(({ line }) => line.flatMap(({ reason }) => reason ?? [])), one.flight).toEqual(fresh.map(({ reason }) => reason));
+      }
     }
-    expect(rowsOf(chainOf(small.flight), 38).map(({ notes }) => said(notes.map(({ line }) => line))).slice(0, 2)).toEqual(['no reason is kept under 15 min', 'new: airline 16 min']);
-    expect(said(passedOn(example, 38))).toBe('31 min went on with the plane');
+    expect(rowsOf(chainOf(several.flight), 38).map(({ notes }) => said(notes.map(({ line }) => line))).slice(0, 2)).toEqual(['no reason is kept under 15 min', 'new: airline 16 min']);
+    expect(said(passedOn(example, 38))).toBe('81 min came with the plane');
+  });
+  it('say on one of them, and only when it is asked, that most of the delay began there', () => {
+    const notes = (one: Flight) => rowsOf(chainOf(one.flight), 38, originOf(one)).map(({ notes }) => said(notes.map(({ line }) => line)));
+    expect(notes(example)).toEqual(['most of it began here: airline 48 min, air traffic 8 min', 'new: airline 15 min', 'new: airline 7 min', 'new: air traffic 8 min, airline 6 min']);
+    expect(notes(flightOf('OMA 10:00 N298WN'))[0]).toBe('it began here: airline 4 h 1 min');
+    for (const one of [several, unknown]) expect(notes(one).join(), one.flight).not.toContain('began');
   });
   it('take more lines before a word leaves its row, and grow with them', () => {
     for (const width of [38, 26, 18, 11]) for (const day of days) {
       const long = width - LEFT - RIGHT;
-      for (const { one, when, late, way, together, lateAt, ways, bar, notes, height } of rowsOf(day, width)) {
+      for (const { one, when, late, way, together, lateAt, ways, bar, notes, height } of rowsOf(day, width, originOf(day.at(-1)!))) {
         const where = `${one.flight} at ${width}`;
         if (way !== undefined) expect((when.length + late.length + 2) * 0.6 + way.length * WIDE, where).toBeLessThanOrEqual(long);
         for (const { line } of ways) if (line.length > 1) expect(lettersOf(line) * WIDE, where).toBeLessThanOrEqual(long);
@@ -228,30 +340,35 @@ describe('a press', () => {
   it('goes from an airport to a flight and back, each one step', async () => {
     const page = openFlights();
     expect((await now(page)).says).toBe('Each dot is an airport. The larger it is, the more flights left there and came in late. Press one.');
-    await page.pick('LAX');
-    expect((await now(page)).asks).toEqual({ walk: undefined, airport: 'LAX', hours: [] });
-    expect((await now(page)).says).toMatch(/^\d+ of \d+ flights from Los Angeles came in 15 minutes late or more\. The lines go to where they flew\. Now choose a flight\.$/);
+    await page.pick('SAN');
+    expect((await now(page)).asks).toEqual({ walk: undefined, airport: 'SAN', hours: [] });
+    expect((await now(page)).says).toBe('115 of 317 flights from San Diego came in 15 minutes late or more. The lines go to where they flew. Now choose a flight.');
     await page.ask(example.flight);
     const why = await now(page);
     expect(why.asks.walk).toMatchObject({ seed: example.flight, derivation: 'upstream' });
     // the library follows the plane through the table, and finds what the page's own walk finds
     expect([...why.asks.walk!.ids].sort()).toEqual(wayTo(example).map(({ flight }) => flight).filter((one) => why.asks.walk!.ids.includes(one)).sort());
     expect(why.says).toBe('The numbers follow the plane from flight to flight.');
-    await page.ask('LAX 14:30 N3765', 'downstream');
-    expect((await now(page)).says).toBe('The numbers follow the plane from flight to flight. What is grey is not part of the answer.');
+    await page.ask('DCA 09:05 N8910Q');
+    expect((await now(page)).says).toBe('The numbers follow the plane from flight to flight. 3 and 4 are not part of the answer.');
+    await page.ask('DCA 09:05 N8910Q', 'downstream');
+    expect((await now(page)).says).toBe('The numbers follow the plane from flight to flight. 1 is not part of the answer.');
     await page.letGo();
     const last = await now(page);
     // the airport is still picked, so the list is the one the person came from
-    expect(last.asks).toEqual({ walk: undefined, airport: 'LAX', hours: [] });
-    expect(history(last)).toEqual(['Flights from Los Angeles person', 'Why was the 19:27 from Los Angeles to Seattle late? person', 'What came after the 14:30 from Los Angeles to San Francisco? person', 'Back to the list person']);
+    expect(last.asks).toEqual({ walk: undefined, airport: 'SAN', hours: [] });
+    expect(history(last)).toEqual(['Flights from San Diego person', 'Why was the 13:30 from San Diego to St. Louis late? person', 'Why was the 09:05 from Washington (DCA) to Dallas late? person', 'What came after the 09:05 from Washington (DCA) to Dallas? person', 'Back to the list person']);
     // a step back asks again
     await page.view.seek(last.state.commits[1]!.id);
     expect((await now(page)).asks.walk?.seed).toBe(example.flight);
+    // a plane whose other flights were not late
+    await page.ask('CLE 00:40 N660FR');
+    expect((await now(page)).says).toBe('This is the way it flew. No other late flight hangs together with it.');
     page.agent.dispose();
   });
   it('follows every plane as far as the walk of this page does', async () => {
     const page = openFlights();
-    for (const one of [example, small, unknown, flightOf('SJU 01:00 N17420'), flightOf('DTW 06:10 N543EA')]) for (const way of ['upstream', 'downstream'] as const) {
+    for (const one of [example, several, unknown, flightOf('SJU 01:00 N17420'), flightOf('DTW 06:10 N543EA'), flightOf('JFK 06:59 N330TJ')]) for (const way of ['upstream', 'downstream'] as const) {
       await page.ask(one.flight, way);
       const { walk } = (await now(page)).asks, all = chainOf(one.flight).map(({ flight }) => flight), at = all.indexOf(one.flight);
       expect(all.filter((flight) => flight === one.flight || walk!.ids.includes(flight)), `${one.flight} ${way}`).toEqual(way === 'upstream' ? all.slice(0, at + 1) : all.slice(at));
@@ -291,14 +408,14 @@ describe('the scripted agent', () => {
     const starts: readonly ((page: Flights) => Promise<unknown>)[] = [
       async () => undefined,
       (page) => page.pick('SEA'),
-      async (page) => { await page.pick('LAX'); await hour(page, '18–21'); },
-      async (page) => { await page.pick('LAX'); await hour(page, '06–09'); },
-      async (page) => { await page.pick('LAS'); await hour(page, '18–21', '21–24'); },
-      (page) => page.ask('SFO 16:48 N3765'),
-      async (page) => { await page.pick('LAX'); await page.ask(example.flight, 'downstream'); },
-      async (page) => { await page.pick('DFW'); await page.ask(unknown.flight); },
+      async (page) => { await page.pick('SAN'); await hour(page, '12–16'); },
+      async (page) => { await page.pick('SAN'); await hour(page, '04–08'); },
+      async (page) => { await page.pick('LAS'); await hour(page, '16–20', '20–24'); },
+      (page) => page.ask('DAL 11:50 N8910Q'),
+      async (page) => { await page.pick('SAN'); await page.ask(example.flight, 'downstream'); },
+      async (page) => { await page.pick('CLT'); await page.ask(unknown.flight); },
     ];
-    for (const [i, start] of starts.entries()) for (const [question, one] of [example, small, unknown].entries()) {
+    for (const [i, start] of starts.entries()) for (const [question, one] of [example, several, unknown].entries()) {
       const page = openFlights(), where = `start ${i} > ${question}`;
       await start(page);
       await page.view.refresh();
@@ -313,21 +430,20 @@ describe('the scripted agent', () => {
   it('answers each question from the tables', () => {
     const page = openFlights();
     expect(questionsOn(page).map(({ ask, answer }) => `${ask} ${answer()}`)).toEqual([
-      'Why was the 19:27 from Los Angeles to Seattle late? It began with the 09:20 to San Francisco, 4 flights earlier. The numbers follow the plane.',
+      'Why was the 13:30 from San Diego to St. Louis late? Most of it began with the 05:40 to Washington (DCA), 3 flights earlier. The numbers follow the plane.',
       'Is there always one cause? No. This plane was 1 minute late with the 06:00, and 90 minutes late with the 20:45. New minutes came up on all 6 flights after the first.',
-      'Does the record always know? No. Here it does not say where the delay began. That is so for 45 of 100 late flights whose plane came in late.',
+      'Does the record always know? No. Here it does not say where most of the delay began. That is so for 1,540 of the 6,859 late flights.',
     ]);
-    expect([example, small, unknown].map((one) => endOf(wayTo(one)[0]!))).toEqual(['cause', 'little', 'too little']);
+    expect([example, several, unknown].map((one) => originOf(one).says)).toEqual(['one', 'several', 'unknown']);
     page.agent.dispose();
   });
   it('leaves its reasons in the history, under its own name', async () => {
     const page = openFlights();
     expect(await run(page, 0)).toBe(3);
     const last = await now(page);
-    expect(history(last)).toEqual(['Flights from Los Angeles agent', 'Flights between 18:00 and 21:00 agent', 'Why was the 19:27 from Los Angeles to Seattle late? agent']);
-    expect(last.state.commits.map(({ intent }) => intent)).toEqual(['it left from Los Angeles', 'it was planned for 19:27', 'this is the one']);
+    expect(history(last)).toEqual(['Flights from San Diego agent', 'Flights between 12:00 and 16:00 agent', 'Why was the 13:30 from San Diego to St. Louis late? agent']);
+    expect(last.state.commits.map(({ intent }) => intent)).toEqual(['it left from San Diego', 'it was planned for 13:30', 'this is the one']);
     expect(last.state.commits.map(({ viewId }) => viewId)).toEqual([MAP, HOURS, chain.edges]);
-    expect(nameOf('LAX')).toBe('Los Angeles');
     page.agent.dispose();
   });
 });

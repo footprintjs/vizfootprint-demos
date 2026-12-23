@@ -1,13 +1,14 @@
 /** What the page says, made from the tables and the record. */
 import type { CommitView } from 'vizfootprint/ui';
 import { held, type Walk } from '../network-page/steps';
-import { added, chainOf, endOf, newMinutes, wayTo } from './chain';
+import { added, chainOf, newMinutes, stopAt, wayTo } from './chain';
 import { airportOf, flightOf, gaps, nameOf, type Flight, type Reason } from './flights';
+import { originOf, type Origin } from './origin';
 import { chain, HOURS, MAP, type Asked } from './session';
 
 export const number = (n: number): string => n.toLocaleString('en');
 export const count = (n: number, one: string): string => `${number(n)} ${one}${n === 1 ? '' : 's'}`;
-export const listed = (names: readonly string[]): string => names.join(', ').replace(/, ([^,]*)$/, ' and $1');
+export const listed = (names: readonly (string | number)[]): string => names.join(', ').replace(/, ([^,]*)$/, ' and $1');
 
 /** The reasons as the record means them, and as short as they stand in a row. */
 export const reasonWords: Readonly<Record<Reason, string>> = { airline: 'the airline', weather: 'extreme weather', system: 'the air traffic system', security: 'security' };
@@ -20,55 +21,67 @@ export function span(minutes: number, unit: 'min' | 'minute' = 'min'): string {
 }
 export const lateWords = (late: number, unit?: 'min' | 'minute'): string => (late > 0 ? `${span(late, unit)} late` : late < 0 ? `${span(-late, unit)} early` : 'on time');
 
-/** `the 19:27 from Los Angeles to Seattle` */
-export const titleOf = ({ today, planned, from, to }: Flight): string => `the ${today ? '' : 'Sunday '}${planned} from ${nameOf(from)} to ${nameOf(to)}`;
+/** `the 13:30 from San Diego to St. Louis` */
+export const titleOf = ({ weekday, planned, from, to }: Flight): string => `the ${weekday && `${weekday} `}${planned} from ${nameOf(from)} to ${nameOf(to)}`;
 export const questionWords = (key: string, derivation: string): string => (derivation === 'upstream' ? `Why was ${titleOf(flightOf(key))} late?` : `What came after ${titleOf(flightOf(key))}?`);
 
 const causes = (one: Flight): string => listed(newMinutes(one).map(({ reason, minutes }) => `${reasonWords[reason]} (${span(minutes)})`));
 const earlier = (back: number): string => (back === 1 ? 'one flight earlier' : `${back} flights earlier`);
 
-/** Why a walk back stops at this flight, though its plane came in late. Empty when the record says where the delay began. */
+/** Why a walk back goes no further than this flight, though some of its minutes may have begun before it. Empty when none of them did. */
 export function stopWords(first: Flight): string {
-  const end = endOf(first), late = gaps.get(first.flight)?.before?.late ?? 0;
-  return {
-    cause: '',
+  const stop = stopAt(first), { late, stood } = gaps.get(first.flight) ?? {};
+  return stop === undefined ? '' : {
     little: 'no reason is kept under 15 minutes',
-    none: 'the record holds no earlier flight of this plane',
-    elsewhere: 'the flight before ended in another city',
-    'turned away': 'the flight before was sent to another airport',
-    'on time': `the flight before came in ${lateWords(late, 'minute')}`,
-    'too little': `the flight before was only ${lateWords(late, 'minute')}`,
-  }[end];
+    'turned away': 'no reason is kept for a flight that was sent to another airport first',
+    none: 'the record of this month shows no earlier flight by this plane',
+    elsewhere: 'the flight before ended at another airport',
+    'never came': 'the flight before was sent to another airport',
+    'long before': `the record shows no flight by this plane in the ${span(stood ?? 0)} before`,
+    'on time': `the flight before came in ${lateWords(late ?? 0, 'minute')}`,
+    'too little': `the flight before was only ${lateWords(late ?? 0, 'minute')}`,
+  }[stop];
 }
 
-/** The answer to "why was it late?": how much came with the plane, where the walk back ends, and what came up on the way. */
+/** What the row of a flight says when most of the delay in question began there. */
+export const beginWords = (origin: Origin | undefined, one: Flight): string => (origin?.says === 'one' && origin.at === one ? `${origin.all ? 'it' : 'most of it'} began here` : '');
+
+/** The answer to "why was it late?": how much came with the plane, and where most of the delay began. */
 export function whyWords(one: Flight): string {
+  if (one.turnedAway) return `It was sent to another airport first, and came in ${lateWords(one.late, 'minute')}. No reason is kept for such a flight.`;
   if (one.handed === null) return `It was only ${lateWords(one.late, 'minute')}, and under 15 minutes no reason is kept.`;
-  const way = wayTo(one), first = way[0]!, end = endOf(first), back = way.length - 1;
-  // the first flight may have some minutes from its plane too, and then not all of the delay began there
-  const small = first.handed ? ` ${span(first.handed, 'minute')} more came with the plane.` : '';
-  if (!back && end === 'cause') return `${small ? 'Most of this' : 'This'} delay began here. The record names ${causes(one)}.${small}`;
+  const way = wayTo(one), origin = originOf(one), backTo = (at: Flight) => way.length - 1 - way.indexOf(at);
+  if (origin.says === 'one' && origin.at === one) return `${origin.all ? 'This' : 'Most of this'} delay began here. The record names ${causes(one)}.${one.handed ? ` ${span(one.handed, 'minute')} more came with the plane.` : ''}`;
+
   const came = `${one.handed === one.late ? 'All' : `${one.late < 180 ? one.handed : span(one.handed)} of`} ${span(one.late, 'minute')} came with the plane.`;
-  const where = back ? `The walk back ends ${earlier(back)}, at ${titleOf(first)}. ` : '';
-  const ends = end === 'cause' ? `${small ? 'Most of it' : 'It'} began ${earlier(back)}: ${titleOf(first)} was ${lateWords(first.late, 'minute')}. The record names ${causes(first)}.${small}`
-    : end === 'little' ? `${where}It was only ${lateWords(first.late, 'minute')}, and under 15 minutes no reason is kept.`
-    : `${where}${back ? 'There' : 'But'} ${stopWords(first)}${end === 'too little' ? `, too little for ${span(first.handed!, 'minute')}` : ''}. So the record does not say where this delay began.`;
-  // what came up on the way may be more than what it began with, and then a person wants to know where
-  const late = way.slice(1), more = added(late), most = late.reduce((a, b) => (added([b]) > added([a]) ? b : a), first);
-  return `${came} ${ends}${more ? ` ${span(more, 'minute')} more came up on the way${most === first ? '' : `, the most at ${titleOf(most)}: ${causes(most)}`}.` : ''}`;
+  if (origin.says === 'one') return `${came} ${origin.all ? 'It' : 'Most of it'} began ${earlier(backTo(origin.at))}: ${titleOf(origin.at)} was ${lateWords(origin.at.late, 'minute')}. The record names ${causes(origin.at)}.`;
+  if (origin.says === 'several') {
+    const fresh = way.filter(added), most = fresh.reduce((a, b) => (added(b) > added(a) ? b : a));
+    return `${came} No single flight brought most of it. New minutes came up on ${count(fresh.length, 'flight')}, the most at ${titleOf(most)}: ${causes(most)}.`;
+  }
+  const no = 'does not say where most of this delay began.';
+  if (origin.because === 'made up') return `${came} The plane made up time on the way, and the record does not say which minutes those were. So it ${no}`;
+  if (origin.because === 'rest') return `${came} For up to ${origin.rest} of them the record does not say where they are from, and they could make the difference. So it ${no}`;
+  const first = way[0]!, stop = stopAt(first), back = way.length - 1, where = back ? `The walk back ends ${earlier(back)}, at ${titleOf(first)}. ` : '';
+  const why = stop === 'little' ? `It was only ${lateWords(first.late, 'minute')}, and under 15 minutes no reason is kept.`
+    : stop === 'turned away' ? `It was sent to another airport first, and came in ${lateWords(first.late, 'minute')}. No reason is kept for such a flight.`
+    : `${back ? 'There' : 'But'} ${stopWords(first)}${stop === 'too little' ? `, too little for ${span(first.handed!, 'minute')}` : ''}.`;
+  return `${came} ${where}${why} So the record ${no}`;
 }
 /** The answer to "what came after it?". */
 export function afterWords(one: Flight): string {
   const all = chainOf(one.flight), rest = all.slice(all.indexOf(one) + 1), last = rest.at(-1);
-  if (!last) return 'The record names no later flight that was late because of this one.';
-  return `${rest.length === 1 ? 'One more flight was' : `${rest.length} more flights were`} late because the plane was. The last one, ${titleOf(last)}, was ${lateWords(last.late, 'minute')}.`;
+  if (!last) return 'The page finds no later flight on this day that lost time because of this one.';
+  const late = lateWords(last.late, 'minute');
+  return rest.length === 1 ? `One more flight lost time because the plane came in late: ${titleOf(last)}. It was ${late}.`
+    : `${rest.length} more flights lost time because the plane came in late. The last one, ${titleOf(last)}, was ${late}.`;
 }
 export const answerWords = ({ seed, derivation }: Walk): string => (derivation === 'upstream' ? whyWords : afterWords)(flightOf(seed));
 
-/** `between 18:00 and 24:00`. Parts of the day that do not follow each other are counted. */
+/** `between 16:00 and 24:00`. Parts of the day that do not follow each other are counted. */
 export function hourWords(parts: readonly string[]): string {
-  const all = [...parts].sort(), [from, to] = [all[0]!.slice(0, 2), all.at(-1)!.slice(3)];
-  return Number(to) - Number(from) === 3 * all.length ? `between ${from}:00 and ${to}:00` : `in ${all.length} parts of the day`;
+  const all = [...parts].sort(), [from, to] = [all[0]!.slice(0, 2), all.at(-1)!.slice(3)], each = Number(all[0]!.slice(3)) - Number(from);
+  return Number(to) - Number(from) === each * all.length ? `between ${from}:00 and ${to}:00` : `in ${all.length} parts of the day`;
 }
 /** Which flights the list shows. */
 export const shownWords = ({ airport, hours }: Pick<Asked, 'airport' | 'hours'>): string =>
@@ -85,9 +98,10 @@ export function stepWords(step: Pick<CommitView, 'viewId' | 'kind' | 'field' | '
 /** The line under the map: what is on it, and what to press next. */
 export function nowWords({ walk, airport, hours }: Asked): string {
   if (walk) {
-    const others = chainOf(walk.seed).filter(({ flight }) => flight !== walk.seed);
-    if (!others.length) return 'This is the way it flew. No other late flight hangs together with it.';
-    return `The numbers follow the plane from flight to flight.${others.some(({ flight }) => !walk.ids.includes(flight)) ? ' What is grey is not part of the answer.' : ''}`;
+    const all = chainOf(walk.seed).map(({ flight }, i) => ({ flight, nth: i + 1 }));
+    if (all.length === 1) return 'This is the way it flew. No other late flight hangs together with it.';
+    const others = all.filter(({ flight }) => flight !== walk.seed && !walk.ids.includes(flight)).map(({ nth }) => nth);
+    return `The numbers follow the plane from flight to flight.${others.length ? ` ${listed(others)} ${others.length === 1 ? 'is' : 'are'} not part of the answer.` : ''}`;
   }
   if (airport === undefined) return `Each dot is an airport. The larger it is, the more flights left there${hours.length ? ` ${hourWords(hours)}` : ''} and came in late. Press one.`;
   const { name, flew, late } = airportOf(airport);

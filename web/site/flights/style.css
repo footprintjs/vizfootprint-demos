@@ -51,6 +51,8 @@ html { scroll-padding-bottom: 1rem; }
 .flight .nth { fill: var(--on-accent); font-weight: 700; }
 .flight .when, .flight .late { font-weight: 700; }
 .flight .note, .flown text { fill: var(--soft); }
+/* the one that brought most of the delay in question */
+.flight.origin .note { fill: var(--ink); font-weight: 600; }
 .flown path { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .flight.faded .tile { stroke: var(--edge); }
 .flight.faded .disc { fill: var(--faint); }
@@ -74,6 +76,8 @@ rect.security, .key.security { fill: var(--security); }
 
 /* ── the list ── */
 .cards .vzf, .two .vzf { --vzf-font-mono: system-ui, sans-serif; --vzf-font-display: system-ui, sans-serif; }
+/* the times of day are in the colours of the page, like the map */
+#hours .vzf { --vzf-brand: var(--accent); --vzf-ink: var(--ink); --vzf-ink-soft: var(--soft); --vzf-ink-faint: var(--line); --vzf-line: var(--edge); --vzf-paper: var(--card); --vzf-surface: var(--card); }
 .two p { font-size: .875rem; color: var(--soft); }
 .two #answer { margin-bottom: .6rem; font-size: 1rem; color: var(--ink); }
 .two .bar p { font-size: 1rem; color: var(--ink); }
@@ -87,9 +91,11 @@ ol.late span { font-weight: 500; }
 ol.late small { grid-column: 2 / -1; color: var(--soft); font-weight: 500; }
 /* letters so large that a row has no room for three things beside each other */
 @media (max-width: 18rem) { ol.late button { grid-template-columns: 1fr; } ol.late small { grid-column: auto; } }
+/* a forced theme would take their colours away, and the page has asked for its own by name */
+i.key, .bar-of { forced-color-adjust: none; }
 i.key { display: inline-block; width: .8em; height: .8em; border-radius: 2px; background: var(--card); }
 i.key.airline { background: var(--airline); } i.key.weather { background: var(--weather); } i.key.system { background: var(--system); } i.key.security { background: var(--security); }
-i.key.full { background: var(--accent); } i.key.pale { background: color-mix(in srgb, var(--accent) 35%, var(--card)); }
+i.key.full { background: var(--accent); } i.key.pale { border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 20%, var(--card)); }
 i.key.handed { border: 1px solid var(--line); background: repeating-linear-gradient(135deg, var(--line) 0 1.5px, transparent 1.5px 4px); }
 
 /* ── under them ── */
@@ -100,3 +106,4 @@ i.key.handed { border: 1px solid var(--line); background: repeating-linear-gradi
 .meanings div { display: flex; flex-wrap: wrap; gap: .1rem .8rem; }
 .meanings dt { flex: 0 1 10.5rem; }
 .meanings dd { flex: 1 1 11rem; min-width: 0; }
+.meanings ~ p + p { margin-top: .5rem; }

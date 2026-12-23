@@ -6,10 +6,11 @@ import { VizTheme } from 'vizfootprint/ui/theme';
 import type { Walk } from '../network-page/steps';
 import { chainOf, newMinutes } from './chain';
 import { flightOf } from './flights';
+import { originOf } from './origin';
 import { Row, Words } from './Row';
 import { LEFT, passedOn, rowsOf, SMALL } from './rows';
 import { ends, type Flights } from './session';
-import { count, lateWords, listed, shortWords, stopWords, titleOf } from './words';
+import { beginWords, count, lateWords, listed, shortWords, stopWords, titleOf } from './words';
 
 /** The margin the chart keeps around its drawing. The page takes it back, so the rows are as wide as the text above them. */
 const MARGIN = 16;
@@ -21,13 +22,15 @@ const oneUnderTheOther = (apart: number): NetworkLayout => ({
 
 export function PlaneDay({ page: { ask, letGo }, walk, room, em }: { readonly page: Flights; readonly walk: Walk; readonly room: number; readonly em: number }) {
   const chain = useMemo(() => chainOf(walk.seed), [walk.seed]), stop = stopWords(chain[0]!);
+  // a walk forward asks what came after, and not where it began
+  const origin = walk.derivation === 'upstream' ? originOf(flightOf(walk.seed)) : undefined;
   const text = 13 * em, width = room;
   const { rows, passed, apart, layout, drawn } = useMemo(() => {
-    const rows = rowsOf(chain, width / text), passed = chain.slice(1).map((one) => passedOn(one, width / text)), apart = (0.95 + 1.15 * Math.max(1, ...passed.map((lines) => lines.length))) * text;
+    const rows = rowsOf(chain, width / text, origin), passed = chain.slice(1).map((one) => passedOn(one, width / text)), apart = (0.95 + 1.15 * Math.max(1, ...passed.map((lines) => lines.length))) * text;
     const layout = oneUnderTheOther(apart), drawn = networkMap(layout, { nodes: rows.map(({ height }) => ({ width, height: height * text })), edges: [], directed: true });
     if ('rejected' in drawn) throw new Error(drawn.rejected);
     return { rows, passed, apart, layout: autoLayout(layout), drawn };
-  }, [chain, width, text]);
+  }, [chain, origin, width, text]);
   const nodes = useMemo(() => chain.map((row) => ({ id: row.flight, x: 0, y: 0, row })), [chain]);
   const edges = useMemo(() => chain.slice(1).map((row, i) => ({ source: chain[i]!.flight, target: row.flight, sx: 0, sy: 0, tx: 0, ty: 0, row: { handover: row.flight, before: chain[i]!.flight, after: row.flight } })), [chain]);
   const most = Math.max(30, ...chain.map(({ late }) => late)), on = (key: string) => key === walk.seed || walk.ids.includes(key);
@@ -35,12 +38,12 @@ export function PlaneDay({ page: { ask, letGo }, walk, room, em }: { readonly pa
   const nth = (key: string) => chain.findIndex(({ flight }) => flight === key);
   const node = useMemo(() => ({
     shape: ({ id }: { readonly id: string }) => ({ width, height: rows[nth(id)]!.height * text }),
-    draw: ({ node: { id }, state }: NetworkNodeMark) => <Row row={rows[nth(id)]!} nth={nth(id) + 1} look={[id === walk.seed ? 'chosen' : on(id) ? 'reached' : 'faded', state.pointed && 'pointed'].filter(Boolean).join(' ')} {...{ width, text, most }} />,
+    draw: ({ node: { id }, state }: NetworkNodeMark) => <Row row={rows[nth(id)]!} nth={nth(id) + 1} look={[id === walk.seed ? 'chosen' : on(id) ? 'reached' : 'faded', beginWords(origin, flightOf(id)) && 'origin', state.pointed && 'pointed'].filter(Boolean).join(' ')} {...{ width, text, most }} />,
     words: ({ id }: { readonly id: string }) => {
       const one = flightOf(id), fresh = newMinutes(one);
-      return `${titleOf(one)}, ${lateWords(one.late, 'minute')}${one.handed ? `, ${count(one.handed, 'minute')} came with the plane` : ''}${fresh.length ? `, new: ${listed(fresh.map(({ reason, minutes }) => `${shortWords[reason]} ${count(minutes, 'minute')}`))}` : ''}`;
+      return [titleOf(one), lateWords(one.late, 'minute'), beginWords(origin, one), one.handed && `${count(one.handed, 'minute')} came with the plane`, fresh.length && `new: ${listed(fresh.map(({ reason, minutes }) => `${shortWords[reason]} ${count(minutes, 'minute')}`))}`].filter(Boolean).join(', ');
     },
-  }), [rows, walk, width, text, most]);
+  }), [rows, walk, origin, width, text, most]);
   const edge = useMemo(() => ({ edge: { source, target } }: NetworkEdgeMark) => {
     const i = nth(source), x = 1.35 * text, top = drawn.places[i]!.y + (rows[i]!.height * text) / 2, bottom = top + apart, lines = passed[i]!;
     return <g className={`flown ${on(source) && on(target) ? 'reached' : 'faded'}`}>

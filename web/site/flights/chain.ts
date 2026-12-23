@@ -1,5 +1,5 @@
-/** The day of one plane: which flight handed its delay on to which, where a walk back ends, and why there. */
-import { flightOf, gaps, handovers, lateOnes, reasons, type Flight, type Gap, type Reason } from './flights';
+/** The day of one plane: which flight handed its delay on to which, and where a walk back ends. */
+import { flightOf, gaps, handovers, reasons, type Flight, type Gap, type Reason } from './flights';
 
 const before = new Map(handovers.map((one) => [one.after, one.before])), after = new Map(handovers.map((one) => [one.before, one.after]));
 
@@ -21,21 +21,13 @@ export function wayTo(one: Flight): readonly Flight[] {
 export const newMinutes = (one: Flight): readonly { readonly reason: Reason; readonly minutes: number }[] =>
   reasons.map((reason) => ({ reason, minutes: one[reason] ?? 0 })).filter(({ minutes }) => minutes > 0).sort((a, b) => b.minutes - a.minutes);
 
-/** All new minutes of some flights together. */
-export const added = (flights: readonly Flight[]): number => flights.flatMap(newMinutes).reduce((sum, { minutes }) => sum + minutes, 0);
+/** All new minutes of a flight together. */
+export const added = (one: Flight): number => newMinutes(one).reduce((sum, { minutes }) => sum + minutes, 0);
 
 /**
- * How a walk back ends, by its first flight. `cause`: most of its minutes were new, and the record says why. `little`:
- * it was less than 15 minutes late, and then no reason is kept. Otherwise half of them or more came with the plane, and
- * the record does not say from where.
+ * Why a walk back goes no further than this flight, though some of its minutes may have begun before it. `little`: it
+ * was less than 15 minutes late, and then no reason is kept. `turned away`: none is kept for such a flight either. Or
+ * the flight before cannot be the one. Undefined when none of its minutes came with the plane.
  */
-export type End = 'cause' | 'little' | Gap;
-export const endOf = (first: Flight): End => (first.handed === null ? 'little' : first.handed < added([first]) ? 'cause' : gaps.get(first.flight)!.gap);
-
-/** The late flights that lost time because their plane came in late, and how often each end of the walk back comes. */
-export const handedOn = lateOnes.filter(({ handed }) => handed! > 0);
-export const ends: Readonly<Record<End, number>> = (() => {
-  const count: Record<End, number> = { cause: 0, little: 0, 'on time': 0, 'too little': 0, none: 0, elsewhere: 0, 'turned away': 0 };
-  for (const one of handedOn) count[endOf(wayTo(one)[0]!)]++;
-  return count;
-})();
+export type Stop = 'little' | 'turned away' | Gap;
+export const stopAt = (first: Flight): Stop | undefined => (first.turnedAway ? 'turned away' : first.handed === null ? 'little' : gaps.get(first.flight)?.gap);

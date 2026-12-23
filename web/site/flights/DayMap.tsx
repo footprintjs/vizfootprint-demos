@@ -21,17 +21,17 @@ export function DayMap({ page: { view, locators, pick }, state, asked, room, em 
   const { walk, airport, hours } = asked, seed = walk?.seed;
   const { scale, text, disc } = sizesOf(room, em);
   const country = useMemo(() => countryAt(scale), [scale]), { radii, at, layout, moved, width, height } = country;
-  const { late, edges } = useMemo(() => {
+  const { flights, late, edges } = useMemo(() => {
     const flights = lateOnes.filter(({ part }) => !hours.length || hours.includes(part)), from = tally(flights, ({ from }) => from);
-    return { late: airports.map(({ airport }) => from.get(airport) ?? 0), edges: linesOf(flights).map((line) => ({ ...line, label: count(line.row.late, 'late flight') })) };
+    return { flights, late: airports.map(({ airport }) => from.get(airport) ?? 0), edges: linesOf(flights).map((line) => ({ ...line, label: `${count(line.row.late, 'late flight')} between them` })) };
   }, [hours.join()]);
 
   const legs = useMemo(() => (seed === undefined ? [] : legsOf(chainOf(seed), country, disc, em)), [seed, country, disc, em]);
-  /** The airports in question, and the ones their lines go to. */
-  const { lit, near } = useMemo(() => {
-    const lit = new Set(seed !== undefined ? legs.flatMap(({ one }) => [one.from, one.to]) : airport === undefined ? [] : [airport]);
-    return { lit, near: new Set(seed === undefined ? edges.filter(({ source, target }) => lit.has(source) || lit.has(target)).flatMap(({ source, target }) => [source, target]) : []) };
-  }, [legs, seed, airport, edges]);
+  /** The airports in question, and the ones that the late flights of the picked one flew to. */
+  const { lit, near } = useMemo(() => ({
+    lit: new Set(seed !== undefined ? legs.flatMap(({ one }) => [one.from, one.to]) : airport === undefined ? [] : [airport]),
+    near: new Set(seed === undefined ? flights.filter(({ from }) => from === airport).map(({ to }) => to) : []),
+  }), [legs, seed, airport, flights]);
   const labels = useMemo(() => {
     const dots = airports.map(({ airport }, i) => ({ airport, name: nameOfDot(i), ...at[i]!, r: radius(late[i]!, scale), late: late[i]! })).sort((a, b) => b.late - a.late);
     const others = seed !== undefined ? [] : dots.filter(({ airport, late }) => !lit.has(airport) && (lit.size === 0 ? late > 0 : near.has(airport)));
@@ -49,9 +49,9 @@ export function DayMap({ page: { view, locators, pick }, state, asked, room, em 
     words: ({ id }: { readonly id: string }) => { const i = indexOf.get(id)!; return `${nameOfDot(i)}, ${count(late[i]!, 'late flight')}`; },
   }), [radii, scale, late, lit, near]);
   const edge = useMemo(() => ({ edge: { source, target }, path, state }: NetworkEdgeMark) => {
-    const look = seed === undefined && (lit.has(source) || lit.has(target)) ? 'lit' : (lit.size > 0 || state.dimmed) && 'faded';
+    const look = (lit.has(source) && near.has(target)) || (lit.has(target) && near.has(source)) ? 'lit' : (lit.size > 0 || state.dimmed) && 'faded';
     return <path className={['way', look].filter(Boolean).join(' ')} d={path} />;
-  }, [seed, lit]);
+  }, [lit, near]);
 
   const part = (flight: string) => (walk!.ids.includes(flight) || flight === seed ? '' : ' other');
   return <KeyboardHere height={height}><VizTheme tokens={{ typography: { scale: String(text / 11) } }}><div className={seed === undefined ? 'country' : 'country quiet'} style={{ width, height }}>

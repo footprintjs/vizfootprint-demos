@@ -20,7 +20,7 @@ export function Find({ page: { view, locators, pick, ask }, state, asked, em }: 
   // the board of an airport has its flights in the order of the day. Without an airport the latest are the ones to look at
   const listed = airport === undefined ? [...rows].sort((a, b) => b.late - a.late).slice(0, MOST) : [...rows].sort((a, b) => (a.planned < b.planned ? -1 : 1));
   const bars = (flights: readonly Flight[]) => { const many = tally(flights, ({ part }) => part); return parts.map((part) => ({ category: part, count: many.get(part) ?? 0 })); };
-  const scale = Math.min(em, width / 300);
+  const scale = Math.min(em, width / 280);
   return <>
     <p className="from"><label htmlFor="from">It left from</label> <From airport={airport} pick={pick} /></p>
     <div id="hours" ref={box}><VizTheme tokens={{ typography: { scale: String(scale) } }}>

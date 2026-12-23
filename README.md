@@ -99,7 +99,7 @@ another, from what the [npm registry](data/npm/README.md) says.
 [Ask why a flight was late](https://footprintjs.github.io/vizfootprint-demos/flights/).
 On 6 July 2026, 6,859 flights in the United States came in late, and most of them lost time
 because their plane came in late. Press one, and walk back through the day of its plane to
-where the delay began. For 45 of 100 such flights the [record](data/flights/README.md) does
+where the delay began. For 22 of 100 late flights the [record](data/flights/README.md) does
 not say it, and then the page says so. The [example](web/site/flights/README.md) lays a
 network over a map.
 
@@ -360,7 +360,7 @@ by a federal agency. See [`src/nndss/absence.ts`](src/nndss/absence.ts).
 | `src/source/` | wire | the http carrier — the one the library has but does not export; its README says why |
 | `server/` | wire | `/api/*` — vizfootprint-ui's polled state contract, plus the summary, chat and geo doors, and the Sheet's two: `GET /api/window` (one window of rows) and `POST /api/find` (where the next match is — the body is the library's `FindQuery`); the grid desk answers the same two under `/api/grid/`. Each parses strictly and answers the session verbatim: a query the door cannot read is a 400 with a sentence, never a default |
 | `data/npm/` | 1 · data | what `npm install axios` brings and which package needs which, as the public registry says it, with the script that asked |
-| `data/flights/` | 1 · data | every late flight of one day in the United States and the flight of the same plane before it, with the script that worked it out and the outline of the country |
+| `data/flights/` | 1 · data | every late flight of one day in the United States and the flights of the same plane that led to it, with the script that worked it out and the outline of the country |
 | `web/` | 3, 4, 6 | the front door, the cockpit, the Grammar panel, the jump box, the Analyst panel |
 | `data/prot/` | 1 · data | one wwPDB entry (CC0), the fetch that downloaded it and the provenance record it wrote — the one committed file that is an ARTIFACT rather than a table |
 | `src/prot/` | 1–4 | the PDB atom records → one residue table with every skipped record counted, the declared dashboard (one table, three views, a chart kind the library has never heard of), the surface — plus the ARCHIVE's three doors (`archive.ts`: search, one entry's record, the file; the gate that refuses a size before downloading it) and what this desk cannot say about an entry it was not built with (`entryNotes.ts`: one model only, and a sentence per skipped chain, insertion code and missing interface) |

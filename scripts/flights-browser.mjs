@@ -6,18 +6,19 @@ const { open, walkAll } = await visitor(process.argv[2] ?? new URL('../dist/flig
 
 const start = 'Each dot is an airport. The larger it is, the more flights left there and came in late. Press one.';
 const from = (name, late, flew) => `${late} of ${flew} flights from ${name} came in 15 minutes late or more. The lines go to where they flew. Now choose a flight.`;
-const LAX = from('Los Angeles', 167, 575), SEA = from('Seattle', 140, 533), follows = 'The numbers follow the plane from flight to flight.', grey = `${follows} What is grey is not part of the answer.`;
-/** The day of one plane: five flights, and the first of them is where the delay of the last began. */
-const day = ['LAX 09:20 N3765', 'SFO 11:45 N3765', 'LAX 14:30 N3765', 'SFO 16:48 N3765', 'LAX 19:27 N3765'], last = day.at(-1);
-const why = 'Why was the 19:27 from Los Angeles to Seattle late?';
-const because = 'All 31 minutes came with the plane. It began 4 flights earlier: the 09:20 from Los Angeles to San Francisco was 45 minutes late. The record names the air traffic system (45 min). 18 minutes more came up on the way.';
-const third = '32 of 46 minutes came with the plane. It began 2 flights earlier: the 09:20 from Los Angeles to San Francisco was 45 minutes late. The record names the air traffic system (45 min). 18 minutes more came up on the way.';
+const SAN = from('San Diego', 115, 317), SEA = from('Seattle', 140, 533), follows = 'The numbers follow the plane from flight to flight.';
+/** The day of one plane: four flights, and most of the delay of the last one began on the first. */
+const day = ['BNA 05:40 N8910Q', 'DCA 09:05 N8910Q', 'DAL 11:50 N8910Q', 'SAN 13:30 N8910Q'], last = day.at(-1);
+const why = 'Why was the 13:30 from San Diego to St. Louis late?';
+const origin = 'the 05:40 from Nashville to Washington (DCA) was 56 minutes late. The record names the airline (48 min) and the air traffic system (8 min).';
+const because = `81 of 95 minutes came with the plane. Most of it began 3 flights earlier: ${origin}`, third = `72 of 79 minutes came with the plane. Most of it began 2 flights earlier: ${origin}`;
 const [several, unknown] = ['Is there always one cause?', 'Does the record always know?'];
 const found = {
-  [why]: 'It began with the 09:20 to San Francisco, 4 flights earlier. The numbers follow the plane.',
+  [why]: 'Most of it began with the 05:40 to Washington (DCA), 3 flights earlier. The numbers follow the plane.',
   [several]: 'No. This plane was 1 minute late with the 06:00, and 90 minutes late with the 20:45. New minutes came up on all 6 flights after the first.',
-  [unknown]: 'No. Here it does not say where the delay began. That is so for 45 of 100 late flights whose plane came in late.',
+  [unknown]: 'No. Here it does not say where most of the delay began. That is so for 1,540 of the 6,859 late flights.',
 };
+const noon = '30 late flights from San Diego between 12:00 and 16:00';
 const working = 'The agent is on its way to the answer.', nothing = 'Find a flight';
 
 async function visit(options) {
@@ -32,8 +33,8 @@ async function visit(options) {
     bar: (part) => page.locator('#hours').getByRole('button', { name: `select ${part} ` }),
     /** The flights of the plane that look like this, by their number. */
     looking: async (look) => (await page.locator(`.day .flight.${look} .nth`).allTextContents()).map(Number),
-    /** The numbers on the map: those of the answer, and the grey ones. */
-    numbers: () => page.locator('#map .nth').evaluateAll((all) => ['answer', 'grey'].map((look) => all.filter((one) => one.classList.contains('other') === (look === 'grey')).map((one) => Number(one.textContent)))),
+    /** The numbers on the map: those of the answer, and the others. */
+    numbers: () => page.locator('#map .nth').evaluateAll((all) => [false, true].map((other) => all.filter((one) => one.classList.contains('other') === other).map((one) => Number(one.textContent)))),
     airport: () => page.locator('#from').inputValue(),
     stop: page.getByRole('button', { name: 'Stop', exact: true }),
     /** The chart of the library says under the map when it could not draw something. Here it can draw all. */
@@ -54,37 +55,38 @@ async function byPointer(viewport) {
   assert.equal(await page.locator('#map .dot').count(), 348);
 
   // three ways to the same flight, and each one narrows the list
-  await node('LAX').click();
-  await now(LAX);
-  await lists('167 late flights from Los Angeles');
-  assert.deepEqual([await airport(), await rows.count()], ['LAX', 167]);
-  await bar('18–21').click({ force: true });
-  await lists('30 late flights from Los Angeles between 18:00 and 21:00');
+  await node('SAN').click();
+  await now(SAN);
+  await lists('115 late flights from San Diego');
+  assert.deepEqual([await airport(), await rows.count()], ['SAN', 115]);
+  await bar('12–16').click({ force: true });
+  await lists(noon);
   const times = await rows.locator('b:first-child').allTextContents();
   assert.deepEqual(times, [...times].sort(), 'the flights of an airport stand in the order of the day');
   await flight(last).click();
   await asks(why);
   await answers(because);
   await now(follows);
-  assert.deepEqual([await numbers(), await looking('reached'), await looking('chosen')], [[[1, 2, 3, 4, 5], []], [1, 2, 3, 4], [5]]);
+  assert.deepEqual([await numbers(), await looking('reached'), await looking('chosen'), await looking('origin')], [[[1, 2, 3, 4], []], [1, 2, 3], [4], [1]]);
   assert.equal(await page.evaluate(() => document.activeElement.id), 'panel', 'the button that was pressed is gone, so its answer has the keyboard');
   await whole();
   await fits();
 
   // the question turned round, and asked about another flight of the same plane
   await press('What came after it?');
-  await answers('The record names no later flight that was late because of this one.');
-  assert.deepEqual(await numbers(), [[5], [1, 2, 3, 4]]);
-  await now(grey);
+  await answers('The page finds no later flight on this day that lost time because of this one.');
+  assert.deepEqual([await numbers(), await looking('origin')], [[[4], [1, 2, 3]], []]);
+  await now(`${follows} 1, 2 and 3 are not part of the answer.`);
   await node(day[2]).click();
-  await asks('Why was the 14:30 from Los Angeles to San Francisco late?');
+  await asks('Why was the 11:50 from Dallas to San Diego late?');
   await answers(third);
-  assert.deepEqual([await numbers(), await looking('reached'), await looking('chosen'), await looking('faded')], [[[1, 2, 3], [4, 5]], [1, 2], [3], [4, 5]]);
+  assert.deepEqual([await numbers(), await looking('reached'), await looking('chosen'), await looking('faded')], [[[1, 2, 3], [4]], [1, 2], [3], [4]]);
+  await now(`${follows} 4 is not part of the answer.`);
   await node(day[0]).click();
-  await answers('This delay began here. The record names the air traffic system (45 min).');
+  await answers('This delay began here. The record names the airline (48 min) and the air traffic system (8 min).');
   await press('What came after it?');
-  await answers('4 more flights were late because the plane was. The last one, the 19:27 from Los Angeles to Seattle, was 31 minutes late.');
-  const steps = ['Flights from Los Angeles', 'Flights between 18:00 and 21:00', why, 'What came after the 19:27 from Los Angeles to Seattle?', 'Why was the 14:30 from Los Angeles to San Francisco late?', 'Why was the 09:20 from Los Angeles to San Francisco late?', 'What came after the 09:20 from Los Angeles to San Francisco?'];
+  await answers('3 more flights lost time because the plane came in late. The last one, the 13:30 from San Diego to St. Louis, was 95 minutes late.');
+  const steps = ['Flights from San Diego', 'Flights between 12:00 and 16:00', why, 'What came after the 13:30 from San Diego to St. Louis?', 'Why was the 11:50 from Dallas to San Diego late?', 'Why was the 05:40 from Nashville to Washington (DCA) late?', 'What came after the 05:40 from Nashville to Washington (DCA)?'];
   assert.deepEqual(await history(), steps.map((step) => `${step} by you`));
 
   // the steps back and forward show the answers again, and the list is as it was left
@@ -92,15 +94,15 @@ async function byPointer(viewport) {
   await asks(why);
   await press('← Back');
   await asks(nothing);
-  await lists('30 late flights from Los Angeles between 18:00 and 21:00');
+  await lists(noon);
   await press('Forward →');
   await answers(because);
   await press('Back to the list');
-  await lists('30 late flights from Los Angeles between 18:00 and 21:00');
+  await lists(noon);
   // a press on the airport that is picked lets go of it, and one on the time of day too
-  await node('LAX').click();
-  await lists('1,713 late flights between 18:00 and 21:00. The 50 with the longest delays:');
-  await bar('18–21').click({ force: true });
+  await node('SAN').click();
+  await lists('1,740 late flights between 12:00 and 16:00. The 50 with the longest delays:');
+  await bar('12–16').click({ force: true });
   await now(start);
 
   // the record does not always say it, and then the page does not either
@@ -115,14 +117,15 @@ async function byPointer(viewport) {
   await now(SEA);
   await fits();
 
-  // a page that is hidden for a moment has no width, and it comes back whole
-  await page.evaluate(async () => {
-    const frames = () => new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(done)); });
-    document.body.style.display = 'none';
-    await frames();
-    document.body.style.display = '';
-    await frames();
-  });
+  // a page that is hidden for a moment has no width. No chart is drawn for that, and it comes back whole
+  const widths = () => page.locator('.vzf-chart').evaluateAll((all) => all.map((one) => one.viewBox.baseVal.width)), before = await widths();
+  const show = (display) => page.evaluate((way) => { document.body.style.display = way; }, display);
+  await show('none');
+  await page.waitForFunction((were) => [...document.querySelectorAll('.vzf-chart')].every((one) => !were.includes(one.viewBox.baseVal.width)), before);
+  const hidden = await widths();
+  assert(hidden.length === 2 && hidden.every((width) => width >= 240), `the charts of a hidden page are ${JSON.stringify(hidden)} wide`);
+  await show('');
+  await page.waitForFunction((were) => were.every((width) => [...document.querySelectorAll('.vzf-chart')].some((one) => one.viewBox.baseVal.width === width)), before);
   assert.equal(await page.locator('#map .dot').count(), 348);
   await fits();
   await whole();
@@ -159,28 +162,28 @@ async function byKeys(viewport) {
   // the airport by its name, then the time of day, then a flight
   // the list goes from name to name while a person types, and only the one it comes to rest on is a step
   await tabTo(() => document.activeElement.id === 'from');
-  await page.keyboard.type('Los Ang');
-  await now(LAX);
-  await tabTo(() => document.activeElement.getAttribute('aria-label')?.startsWith('select 18–21 '));
+  await page.keyboard.type('San D');
+  await now(SAN);
+  await tabTo(() => document.activeElement.getAttribute('aria-label')?.startsWith('select 12–16 '));
   await key('Enter');
-  await lists('30 late flights from Los Angeles between 18:00 and 21:00');
-  await tabTo(() => document.activeElement.dataset.flight === 'LAX 19:27 N3765');
+  await lists(noon);
+  await tabTo(() => document.activeElement.dataset.flight === 'SAN 13:30 N8910Q');
   await key('Enter');
   await answers(because);
   assert(await onPanel(), 'the button that was pressed is gone, so its answer has the keyboard');
   // the day of the plane has arrow keys of its own
   await tabTo(() => !!document.activeElement.closest('.day .vzf-net-picture'));
   await goTo('.day', day[0]);
-  assert.match(await told(), /the 09:20 from Los Angeles to San Francisco, 45 minutes late, new: air traffic 45 minutes/);
+  assert.match(await told(), /the 05:40 from Nashville to Washington \(DCA\), 56 minutes late, most of it began here, new: airline 48 minutes and air traffic 8 minutes/);
   await key('Enter');
-  await asks('Why was the 09:20 from Los Angeles to San Francisco late?');
-  assert.deepEqual([await looking('chosen'), await looking('faded')], [[1], [2, 3, 4, 5]]);
+  await asks('Why was the 05:40 from Nashville to Washington (DCA) late?');
+  assert.deepEqual([await looking('chosen'), await looking('faded')], [[1], [2, 3, 4]]);
   assert(await page.evaluate(() => !!document.activeElement.closest('.day')), 'the keyboard is still on the chart');
   await tabTo(() => document.activeElement.id === 'again');
   await key('Enter');
-  await lists('30 late flights from Los Angeles between 18:00 and 21:00');
+  await lists(noon);
   assert(await onPanel(), 'the way back has the keyboard on the heading of the list');
-  assert.deepEqual(await history(), ['Flights from Seattle', 'Let go of the airport', 'Flights from Los Angeles', 'Flights between 18:00 and 21:00', why, 'Why was the 09:20 from Los Angeles to San Francisco late?', 'Back to the list'].map((step) => `${step} by you`));
+  assert.deepEqual(await history(), ['Flights from Seattle', 'Let go of the airport', 'Flights from San Diego', 'Flights between 12:00 and 16:00', why, 'Why was the 05:40 from Nashville to Washington (DCA) late?', 'Back to the list'].map((step) => `${step} by you`));
 
   // Stop does not vanish from under the keyboard: not when the agent is done, and not when it is pressed
   for (const pressed of [false, true]) {
@@ -209,7 +212,7 @@ async function byAgent(viewport) {
   await asks(why);
   await at('Step 3 of 3');
   assert.equal(await stop.count(), 0);
-  assert.deepEqual(await history(), ['Flights from Los Angeles', 'Flights between 18:00 and 21:00', why].map((step) => `${step} by the agent`));
+  assert.deepEqual(await history(), ['Flights from San Diego', 'Flights between 12:00 and 16:00', why].map((step) => `${step} by the agent`));
   // on a phone the answer stands under the map, and it comes into view by itself
   assert(await page.locator('#panel').evaluate((one) => { const { top, bottom } = one.getBoundingClientRect(); return top >= 0 && bottom <= innerHeight; }), 'the answer is in view');
   // the numbers come one after another, and then the map is still
@@ -218,22 +221,22 @@ async function byAgent(viewport) {
   await now(found[several]);
   await press(unknown);
   await now(found[unknown]);
-  await page.getByText('The record stops here: the flight before was only 46 minutes late').waitFor();
+  await page.getByText('The record stops here: the flight before ended at another airport').waitFor();
   // the same question again finds its answer on the page, and presses nothing
-  await at('Step 7 of 7');
+  await at('Step 8 of 8');
   await press(unknown);
   await now(found[unknown]);
-  await at('Step 7 of 7');
+  await at('Step 8 of 8');
 
   // with another flight of the same airport on the page, it goes back to the list first
   await page.reload();
   await now(start);
-  await node('LAX').click();
-  await flight(day[2]).click();
-  await answers(third);
+  await node('SAN').click();
+  await flight('SAN 13:05 N586DT').click();
+  await answers('This delay began here. The record names the air traffic system (66 min).');
   await press(why);
   await now(found[why]);
-  assert.deepEqual((await history()).slice(2), ['Back to the list', 'Flights between 18:00 and 21:00', why].map((step) => `${step} by the agent`));
+  assert.deepEqual((await history()).slice(2), ['Back to the list', 'Flights between 12:00 and 16:00', why].map((step) => `${step} by the agent`));
 
   // the same question again begins again, and the page says so until the answer is there
   await page.reload();
@@ -250,7 +253,7 @@ async function byAgent(viewport) {
   await press(why);
   await at('Step 1 of 1');
   await stop.click();
-  await now(LAX);
+  await now(SAN);
   await page.waitForTimeout(1500);
   await at('Step 1 of 1');
   await press(why);
@@ -258,7 +261,7 @@ async function byAgent(viewport) {
   await node('SEA').click();
   await page.waitForTimeout(1500);
   await at('Step 3 of 3');
-  await lists('27 late flights from Seattle between 18:00 and 21:00');
+  await lists('37 late flights from Seattle between 12:00 and 16:00');
   await page.close();
 }
 
@@ -279,8 +282,25 @@ async function dressed([width, colorScheme, forcedColors, font]) {
   within(names, card, 'the name');
   const row = page.locator('ol.late button').first();
   assert(await row.evaluate((one) => one.scrollWidth <= one.clientWidth + 1), `${where}: a flight of the list stands whole in its row`);
-  await node('LAX').click();
-  await now(LAX);
+  // the times of day under the bars have room between them, and the key has the looks of the bars
+  const times = await boxes('#hours .vzf-tick');
+  assert.equal(times.length, 6);
+  times.slice(1).forEach((one, i) => assert(one.left - times[i].right >= 2, `${where}: ${times[i].text} runs into ${one.text}`));
+  const [key, bars] = await page.evaluate(() => {
+    const look = (one, name) => getComputedStyle(one)[name], tallest = [...document.querySelectorAll('#hours .vzf-share')].at(-2), [full, pale] = ['full', 'pale'].map((each) => document.querySelector(`.key.${each}`));
+    return [[look(full, 'backgroundColor'), look(pale, 'borderTopColor')], [look(tallest.querySelector('.vzf-share-part'), 'fill'), look(tallest.querySelector('.vzf-share-context'), 'stroke')]];
+  });
+  assert.deepEqual(key, bars, `${where}: the key of the times of day`);
+  // a forced theme takes colours away. Each mark of a key, and each bar beside a count, still has what it is filled with
+  if (forcedColors === 'active') {
+    const marks = await page.locator('i.key, .bar-of').all(), look = async () => { const all = []; for (const one of marks) all.push(await one.screenshot()); return all; };
+    const shown = await look(), hide = await page.addStyleTag({ content: 'i.key, .bar-of { background: none !important; }' }), without = await look();
+    await hide.evaluate((one) => one.remove());
+    assert.equal(marks.length, 11);
+    shown.forEach((one, i) => assert(!one.equals(without[i]), `${where}: mark ${i + 1} is empty`));
+  }
+  await node('SAN').click();
+  await now(SAN);
   apart(await boxes('#map .over > g > text'), 'names');
 
   // the longest day there is, and the one with the longest words
@@ -306,7 +326,7 @@ async function dressed([width, colorScheme, forcedColors, font]) {
     for (const words of flown) assert(tiles.every((tile) => words.bottom <= tile.top + 1.5 || words.top >= tile.bottom - 1.5), `${where}: "${words.text}" stands between two flights`);
   }
   // the flight in question, its answer and the rest are told apart, and not by colour alone
-  await node('GRR 17:24 N882NN').click();
+  await node('PIA 16:22 N587NN').click();
   await page.locator('.day .flight.faded').waitFor();
   const look = (which) => page.locator(`.day .flight.${which} .tile`).first().evaluate((one) => { const { fill, stroke, strokeWidth } = getComputedStyle(one); return [`${fill} ${stroke}`, parseFloat(strokeWidth)]; });
   const [chosen, reached, faded] = [await look('chosen'), await look('reached'), await look('faded')];

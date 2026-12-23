@@ -1,4 +1,4 @@
-/** One bad day, as tables: the late flights, the flight before each of them, and the airports. */
+/** One bad day, as tables: the late flights, the flights of the same planes before them, and the airports. */
 import record from '../../../data/flights/2026-07-06.json';
 
 /** Why a flight can be late, beside a plane that came in late. These minutes are new ones. */
@@ -11,62 +11,82 @@ export type Flight = {
   readonly plane: string;
   readonly from: string;
   readonly to: string;
-  /** False for a flight of the evening before. It is here because a late one follows it. */
-  readonly today: boolean;
-  /** The part of the day it was planned to leave in, as `18–21`. All times are those of the airport it leaves from. */
+  /** Empty on the day of this page. A late flight may follow one of the days before, and that one has the name of its day, like `Sunday`. */
+  readonly weekday: string;
+  /** The part of the day it was planned to leave in, as `16–20`. All times are those of the airport it leaves from. */
   readonly part: string;
   readonly planned: string;
   /** Minutes after the plan at the other end. */
   readonly late: number;
+  /** It was sent to another airport first. No reason is kept for such a flight. */
+  readonly turnedAway: boolean;
   /** Minutes it was late because its plane came in late. Null when no reason is kept. */
   readonly handed: number | null;
 } & Readonly<Record<Reason, number | null>>;
 export type Airport = {
   readonly airport: string;
   readonly name: string;
-  /** How many flights left here on that day, and how many of them came in late. */
+  /** How many flights left here on that day and went straight to where they should, and how many of them came in late. */
   readonly flew: number;
   readonly late: number;
 };
 /** Two flights of one plane, the second one late because of the first. */
 export type Handover = { readonly handover: string; readonly before: string; readonly after: string };
 
-type Raw = readonly [plane: string, from: string, to: string, day: number, planned: string, late: number, why: readonly number[] | null, earlier: number | 'none' | 'elsewhere' | 'turned away' | null];
+type Raw = readonly [plane: string, from: string, to: string, day: number, planned: string, late: number | null, why: readonly number[] | 'turned away' | null, before: number | 'none' | null, stood: number | null];
 const raw = record.flights as unknown as readonly Raw[];
 const two = (n: number): string => String(n).padStart(2, '0');
-/** The day in parts of three hours. */
-export const parts = Array.from({ length: 8 }, (_, i) => `${two(3 * i)}–${two(3 * i + 3)}`);
+/** The day in parts of four hours. */
+const HOURS = 4;
+export const parts = Array.from({ length: 24 / HOURS }, (_, i) => `${two(HOURS * i)}–${two(HOURS * i + HOURS)}`);
 
-const all: readonly Flight[] = raw.map(([plane, from, to, day, at, late, why]) => {
-  const planned = `${at.slice(0, 2)}:${at.slice(2)}`;
-  return {
-    flight: `${from} ${day ? 'Sunday ' : ''}${planned} ${plane}`, plane, from, to, today: !day, part: parts[Math.floor(Number(planned.slice(0, 2)) / 3)]!, planned, late,
-    airline: why?.[0] ?? null, weather: why?.[1] ?? null, system: why?.[2] ?? null, security: why?.[3] ?? null, handed: why?.[4] ?? null,
-  };
+const midnight = Date.parse(record.day), DAY = 24 * 60 * 60 * 1000;
+const weekdayOf = (day: number): string => (day ? new Date(midnight + day * DAY).toLocaleDateString('en', { weekday: 'long', timeZone: 'UTC' }) : '');
+
+/** Every flight of the file. One that was sent to another airport and never came has no delay. */
+type Kept = Omit<Flight, 'late'> & { readonly late: number | null };
+const all: readonly Kept[] = raw.map(([plane, from, to, day, at, late, why]) => {
+  const planned = `${at.slice(0, 2)}:${at.slice(2)}`, weekday = weekdayOf(day), [airline = null, weather = null, system = null, security = null, handed = null] = typeof why === 'string' || why === null ? [] : why;
+  return { flight: [from, weekday, planned, plane].filter(Boolean).join(' '), plane, from, to, weekday, part: parts[Math.floor(Number(at.slice(0, 2)) / HOURS)]!, planned, late, turnedAway: why === 'turned away', airline, weather, system, security, handed };
 });
-/** All rows of the page: the late flights, and the ones before them that were a little late. */
-export const flights = all.filter(({ late }) => late > 0);
-/** The rows a person can ask about: 15 minutes late or more, on that day. */
-export const lateOnes = flights.filter(({ today, late }) => today && late >= 15);
+/** All rows of the page: the late flights, and the ones before them that were late too, some of them by a few minutes. */
+export const flights = all.filter((one): one is Flight => one.late !== null && one.late > 0);
+/** The rows a person can ask about: 15 minutes late or more, on that day, with the reasons. */
+export const lateOnes = flights.filter(({ weekday, late, turnedAway }) => !weekday && late >= 15 && !turnedAway);
+/** Those that lost time because their plane came in late. */
+export const handedOn = lateOnes.filter(({ handed }) => handed! > 0);
 
 /**
- * Why the record does not say where the minutes came from that came with the plane. The plane flew no earlier flight,
- * or that one ended elsewhere, or it was sent to another airport. Or there is one, and it was `on time`, or `too little`
- * late: it cannot hand on what it did not have.
+ * Why the flight before cannot be the one that this one waited for. There is `none` in the record of the month, or it
+ * ended `elsewhere`, or it was sent elsewhere and `never came`, or it came in `long before`. Or it was `on time`, or
+ * `too little` late: it cannot hand on what it did not have.
  */
-export type Gap = 'none' | 'elsewhere' | 'turned away' | 'on time' | 'too little';
+export type Gap = 'none' | 'elsewhere' | 'never came' | 'long before' | 'on time' | 'too little';
+/**
+ * A plane that came in more than two hours before the plan was there in time. If the next flight had to wait for it
+ * after all, it most likely flew something in between that the record does not hold, like a flight to another country.
+ * The limit stands where the record has a gap: of the pairs that fit otherwise, none is between 105 and 162 minutes.
+ */
+const LONG = 120;
 /** The airlines count these minutes in ways of their own, so a few more may go on. The record itself asks no question under 15. */
 const NEAR = 15;
-const gapBetween = (before: Flight, { handed }: Flight): Gap | undefined => (before.late <= 0 ? 'on time' : handed! - before.late >= NEAR ? 'too little' : undefined);
+function gapBetween({ from, handed }: Kept, before: Kept | undefined, stood: number | null): Gap | undefined {
+  if (!before) return 'none';
+  if (before.to !== from) return 'elsewhere';
+  if (before.late === null) return 'never came';
+  if (stood! > LONG) return 'long before';
+  if (before.late <= 0) return 'on time';
+  return handed! - before.late >= NEAR ? 'too little' : undefined;
+}
 
 export const handovers: readonly Handover[] = [];
-/** Where a walk back stops though the plane came in late, and the flight before if there is one. */
-export const gaps: ReadonlyMap<string, { readonly gap: Gap; readonly before?: Flight }> = new Map();
-for (const [i, [, , , , , , , earlier]] of raw.entries()) {
+/** Where a walk back stops though the plane came in late: how late the flight before was, and how long before the plan it came in. */
+export const gaps: ReadonlyMap<string, { readonly gap: Gap; readonly late: number | null; readonly stood: number | null }> = new Map();
+for (const [i, [, , , , , , , earlier, stood]] of raw.entries()) {
   if (earlier === null) continue;
-  const { flight } = all[i]!, before = typeof earlier === 'number' ? all[earlier]! : undefined, gap = before ? gapBetween(before, all[i]!) : (earlier as Gap);
-  if (gap) (gaps as Map<string, unknown>).set(flight, { gap, before });
-  else (handovers as Handover[]).push({ handover: flight, before: before!.flight, after: flight });
+  const one = all[i]!, before = typeof earlier === 'number' ? all[earlier]! : undefined, gap = gapBetween(one, before, stood);
+  if (gap) (gaps as Map<string, unknown>).set(one.flight, { gap, late: before?.late ?? null, stood });
+  else (handovers as Handover[]).push({ handover: one.flight, before: before!.flight, after: one.flight });
 }
 
 const cities = record.airports.map(([, city]) => city as string), short = cities.map((city) => city.replace(/, .*/, ''));

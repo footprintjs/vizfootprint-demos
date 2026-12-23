@@ -9,5 +9,9 @@ const islands = [
 /** The small maps that `us-atlas` does not have, with the shapes to draw on them by their number in its other file. */
 export const insets = islands.map(({ name, project }, i) => ({ name, project, shapes: [['72', '78'], ['66', '69']][i] }));
 
-/** The place of a longitude and a latitude, or null when it is on none of the maps. */
-export const placeOf = (at) => (islands.find(({ holds }) => holds(at))?.project ?? country)(at);
+/** The place of an airport, from its longitude and latitude. One that is on none of the maps would vanish from the page without a word, so that is an error. */
+export function placeOf(airport, at) {
+  const place = at && (islands.find(({ holds }) => holds(at))?.project ?? country)(at);
+  if (!place) throw new Error(`${airport} has no place on the map`);
+  return place;
+}

@@ -13,8 +13,7 @@ delay began.
    much of that came with the plane, and what was new.
 3. Press another flight of the same plane, or ask **What came after it?**
 
-A walk does not always come to where the delay began. Then the page stops, and says
-why: **The record stops here.**
+The record does not always say where a delay began. Then the page says that, and why.
 
 The three buttons above the map start a scripted agent. No model is called. It
 goes to the answer with the presses a person would make, an arrow shows each one,
@@ -28,24 +27,39 @@ lines, Enter picks an airport or asks about a flight, and Delete lets go.
 
 For each flight that comes in 15 minutes late or more the airline writes down how
 many minutes came from what. One of the five answers is "the plane came in late".
-**It does not write down which flight that was.** The page finds it in two steps.
+**It does not write down which flight that was, or where those minutes began.** The
+page works that out in three steps.
 
-- The last flight of the same plane before this one is the one, if it ended where
-  this one begins. [`fetch.mjs`](../../../data/flights/README.md) looks for it among all
-  flights of two days.
-- It is only believed when it can explain the minutes. A flight that came in on time
-  cannot make the next one late, and one that was 46 minutes late cannot hand on 101.
-  Airlines count these minutes in ways of their own, so up to 14 more may go on.
-  [`flights.ts`](flights.ts) holds this rule. Of 3,844 pairs it believes 3,230.
+1. **Which flight came before.** It is the last one the same plane really flew before
+   this one. On a bad day that is not always the one before it in the plan.
+   [`before.mjs`](../../../data/flights/README.md) goes by the times each flight left.
+2. **Whether it can be the one.** It must have ended where this one begins, and come in
+   no more than two hours before this one was to leave. A plane that came in earlier
+   was there in time. If this flight had to wait for it after all, it most likely flew
+   something in between that the record does not hold, like a flight to another country.
+   And it must have been late enough: a flight that was on time cannot make
+   the next one late, and one that was 46 minutes late cannot hand on 101. Airlines count
+   these minutes in ways of their own, so up to 14 more may go on.
+   [`flights.ts`](flights.ts) holds this rule. Of 4,197 pairs it believes 3,359.
+3. **Where most of the delay began.** Between two flights a plane makes up time, and the
+   record does not say which minutes those were. So [`origin.ts`](origin.ts) names a
+   flight only if it brought more than half of the delay, whichever minutes the plane
+   made up. And it says "bit by bit" only if no flight can have brought more than half.
 
-So the 4,107 walks end in one of four ways:
+That gives four answers. For the 6,859 late flights, most of the delay began
 
-| of 100 | the walk back ends |
+| flights | where |
 |---|---|
-| 55 | where most of the delay began, and the record says why |
-| 18 | at a flight less than 15 minutes late, where no reason is kept |
-| 19 | because the flight before was on time, or not late enough |
-| 8 | because the flight before is not in the record: there is none, it ended in another city, or it was sent to another airport |
+| 3,930 | on that flight itself |
+| 1,295 | on an earlier flight of the same plane |
+| 94 | on no single one: it came bit by bit, on several flights |
+| 1,540 | where the record does not say |
+
+In 1,113 of the last ones the walk back comes to a flight where the record stops: the
+flight before it cannot be the one, or no reason is kept. That is so for a flight less
+than 15 minutes late, and for one that was sent to another airport first. In 301 it
+matters which minutes the plane made up. And in 126 the record does not say where a few
+of the minutes are from, and those make the difference.
 
 A reason is what the airline wrote down. It is no proof.
 
@@ -54,9 +68,11 @@ A reason is what the airline wrote down. It is no proof.
 | file | one job |
 |---|---|
 | [`flights.ts`](flights.ts) | the tables, made from [`data/flights/`](../../../data/flights/README.md): flights, airports, and which flight handed its delay on to which |
-| [`chain.ts`](chain.ts) | the day of one plane, the walk back, and how it ends |
+| [`chain.ts`](chain.ts) | the day of one plane, the walk back, and why it goes no further |
+| [`origin.ts`](origin.ts) | where most of the minutes of a flight began, and when the record does not say it |
 | [`session.ts`](session.ts) | the one session: its tables, how they are joined, and what a press asks |
 | [`words.ts`](words.ts) | what the page says, made from the tables and the record |
+| [`Page.tsx`](Page.tsx) | the page: the question, the buttons, the map, and the list or the day of a plane beside it |
 | [`DayMap.tsx`](DayMap.tsx) | the map: `VizNetwork` on a drawing of the country, and the way of one plane over it |
 | [`country.ts`](country.ts) | where each airport stands at a size, and the lines |
 | [`apart.ts`](apart.ts) | moves dots that would cover each other until they stand side by side |
@@ -80,15 +96,15 @@ no model, and asks the network for nothing. Reloading starts a new session.
 - **A name that has no room is left out.** The largest airports come first, and
   each dot says its name under the pointer and to the keyboard.
 - **Words take a second line** where a row has no room for them, so large letters
-  stay large.
+  stay large. The page fits windows from 280 pixels on.
 
 ## Another day
 
 `npm run data:flights -- 2026-07-08` writes `data/flights/2026-07-08.json`. Read that
-file in [`flights.ts`](flights.ts), choose an example for the first question in
-[`guide.ts`](guide.ts), and change the date where the page says it, in
-[`entry.tsx`](entry.tsx), [`Find.tsx`](Find.tsx) and [`index.html`](index.html). All
-other numbers follow. The tests hold those of this day, so they ask for a look.
+file in [`flights.ts`](flights.ts), choose the three examples in [`guide.ts`](guide.ts),
+one for each answer, and change the date where the page says it, in
+[`Page.tsx`](Page.tsx) and [`Find.tsx`](Find.tsx). All other numbers follow. The tests
+hold those of this day, so they ask for a look.
 
 ## Run it
 
@@ -97,11 +113,15 @@ After [setup](../../../README.md#run-it), run these commands from the demo root.
 ```sh
 npm run flights:page
 npm run flights:check
-npm test -- tests/flights.test.ts
+npm test -- tests/flights
 ```
 
 The first one writes the page as one file, `dist/flights/index.html`. The
 [browser check](../../../scripts/flights-browser.mjs) walks it by pointer, by keys
 and with the agent, on a desk and on a phone, in dark, in forced colours and with
-large letters. The [unit tests](../../../tests/flights.test.ts) walk back from all 4,107
-flights a second time without the code of the page and compare the answers.
+large letters. The unit tests are in three files. [One](../../../tests/flights.test.ts)
+walks back from every late flight a second time, plays its minutes one by one, and
+compares the answers. [One](../../../tests/flights-page.test.tsx) counts what a person
+sees, from the text at the top to the length of each bar. And
+[one](../../../tests/flights-data.test.ts) tries the rules of the data on small days made
+by hand.
