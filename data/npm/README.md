@@ -20,8 +20,9 @@ npm run data:npm              # axios
 npm run data:npm -- express   # another package, into a file of its own
 ```
 
-It stops and says why where one list would not be true: when a package comes in two versions, since the page
-tells packages apart by name, and when some of them are for one kind of computer only.
+It stops and says why where one list would not be true or not whole: when a package comes in two versions, since
+the page tells packages apart by name, when some of them are for one kind of computer only, and when nothing in
+the list says why a package came.
 
 A newer answer has other versions, and maybe other packages. The tests of the page hold the numbers it says
 today, so they ask for a look after a new fetch.

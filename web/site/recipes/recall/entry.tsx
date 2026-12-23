@@ -34,7 +34,7 @@ function Page({ recall }: { readonly recall: Recall }) {
     <header>
       <p className="eyebrow">An invented salad maker: {numbers}</p>
       <h1>One bad batch. Who got it?</h1>
-      <p className="lead">Guests fell sick at {listed(reports)}. Follow the salad back to where it began, and then on to every shop that sells it.</p>
+      <p className="lead">Guests fell sick at {listed(reports)}. Follow the salad back to where it began, and then on to every shop that got it.</p>
     </header>
     <section className="ask" aria-labelledby="ask">
       <h2 id="ask">Ask</h2>

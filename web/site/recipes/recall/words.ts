@@ -35,6 +35,15 @@ export function nowWords(walk: Walk | undefined, found: Found): string {
   return `${reaches}. ${listed(reports)} know already, so call ${listed(namesOf(shops.filter(({ sick }) => sick === null)))}.`;
 }
 
+/** What the chart of the shelves shows: the shops this place reaches, or all of them when nobody asked who gets something. */
+export function shelfWords(from: string | undefined, shops: readonly Place[]): string {
+  const boxes = (all: readonly Place[]) => count(all.reduce((sum, one) => sum + one.boxes!, 0), 'box');
+  if (from !== undefined && !shops.length) return `${from} sends nothing on, so there is no shelf to show.`;
+  const shown = `${boxes(shops)} in ${count(shops.length, 'shop')}.`, press = 'A press on a bar asks what leads to that shop.';
+  if (from === undefined) return `${shown} Press a field, and only the shops that got something from it stay. ${press}`;
+  return `${from} reaches ${shown} ${boxes(shops.filter(({ sick }) => sick === null))} are in shops that do not know yet. ${press}`;
+}
+
 /** All that a place says to a person who cannot see its picture. */
 export function placeWords({ place, kind, grows, sick, boxes }: Place, found: Found): string {
   const leads = [...found].filter(([, way]) => way.includes(place)).map(([report]) => report);
