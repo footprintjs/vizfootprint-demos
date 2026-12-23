@@ -15,10 +15,10 @@ long as the plane came in late. The page [Why was this flight late?](../../web/s
 | in a row | what it is |
 |---|---|
 | `plane`, `from`, `to` | the number of the plane, and the codes of the airports |
-| `day`, `planned` | when it was to leave, by the clock of that airport. `0` is the day itself, `-1` the day before it, and so on. `1` is the day after it: a flight that left a day late may follow one of those |
+| `day`, `planned` | when it was to leave, by the clock of that airport. `0` is the day itself, `-1` the day before it, and so on. `1` is the day after it, and so on: a flight that left a day late may follow one of those |
 | `late` | minutes after the plan at the other end. Less than nothing when it was early |
 | `why` | the minutes by reason: the airline, extreme weather, the air traffic system, security, and a plane that came in late. `null` under 15 minutes, because then no reason is kept. `"turned away"` when it had to land somewhere else first: none is kept for those either |
-| `before` | the flight of the same plane before it, by the number of its row, from 0 on. `"part"` when the plane flew only a part of the one before it, because that one had to land somewhere else. `"none"` when the month has no earlier one. `null` when no minutes came with the plane |
+| `before` | the flight of the same plane before it, by the number of its row, from 0 on. `{"part": -1}` when the plane flew only a part of the one before it, because that one had to land somewhere else: the number is the `day` of that one. `"none"` when the month has no earlier one. `null` when no minutes came with the plane |
 | `stood` | how many minutes after that flight came in this one was to leave. Less than nothing when it came in too late for that, and `null` when `before` is no row |
 
 ## Where it comes from
@@ -51,7 +51,7 @@ None of them made or checked this demo.
   goes by the time each flight left. A flight may leave a day late, after its plane has flown one of the next day.
 - **A flight can have two planes.** One that has to land somewhere else may go on from there with another plane, or not
   at all. The table names the planes. Such a flight says how late its last plane came in, and nothing about the first.
-  So where a plane flew only a part of it, the file says `"part"` and no more.
+  So where a plane flew only a part of it, the file says that and which day it was planned for, and no more.
 - **The clocks are worked out too.** The table has the times of each airport and names no time zone. But a flight has
   two planned times and the minutes between them, and what is left over is the difference of the two clocks.
 - **It says nothing about whether that flight can explain the minutes.** Some were on time, and some ended at another

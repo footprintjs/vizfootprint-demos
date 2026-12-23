@@ -30,12 +30,12 @@ const earlier = (back: number): string => (back === 1 ? 'one flight earlier' : `
 
 /** Why a walk back goes no further than this flight, though some of its minutes may have begun before it. Empty when none of them did. */
 export function stopWords(first: Flight): string {
-  const stop = stopAt(first), { late, stood } = gaps.get(first.flight) ?? {};
+  const stop = stopAt(first), { late, stood, date } = gaps.get(first.flight) ?? {};
   return stop === undefined ? '' : {
     little: 'no reason is kept under 15 minutes',
     'turned away': 'no reason is kept for a flight that had to land somewhere else first',
     none: 'the record of this month shows no earlier flight by this plane',
-    part: 'the flight before had to land somewhere else, and this plane flew only a part of it',
+    part: `the flight before${date ? `, planned for ${date},` : ''} had to land somewhere else, and this plane flew only a part of it`,
     elsewhere: 'the flight before ended at another airport',
     'long before': `the record shows no flight by this plane in the ${span(stood ?? 0)} before`,
     'on time': `the flight before came in ${lateWords(late ?? 0, 'minute')}`,

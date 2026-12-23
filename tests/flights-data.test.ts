@@ -17,7 +17,7 @@ const known: readonly Row[] = [
 function before(...flights: readonly Row[]): Record<string, string | undefined> {
   // the order in the file says nothing
   const all = [...flights].reverse().concat(known), found = flightsBefore(all, clocksOf(all));
-  return Object.fromEntries(flights.map((one) => { const earlier = found.get(one); return [one.name, typeof earlier === 'string' ? earlier : earlier?.name]; }));
+  return Object.fromEntries(flights.map((one) => { const earlier = found.get(one); return [one.name, earlier && 'part' in earlier ? `part of ${earlier.part.name}` : earlier?.name]; }));
 }
 
 describe('the clocks', () => {
@@ -61,13 +61,13 @@ describe('the flight before', () => {
   });
   it('was flown only in part when it had to land somewhere else and never came', () => {
     const lost = row('lost', 'ORD', '0900', 'JFK', '1200', 120, { late: null, brought: null });
-    expect(before(lost, row('next', 'DEN', '1700', 'ORD', '2030', 150), row('last', 'ORD', '2100', 'JFK', '0000', 120))).toEqual({ lost: undefined, next: 'part', last: 'next' });
+    expect(before(lost, row('next', 'DEN', '1700', 'ORD', '2030', 150), row('last', 'ORD', '2100', 'JFK', '0000', 120))).toEqual({ lost: undefined, next: 'part of lost', last: 'next' });
     expect(timesOf(lost, clocksOf(known)).came).toBeNull();
   });
   it('was flown only in part by both planes when it went on with another one', () => {
-    // N1 left with it at 09:00, and N2 came in with it at 17:00. In between N2 had come from Denver
-    const flights = [row('shared', 'ORD', '0900', 'JFK', '1200', 120, { late: 300, brought: 'N2' }), row('first', 'DEN', '1500', 'ORD', '1830', 150), row('second', 'JFK', '1800', 'ORD', '1900', 120, { plane: 'N2' }), row('morning', 'DEN', '0600', 'ORD', '0930', 150, { plane: 'N2' })];
-    expect(before(...flights)).toEqual({ shared: undefined, first: 'part', morning: undefined, second: 'part' });
+    // N1 left with it at 09:00, and N2 came in with it at 17:00. In between N2 had come from Denver, where it left at 11:00
+    const flights = [row('shared', 'ORD', '0900', 'JFK', '1200', 120, { late: 300, brought: 'N2' }), row('first', 'DEN', '1500', 'ORD', '1830', 150), row('second', 'JFK', '1800', 'ORD', '1900', 120, { plane: 'N2' }), row('between', 'DEN', '1100', 'ORD', '1430', 150, { plane: 'N2' })];
+    expect(before(...flights)).toEqual({ shared: undefined, first: 'part of shared', between: undefined, second: 'part of shared' });
     // and one that the same plane brought to its end is a flight before like all others
     expect(before(row('whole', 'ORD', '0900', 'JFK', '1200', 120, { late: 300 }), row('next', 'JFK', '1800', 'ORD', '1900', 120))).toEqual({ whole: undefined, next: 'whole' });
   });
@@ -128,6 +128,9 @@ describe('the table of a day', () => {
     );
     // 10:30 in New York is 09:30 in Chicago
     expect(flights).toEqual([['N2', 'JFK', 'ORD', 0, '1030', 40, [0, 0, 40, 0, 0], null, null], ['N1', 'ORD', 'JFK', 0, '1000', 15, [15, 0, 0, 0, 0], null, null]]);
+    // two that were to leave in the same minute stand in the order of their planes, whatever the bureau's file has first
+    const twin = (plane: string) => fly(plane, 'ORD', '1000', 'JFK', '1300', 120, late(15, 15, 0, 0, 0, 0));
+    for (const order of [['N1', 'N2', 'N3'], ['N3', 'N2', 'N1']]) expect(table(...order.map(twin)).flights.map(([plane]) => plane)).toEqual(['N1', 'N2', 'N3']);
   });
   it('follows a plane back as long as it came in late, also into the day before', () => {
     const { flights, airports } = table(
@@ -150,8 +153,10 @@ describe('the table of a day', () => {
       fly('N1', 'JFK', '0800', 'ORD', '0900', 120, { ...away, DivArrDelay: '300.00', Div1TailNum: 'N2' }), fly('N1', 'DEN', '1500', 'ORD', '1830', 150, late(25, 0, 0, 0, 0, 25)), fly('N2', 'ORD', '1430', 'JFK', '1730', 120, late(35, 0, 0, 0, 0, 35)),
       // this one never came, and this plane has no flight before
       fly('N3', 'JFK', '0800', 'ORD', '0900', 120, away), fly('N3', 'DEN', '1600', 'ORD', '1930', 150, late(45, 0, 0, 0, 0, 45)), fly('N4', 'DEN', '1700', 'ORD', '2030', 150, late(55, 0, 0, 0, 0, 55)),
+      // and this one never came either, two days before
+      fly('N5', 'JFK', '0800', 'ORD', '0900', 120, { ...away, ...on(4) }), fly('N5', 'DEN', '1800', 'ORD', '2130', 150, late(65, 0, 0, 0, 0, 65)),
     );
-    expect(flights.map(([plane, , , , planned, , , ...led]) => [plane, planned, ...led])).toEqual([['N2', '1430', 'part', null], ['N1', '1500', 'part', null], ['N3', '1600', 'part', null], ['N4', '1700', 'none', null]]);
+    expect(flights.map(([plane, , , , planned, , , ...led]) => [plane, planned, ...led])).toEqual([['N2', '1430', { part: 0 }, null], ['N1', '1500', { part: 0 }, null], ['N3', '1600', { part: 0 }, null], ['N4', '1700', 'none', null], ['N5', '1800', { part: -2 }, null]]);
   });
   it('keeps the delay of one before that had to land somewhere else, and says that it has no reason', () => {
     const { flights } = table(fly('N1', 'JFK', '0700', 'ORD', '0800', 120, { ...away, DivArrDelay: '200.00', Div1TailNum: 'N1' }), fly('N1', 'ORD', '1000', 'JFK', '1300', 120, late(90, 0, 0, 0, 0, 90)));

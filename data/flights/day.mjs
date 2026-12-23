@@ -39,7 +39,8 @@ export function dayOf(flights, date) {
     airlines: new Set(today.map(({ airline }) => airline)).size,
     airports: [...new Set([...today, ...rows].flatMap(({ from, to }) => [from, to]))].sort().map((airport) => ({ airport, flew: straight.filter(({ from }) => from === airport).length })),
     flights: rows.map((one) => {
-      const earlier = ledBy(one), led = earlier?.plane ? [number.get(earlier), timesOf(one, clocks).planned - timesOf(earlier, clocks).came] : [earlier, null];
+      const earlier = ledBy(one), { plane, part } = earlier ?? {};
+      const led = plane ? [number.get(earlier), timesOf(one, clocks).planned - timesOf(earlier, clocks).came] : [part ? { part: part.day - date } : earlier, null];
       return [one.plane, one.from, one.to, one.day - date, one.planned, one.late, one.turnedAway ? 'turned away' : one.why, ...led];
     }),
   };

@@ -60,8 +60,8 @@ That gives four answers. For the 6,859 late flights, most of the delay began
 
 In 1,083 of the last ones the walk back comes to a flight where the record stops, and
 half of the delay or more can be from before it. There the flight before cannot be the
-one, or no reason is kept: there is none for a flight less than 15 minutes late, and none
-for one that had to land somewhere else first. In 310 it matters which minutes the plane
+one, or this plane flew only a part of it, or no reason is kept: there is none for a
+flight less than 15 minutes late, and none for one that had to land somewhere else first. In 310 it matters which minutes the plane
 made up. And in 147 the record does not say where some of the minutes are from, and those
 make the difference.
 
