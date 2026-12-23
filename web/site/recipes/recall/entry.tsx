@@ -6,6 +6,7 @@ import '../../network-page/look.css';
 import './style.css';
 import { Ask } from '../../network-page/Ask';
 import { History, Moves } from '../../network-page/History';
+import { Stop } from '../../network-page/Stop';
 import { useAsked } from '../../network-page/useAsked';
 import { useLarger } from '../../network-page/useLarger';
 import { useRoom } from '../../network-page/useRoom';
@@ -52,12 +53,12 @@ function Page({ recall }: { readonly recall: Recall }) {
           <Ask off={!walk} pressed={walk?.derivation === 'upstream'} onPress={() => turn('upstream')}>What leads here</Ask>
           <Ask off={!walk} pressed={walk?.derivation === 'downstream'} onPress={() => turn('downstream')}>Who gets it</Ask>
         </div>
-        <div className="moves"><Moves view={view} state={state} />{asked && <Ask onPress={agent.stop}>Stop</Ask>}</div>
+        <div className="moves"><Moves view={view} state={state} /><Stop on={asked !== undefined} onPress={agent.stop} /></div>
       </div>
     </section>
     <div className="cards">
       <Source found={found} />
-      <Shelves walk={walk} em={size?.em ?? 1} />
+      <Shelves recall={recall} walk={walk} em={size?.em ?? 1} />
       <History view={view} state={state} words={stepWords} />
     </div>
     <footer>

@@ -37,4 +37,5 @@
 .cards .vzf { --vzf-font-mono: system-ui, sans-serif; --vzf-font-display: system-ui, sans-serif; }
 .ways { display: grid; gap: .5rem; margin-bottom: .6rem; font-size: .9rem; }
 .cards .both { margin-bottom: .4rem; padding: .4rem .6rem; border-left: 3px solid var(--accent); background: var(--tint); color: var(--ink); font-size: .95rem; }
-@media (max-width: 40rem) { .room { margin-inline: -.5rem; } }
+/* the bar stands over all of the map */
+@media (max-width: 40rem) { .room, .bar { margin-inline: -.5rem; } .bar { padding-inline: .5rem; } }

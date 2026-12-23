@@ -161,18 +161,25 @@ describe('the scripted agent', () => {
   async function run(page: Recall, question: number): Promise<string[]> {
     const tools = vizAsTools(page.session, { as: 'agent' }), pressed: string[] = [];
     await questionsOn(page)[question]!.script(async (one) => {
+      if (!('seed' in one)) throw new Error('every press of this agent asks about a place');
+      // never what the map shows already
+      expect((await now(page)).walk).not.toMatchObject({ seed: one.seed, derivation: one.walk.derivation });
       const { ok } = (await tools.call('viz.dispatch', { verb: 'select', ...one })) as unknown as { readonly ok: boolean };
       expect(ok).toBe(true);
-      pressed.push(String('seed' in one && one.seed));
+      pressed.push(String(one.seed));
       await page.view.refresh();
     });
     return pressed;
   }
   it('answers both questions, from wherever a person left the page', async () => {
-    const starts: readonly (readonly string[])[] = [[], ...names.map((name) => [name]), ...names.map((name) => ['Station', 'School', name]), ['School', 'Station'], ['Station', 'School', 'River field', 'River field']];
+    type Asked = readonly [place: string, way?: Direction];
+    const [station, school, field]: readonly Asked[] = [['Station'], ['School'], ['River field']];
+    // both questions about every place, also the one its press does not ask
+    const each = names.flatMap((name) => (['upstream', 'downstream'] as const).map((way): Asked => [name, way]));
+    const starts: readonly (readonly Asked[])[] = [[], ...each.map((one) => [one]), ...each.map((one) => [station!, school!, one]), [school!, station!], [station!, school!, field!, field!]];
     for (const start of starts) for (const question of [0, 1]) {
-      const page = openRecall(), where = `${start.join(', ')} > ${question}`;
-      for (const place of start) await page.ask(place);
+      const page = openRecall(), where = `${start.map((one) => one.join(' ')).join(', ')} > ${question}`;
+      for (const one of start) await page.ask(...one);
       await page.view.refresh();
       const pressed = await run(page, question), { walk, found, says } = await now(page);
       expect(suspects(found)!.map(({ place }) => place), where).toEqual(['River field']);
@@ -184,7 +191,7 @@ describe('the scripted agent', () => {
         expect(says, where).toMatch(/^Only River field leads to both /);
         expect(reports, where).toContain(walk!.seed);
       }
-      // it presses nothing twice, and nothing that is on the map already
+      // it presses nothing twice, and never more than the three presses of the story
       expect(new Set(pressed).size, where).toBe(pressed.length);
       expect(pressed.length, where).toBeLessThanOrEqual(3);
       page.agent.dispose();

@@ -77,7 +77,7 @@ jobs:
         env:
           SITE_BASE: ${{ steps.pages.outputs.base_path || '/vizfootprint-demos/' }}
         run: |
-          npm test -- --project unit tests/styles-in-order.test.ts tests/recipe-ranges.test.ts tests/recipe-network tests/recall.test.ts tests/install.test.ts tests/catalog tests/chart-intent.test.tsx tests/nndss-intent.test.ts
+          npm test -- --project unit tests/styles-in-order.test.ts tests/recipe-ranges.test.ts tests/recipe-network tests/network-page.test.ts tests/recall.test.ts tests/install.test.ts tests/catalog tests/chart-intent.test.tsx tests/nndss-intent.test.ts
           node --test scripts/local-analyst/*.test.mjs
           npx --no-install playwright-core install --with-deps chromium-headless-shell
           npm run gallery:check

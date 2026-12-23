@@ -19,6 +19,8 @@ const edges = needs.map((row) => ({ source: row.from, target: row.to, sx: 0, sy:
 const BOX = { width: 218, height: 72 };
 /** What the chart writes above a map, and the margin it keeps beside it, in pixels at a scale of 1. */
 const [ABOVE, BESIDE] = [122, 36];
+/** At a smaller scale the names get hard to read. */
+const LEAST = 0.8;
 
 /** The layers of the library, a little closer to each other: it is told of lower boxes. The gaps grow and shrink with the boxes. */
 const layersAt = (scale: number, apart: number): NetworkLayout => ({
@@ -39,9 +41,15 @@ function sizeAt(open: Maps, scale: number, apart: number): readonly [wide: numbe
   return [across('x') + width, across('y') + height];
 }
 
-/** The scale at which a map stands whole in its frame. It stops where the names get hard to read, and then the frame scrolls. */
+/** Boxes stand further apart where a map can still be whole in its frame that way, and fewer lines run behind one. */
+function apartOf(open: Maps, width: number, em: number): number {
+  const far = 90;
+  return width >= 900 * em && sizeAt(open, LEAST * em, far)[0] + BESIDE <= width ? far : 0;
+}
+
+/** The scale at which a map stands whole in its frame. It stops at the least, and then the frame scrolls. */
 function fitOf(open: Maps, width: number, height: number, em: number, apart: number): number {
-  const [least, most] = [0.8 * em, Math.min(1.5 * em, width / (BOX.width + 20))];
+  const [least, most] = [LEAST * em, Math.min(1.5 * em, width / (BOX.width + 20))];
   let scale = em;
   // a map grows with its scale, only not all of it does: so look again at what came of it
   for (let round = 0; round < 4; round++) {
@@ -64,12 +72,11 @@ function Share({ mark: { node, shape }, of }: { readonly mark: NetworkNodeMark; 
 export function PackageMap({ install: { view, locators }, open, path, state, total, width, height, em }: {
   readonly install: Install; readonly open: Maps; readonly path: readonly string[]; readonly state: SessionViewState; readonly total: number; readonly width: number; readonly height: number; readonly em: number;
 }) {
-  // boxes stand further apart where there is room for it, and fewer lines run behind one
-  const narrow = width < 900 * em, apart = narrow ? 0 : 90;
+  const apart = useMemo(() => apartOf(open, width, em), [open, width, em]);
   const scale = useMemo(() => fitOf(open, width, height, em, apart), [open, width, height, em, apart]);
   const layout = useMemo(() => autoLayout(layersAt(scale, apart)), [scale, apart]);
   // on a phone the frame is no higher than its map
-  const high = useMemo(() => (narrow ? Math.min(height, sizeAt(open, scale, apart)[1] + ABOVE * em) : height), [open, scale, apart, narrow, height, em]);
+  const high = useMemo(() => (width < 900 * em ? Math.min(height, sizeAt(open, scale, apart)[1] + ABOVE * em) : height), [open, scale, apart, width, height, em]);
   const node = useMemo(() => {
     const box = boxNode({ width: BOX.width * scale });
     /** A neighbour stands beside the open box and is not in it, so it has no share of it. */

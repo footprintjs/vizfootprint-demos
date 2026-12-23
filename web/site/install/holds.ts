@@ -13,6 +13,7 @@ export function comesWith(first: string, needs: readonly Need[], without?: strin
 
 /** For each package the ones that hold it, outermost first. The one you asked for holds them all, so nobody names it. */
 export function holdersOf(first: string, needs: readonly Need[]): ReadonlyMap<string, readonly string[]> {
+  // the nearest come first, and what holds a package is nearer than it. So each list below is in order too
   const all = [...comesWith(first, needs)];
   const holders = new Map<string, string[]>(all.map((name) => [name, []]));
   for (const one of all) {
@@ -20,7 +21,5 @@ export function holdersOf(first: string, needs: readonly Need[]): ReadonlyMap<st
     const left = comesWith(first, needs, one);
     for (const name of all) if (name !== one && !left.has(name)) holders.get(name)!.push(one);
   }
-  // of two that hold the same package, one holds the other: the inner one has more holders of its own
-  for (const list of holders.values()) list.sort((a, b) => holders.get(a)!.length - holders.get(b)!.length);
   return holders;
 }

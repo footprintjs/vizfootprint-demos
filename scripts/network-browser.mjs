@@ -486,6 +486,7 @@ async function dressed([address, question], [width, colorScheme, forcedColors, f
   const { width: wide } = await box.boundingBox(), { width: frame } = await page.locator('.vzf-net-scroll').boundingBox().catch(() => ({ width: Infinity }));
   assert(font === 32 ? wide > (goes ? 240 : 120) : wide < (goes ? 200 : 100), `a box is ${wide} wide`);
   if (goes) assert(wide <= frame, `a box is ${wide} wide, and its frame ${frame}`);
+  if (width > 1000 && font === 16) assert.equal(await page.getByText('The map is larger than its frame.').count(), 0, 'the map is whole');
   // the notes of the chart stand one under the other
   const notes = await page.locator('.vzf-net-notes text').evaluateAll((all) => all.map((note) => note.getBoundingClientRect()).map(({ top, bottom }) => [top, bottom]));
   for (const [i, [top]] of notes.entries()) if (i) assert(top > notes[i - 1][1] - 4, 'two notes of the chart stand on each other');
@@ -496,7 +497,7 @@ async function dressed([address, question], [width, colorScheme, forcedColors, f
 
 const windows = { desk: { width: 1240, height: 900 }, phone: { width: 360, height: 740 }, 'low phone': { width: 360, height: 560 } };
 const addresses = [['#follow', 'The water filter stops. What else stops?'], ['#place', 'Does moving things change what you found?'], ['#draw', 'Can I draw it with the tool I know?'], ['#inside', 'Something is broken. Where is it, and what does it touch?'], ['#nothing', 'The water filter stops. What else stops?']];
-const looks = [[1240, 'dark', 'none', 16], [360, 'light', 'active', 16], [1240, 'light', 'none', 32], [360, 'dark', 'none', 32]];
+const looks = [[1240, 'dark', 'none', 16], [1024, 'light', 'none', 16], [360, 'light', 'active', 16], [1240, 'light', 'none', 32], [360, 'dark', 'none', 32]];
 await walkAll(Object.fromEntries([
   ...Object.entries(windows).flatMap(([where, viewport]) => Object.entries(walks).map(([name, walk]) => [`${where}, ${name}`, () => walk(where, viewport)])),
   ...addresses.flatMap((address) => looks.map((look) => [`${address[0]} ${look.join(' ')}`, () => dressed(address, look)])),

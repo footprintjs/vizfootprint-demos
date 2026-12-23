@@ -6,8 +6,8 @@ import '../../network-page/look.css';
 import './style.css';
 import { Ask } from '../../network-page/Ask';
 import { History, Moves } from '../../network-page/History';
-import { showKeyboard } from '../../network-page/keyboard';
 import { held, travelOf } from '../../network-page/steps';
+import { useCentre } from '../../network-page/useCentre';
 import { useLarger } from '../../network-page/useLarger';
 import { useRoom } from '../../network-page/useRoom';
 import { ChartMap } from './ChartMap';
@@ -64,13 +64,7 @@ function Page({ cafe }: { readonly cafe: Cafe }) {
   const asked = (derivation: Direction) => walk?.derivation === derivation && walk.seed === from;
   const told = said?.step === state.cursor ? said.words : '';
   const next = steps[steps.indexOf(step) + 1];
-  // on a phone the thing in question may stand outside the window on the map. What the keyboard is on comes first
-  useEffect(() => {
-    const thing = document.querySelector('.map [data-asked]');
-    if (!thing || showKeyboard()) return;
-    const frame = thing.closest('.room, .vzf-net-scroll')!, [at, seen] = [thing.getBoundingClientRect(), frame.getBoundingClientRect()];
-    if (at.left < seen.left || at.right > seen.right) frame.scrollLeft += at.left + at.width / 2 - seen.left - seen.width / 2;
-  }, [box, step, from]);
+  useCentre('[data-asked]', [box, step, from]);
 
   // step 4 has a pick of its own
   const maps = useSyncExternalStore(cafe.maps.subscribe, cafe.maps.getState);
