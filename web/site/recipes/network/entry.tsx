@@ -1,43 +1,28 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useSessionView } from 'vizfootprint/ui';
-import { historyActions } from 'vizfootprint/ui/history';
 import 'vizfootprint/ui/styles.css';
+import '../../network-page/look.css';
 import './style.css';
+import { Ask } from '../../network-page/Ask';
+import { History, Moves } from '../../network-page/History';
+import { showKeyboard } from '../../network-page/keyboard';
+import { held, travelOf } from '../../network-page/steps';
+import { useLarger } from '../../network-page/useLarger';
+import { useRoom } from '../../network-page/useRoom';
 import { ChartMap } from './ChartMap';
 import { tools, type ToolName } from './drawings';
 import { InsideMap } from './InsideMap';
-import { showKeyboard } from './keyboard';
 import { OwnMap, type Said } from './OwnMap';
-import { Ask, Code, Faults, Found, History } from './panels';
+import { Code, Faults, Found } from './panels';
 import { placements, type PlacementName } from './places';
 import { boxOf, named, planOf } from './plan';
-import { held, inside, openCafe, travelOf, views, type Cafe, type Direction } from './session';
+import { inside, openCafe, views, type Cafe, type Direction } from './session';
 import { lines, things } from './shop';
 import { stepAt, steps } from './steps';
-import { insideWords, pickWords, walkWords } from './words';
+import { insideWords, pickWords, stepWords, walkWords } from './words';
 
 const onHash = (listen: () => void) => { window.addEventListener('hashchange', listen); return () => window.removeEventListener('hashchange', listen); };
-
-/** The room there is for the map in a window, above the bar, and the size of text a person asked for: 1 is 16 pixels. */
-function useRoom() {
-  const room = useRef<HTMLDivElement>(null), rem = useRef<HTMLSpanElement>(null), bar = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState<{ readonly room: number; readonly high: number; readonly em: number }>();
-  useEffect(() => {
-    const measure = () => {
-      const { offsetHeight } = bar.current!;
-      setSize({ room: Math.floor(room.current!.clientWidth), high: innerHeight - offsetHeight, em: rem.current!.offsetWidth / 160 });
-      // the bar stands over the end of the window, so what the keyboard is on comes to rest above it, however high it is
-      document.documentElement.style.setProperty('--bar', `${offsetHeight}px`);
-      showKeyboard();
-    };
-    const observer = new ResizeObserver(measure);
-    for (const { current } of [room, rem, bar]) observer.observe(current!);
-    window.addEventListener('resize', measure);
-    return () => { observer.disconnect(); window.removeEventListener('resize', measure); };
-  }, []);
-  return { room, rem, bar, size };
-}
 
 function Choice<Name extends string>({ label, from, value, onChange }: {
   readonly label: string; readonly from: Readonly<Record<Name, { readonly title: string }>>; readonly value: Name; readonly onChange: (name: Name) => void;
@@ -53,12 +38,11 @@ function Page({ cafe }: { readonly cafe: Cafe }) {
   const step = stepAt(useSyncExternalStore(onHash, () => location.hash));
   const state = useSessionView(view);
   const { explore } = travelOf(state);
-  const { onStepBack, onStepForward } = historyActions(view, explore);
   const [placement, setPlacement] = useState<PlacementName>('layers');
   const [moves, setMoves] = useState(0);
   const [tool, setTool] = useState<ToolName>('d3');
   const [said, setSaid] = useState<Said>();
-  const [more, setMore] = useState(false);
+  const larger = useLarger();
   const { room, rem, bar, size } = useRoom();
   const placed = placements[step.address === 'place' ? placement : 'layers'];
   const box = useMemo(() => size && boxOf(size.room, size.em, placed.rowOf ? 1 : 0), [size?.room, size?.em, placed]);
@@ -87,10 +71,6 @@ function Page({ cafe }: { readonly cafe: Cafe }) {
     const frame = thing.closest('.room, .vzf-net-scroll')!, [at, seen] = [thing.getBoundingClientRect(), frame.getBoundingClientRect()];
     if (at.left < seen.left || at.right > seen.right) frame.scrollLeft += at.left + at.width / 2 - seen.left - seen.width / 2;
   }, [box, step, from]);
-  useEffect(() => {
-    const frame = document.querySelector('.room, .vzf-net-scroll');
-    setMore(!!frame && (frame.scrollWidth > frame.clientWidth + 1 || frame.scrollHeight > frame.clientHeight + 1));
-  });
 
   // step 4 has a pick of its own
   const maps = useSyncExternalStore(cafe.maps.subscribe, cafe.maps.getState);
@@ -105,7 +85,7 @@ function Page({ cafe }: { readonly cafe: Cafe }) {
       <p className="eyebrow">An invented café · {things.length} things, {lines.length} supply lines</p>
       <nav aria-label="Steps of this page"><ol>
         {steps.map(({ address, name }, i) => <li key={address}>
-          <a href={`#${address}`} aria-current={address === step.address ? 'step' : undefined}><span>{i + 1}</span> {name}</a>
+          <a className="button" href={`#${address}`} aria-current={address === step.address ? 'step' : undefined}><span>{i + 1}</span> {name}</a>
         </li>)}
       </ol></nav>
       <h1 ref={question} tabIndex={-1}>{step.question}</h1>
@@ -123,7 +103,7 @@ function Page({ cafe }: { readonly cafe: Cafe }) {
         </div>}
         {step.address === 'draw' && <div className="above"><Choice label="Drawn with" from={tools} value={tool} onChange={setTool} /></div>}
 
-        {more && <p className="more">The map is larger than its frame. Move it to see the rest.</p>}
+        {larger && <p className="more">The map is larger than its frame. Move it to see the rest.</p>}
         <div ref={room}>
           {size && goesInside && <InsideMap cafe={cafe} state={state} maps={maps} width={size.room} height={Math.max(300 * size.em, Math.min(size.high - 40, 760 * size.em))} em={size.em} title={title} />}
           {plan && <OwnMap cafe={cafe} state={state} plan={plan} draw={tools[tool].draw} title={title} asked={from} say={setSaid} />}
@@ -138,9 +118,7 @@ function Page({ cafe }: { readonly cafe: Cafe }) {
             <Ask off={!from} pressed={asked('downstream')} onPress={() => ask('downstream')}>What this reaches</Ask>
           </div>}
           <div className="moves">
-            <span id="at">{explore.at === null ? 'No step' : `Step ${explore.at} of ${explore.bars.length}`}</span>
-            <Ask off={explore.back === null} onPress={onStepBack}>← Back</Ask>
-            <Ask off={explore.forward === null} onPress={onStepForward}>Forward →</Ask>
+            <Moves view={view} state={state} />
             {!goesInside && <Ask off={!picked.length && !pickedLines.length && !walk} onPress={() => act({ kind: 'clear' })}>Let go</Ask>}
           </div>
         </div>
@@ -155,12 +133,12 @@ function Page({ cafe }: { readonly cafe: Cafe }) {
         {step.address === 'place' && <Code {...placed}>The code that places it</Code>}
         {step.address === 'draw' && <Code {...tools[tool]}>The code that draws it</Code>}
         {goesInside && <Faults cafe={cafe} state={state} where={pickedPlace === undefined ? department as string | undefined : String(pickedPlace)} />}
-        <History cafe={cafe} state={state} />
+        <History view={view} state={state} words={stepWords} />
         {!goesInside && <Found walk={walk} />}
       </div>
     </div>
 
-    {next && <p><a className="next" href={`#${next.address}`}>Next: {next.name} →</a></p>}
+    {next && <p><a className="button next" href={`#${next.address}`}>Next: {next.name} →</a></p>}
     <footer>Example data. Everything runs in this page, and reloading starts over. <a href="https://github.com/footprintjs/vizfootprint-demos/blob/main/web/site/recipes/network/README.md">How this page is built</a></footer>
   </main>;
 }

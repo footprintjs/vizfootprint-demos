@@ -90,6 +90,18 @@ what is broken: press a department to see its things, and a neighbour at the edg
 go on from there. The
 [example](web/site/recipes/network/README.md) shows the code that places and draws it.
 
+[See what comes with one install](https://footprintjs.github.io/vizfootprint-demos/install/).
+You ask npm for `axios`, and 26 packages arrive. Ask **Why is math-intrinsics here?**
+and a scripted agent opens the boxes on the way to it, or press them yourself. The
+[example](web/site/install/README.md) works out which package is only there because of
+another, from what the [npm registry](data/npm/README.md) says.
+
+[Find out who got a bad batch](https://footprintjs.github.io/vizfootprint-demos/recipes/recall/).
+Guests fell sick at two shops of an invented salad maker. Press each shop to see what leads
+there, then press the one field on both lists to see which shops to call. The
+[example](web/site/recipes/recall/README.md) draws its own places and lines and leaves the
+walk, the keys and the words to the library.
+
 ## Pick nearby dots or drag a box
 
 [Explore nearby trips](https://footprintjs.github.io/vizfootprint-demos/recipes/nearby/).
@@ -340,10 +352,12 @@ by a federal agency. See [`src/nndss/absence.ts`](src/nndss/absence.ts).
 | `src/exo/` | 1–4 | the archive's limit flags → absence, two CSVs → three tables, the declared dashboard, the FIVE declared acts, the surface, the card |
 | `src/source/` | wire | the http carrier — the one the library has but does not export; its README says why |
 | `server/` | wire | `/api/*` — vizfootprint-ui's polled state contract, plus the summary, chat and geo doors, and the Sheet's two: `GET /api/window` (one window of rows) and `POST /api/find` (where the next match is — the body is the library's `FindQuery`); the grid desk answers the same two under `/api/grid/`. Each parses strictly and answers the session verbatim: a query the door cannot read is a 400 with a sentence, never a default |
+| `data/npm/` | 1 · data | what `npm install axios` brings and which package needs which, as the public registry says it, with the script that asked |
 | `web/` | 3, 4, 6 | the front door, the cockpit, the Grammar panel, the jump box, the Analyst panel |
 | `data/prot/` | 1 · data | one wwPDB entry (CC0), the fetch that downloaded it and the provenance record it wrote — the one committed file that is an ARTIFACT rather than a table |
 | `src/prot/` | 1–4 | the PDB atom records → one residue table with every skipped record counted, the declared dashboard (one table, three views, a chart kind the library has never heard of), the surface — plus the ARCHIVE's three doors (`archive.ts`: search, one entry's record, the file; the gate that refuses a size before downloading it) and what this desk cannot say about an entry it was not built with (`entryNotes.ts`: one model only, and a sentence per skipped chain, insertion code and missing interface) |
 | `web/site/` | 3, 4, 6 | the STATIC site: an index and the four Studio desks, each reading its tables over http with no server behind it |
+| `web/site/network-page/` | 4, 6 | what the pages about a network share: the history, the keyboard, the room for the map, the scripted agent and the look |
 | `web/story/` | 6 | the SINGLE-FILE story page: its entry, its desk, and the captured desk it carries |
 | `scripts/` | — | `story-capture.ts` — the CDC desk's story, off a running server; `exo-capture.ts` — the exoplanet walk, taken IN PROCESS because that demo has no server |
 | `tests/` | — | vitest |
@@ -780,6 +794,11 @@ Parameters Table is `10.26133/NEA13`. Neither is composed here and no DOI is
 invented. See [`data/exo/README.md`](data/exo/README.md) for the slice's one
 judgement (published-confirmed solutions only, candidates dropped) and what it
 loses.
+
+Packages: names, versions, dates, sizes and licences from the public
+[npm registry](https://registry.npmjs.org/), for one install. Facts only, and none of
+the packages' code. The registry states no size for two of them, and the page says so.
+See [`data/npm/README.md`](data/npm/README.md).
 
 ## Cases per hundred thousand people
 

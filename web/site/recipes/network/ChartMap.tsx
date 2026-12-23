@@ -1,24 +1,20 @@
 /** The network chart of the library, with boxes and lines of this page's own. The chart finds the places itself. */
-import { useEffect, useMemo, useRef } from 'react';
+import { useMemo } from 'react';
 import type { SessionViewState } from 'vizfootprint/ui';
 import { VizTheme } from 'vizfootprint/ui/theme';
 import { autoLayout, VizNetwork, type NetworkEdgeMark, type NetworkMarkState, type NetworkNodeMark } from 'vizfootprint/ui/network';
+import { selectionsFor } from '../../network-page/steps';
+import { useInView } from '../../network-page/useInView';
 import { lineAt, wordsOf } from './drawings/contract';
 import type { Placement } from './places/contract';
 import type { Box } from './plan';
-import { selectionsFor, type Cafe } from './session';
+import { views, type Cafe } from './session';
 import { columns, ends, lines, things } from './shop';
 
 // what a walk reached comes before `dimmed`, which is also true of every mark the pointed one does not touch
 const look = ({ selected, reached, dimmed, pointed }: NetworkMarkState) =>
   [selected ? 'chosen' : reached ? 'reached' : dimmed && 'faded', pointed && 'pointed'].filter(Boolean).join(' ');
 
-/** The chart moves the map sideways for the keyboard. The page moves too, so the mark also rests above the bar. */
-function useInView(focused: boolean) {
-  const mark = useRef<SVGGElement>(null);
-  useEffect(() => { if (focused) mark.current!.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [focused]);
-  return { ref: mark, 'data-here': focused || undefined };
-}
 function Thing({ mark: { node, shape, state }, text, row, asked }: { readonly mark: NetworkNodeMark; readonly text: number; readonly row: string | undefined; readonly asked: boolean }) {
   const { width, height } = shape as { width: number; height: number };
   const words = wordsOf(node.id), middle = row ? -0.55 * text : 0;
@@ -53,7 +49,7 @@ export function ChartMap({ cafe, state, placement: { layout, rowOf }, box: { wid
     <VizNetwork
       ariaLabel={title} viewId="map" nodes={nodes} edges={edges} keyField={columns.key} layout={autoLayout(layout)}
       directed ends={{ source: columns.source, target: columns.target, labels: ends }}
-      node={node} edge={drawLine} {...selectionsFor(state)}
+      node={node} edge={drawLine} {...selectionsFor(state, views)}
       onEmit={cafe.voice.things} edgePress={{ field: columns.edgeKey, emit: cafe.voice.lines }}
       // Alt and a press asks the question of the button "What this reaches"
       walk={{ field: columns.source, emit: cafe.voice.lines, question: { derivation: 'downstream' } }}

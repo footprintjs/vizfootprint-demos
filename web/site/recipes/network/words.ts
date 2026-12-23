@@ -1,7 +1,8 @@
 /** What the page says about a step and about the map. Plain text, made from the record alone. */
 import type { CommitView } from 'vizfootprint/ui';
+import { held, type Walk } from '../../network-page/steps';
 import { lines, things } from './shop';
-import { held, inside, views, type Walk } from './session';
+import { inside, views } from './session';
 
 const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 const lineName = (key: unknown) => {

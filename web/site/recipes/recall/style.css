@@ -1,0 +1,40 @@
+:root { --bad: #b3261e; --on-bad: #fff; }
+@media (prefers-color-scheme: dark) { :root { --bad: #ff8a7a; --on-bad: #2b0a06; } }
+@media (forced-colors: active) { :root { --bad: CanvasText; --on-bad: Canvas; } }
+
+.lead { max-width: 46rem; margin: .5rem 0 .9rem; font-size: 1.05rem; }
+
+/* ── the map: what this page draws itself ── */
+.kinds { display: grid; justify-content: space-between; color: var(--soft); font-size: .875rem; font-weight: 650; text-align: center; }
+.place { cursor: pointer; }
+.place text { fill: var(--ink); font-family: system-ui, sans-serif; font-weight: 600; dominant-baseline: central; }
+.place .note { fill: var(--soft); font-weight: 500; }
+.place .tile { fill: var(--card); stroke: var(--line); stroke-width: 1.25; }
+.place .picture { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.trip path { fill: none; stroke: var(--line); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+.place.pointed .tile { stroke-width: 2.5; }
+.place.faded .tile, .trip.faded path { stroke: var(--faint); }
+.place.faded > text { fill: var(--soft); font-weight: 400; }
+.place.faded .picture { stroke: var(--soft); }
+.place.reached .tile { fill: var(--tint); stroke: var(--accent); stroke-width: 2.5; }
+.trip.reached path { stroke: var(--accent); stroke-width: 3; }
+.place.chosen .tile { fill: var(--accent); stroke: var(--accent); }
+.place.chosen > text { fill: var(--on-accent); }
+.place.chosen > .picture { stroke: var(--on-accent); }
+.sick circle { fill: var(--bad); stroke: var(--card); stroke-width: 2; }
+.place .sick text { fill: var(--on-bad); font-weight: 800; }
+.leads rect { fill: var(--card); stroke: var(--accent); stroke-width: 1.5; }
+.place .leads text { fill: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+/* it leads to all of them. The edge keeps it apart from a place that is filled in too */
+.leads.all rect { fill: var(--accent); stroke: var(--card); stroke-width: 2; }
+.place .leads.all text { fill: var(--on-accent); }
+/* the way of the salad, for a moment */
+.trip.reached .flow { stroke: var(--card); stroke-width: 1.5; stroke-dasharray: 5 13; opacity: 0; animation: flow .8s linear 4; }
+@keyframes flow { from { stroke-dashoffset: 18; opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .trip.reached .flow { animation: none; } }
+
+/* the chart of the library in the letters of this page */
+.cards .vzf { --vzf-font-mono: system-ui, sans-serif; --vzf-font-display: system-ui, sans-serif; }
+.ways { display: grid; gap: .5rem; margin-bottom: .6rem; font-size: .9rem; }
+.cards .both { margin-bottom: .4rem; padding: .4rem .6rem; border-left: 3px solid var(--accent); background: var(--tint); color: var(--ink); font-size: .95rem; }
+@media (max-width: 40rem) { .room { margin-inline: -.5rem; } }

@@ -2,9 +2,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { SessionViewState } from 'vizfootprint/ui';
 import { networkSelected, networkSurface, type NetworkSurface, type NetworkSurfaceState } from 'vizfootprint/ui/binding';
+import { held, selectionsFor } from '../../network-page/steps';
 import type { Drawing } from './drawings/contract';
 import { network, type Plan } from './plan';
-import { held, selectionsFor, views, type Cafe } from './session';
+import { views, type Cafe } from './session';
 import { columns, ends } from './shop';
 
 /** What was said last, and the step of the history it was said at. */
@@ -65,7 +66,7 @@ export function OwnMap({ cafe, state, plan, draw, title, asked, say }: {
 
   useLayoutEffect(() => {
     const { drawing, surface } = mounted.current!;
-    const frame = { network, picture: plan.picture, columns, labels: ends, title, ...selectionsFor(state) };
+    const frame = { network, picture: plan.picture, columns, labels: ends, title, ...selectionsFor(state, views) };
     drawing.paint({ picture: plan.picture, width: plan.width, height: plan.height, box: plan.box, look: lookOf(state, frame, marks) });
     surface.show(frame);
   });

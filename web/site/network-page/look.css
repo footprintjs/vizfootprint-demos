@@ -1,0 +1,95 @@
+/* What the pages about a network look like: colours for light, dark and forced themes, letters, buttons, cards, the map and the bar under it. */
+:root {
+  color-scheme: light dark;
+  --page: #fbfaf8; --card: #fff; --ink: #2f2e34; --soft: #615f6b; --edge: #dcd8ea; --line: #7b7788; --faint: #b9b5c6;
+  --accent: #5437b2; --on-accent: #fff; --tint: #ece7fb; --ring: #c2410c;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #141319; --card: #1f1d27; --ink: #eeecf4; --soft: #b7b3c4; --edge: #3a3748; --line: #9d98ad; --faint: #5d596b;
+    --accent: #b9a6ff; --on-accent: #1a1430; --tint: #352c5c; --ring: #ffb454;
+  }
+}
+/* SVG and canvas are not repainted by a forced theme, so the page asks for its colours by name */
+@media (forced-colors: active) {
+  :root {
+    --page: Canvas; --card: Canvas; --ink: CanvasText; --soft: CanvasText; --edge: CanvasText; --line: CanvasText; --faint: GrayText;
+    --accent: Highlight; --on-accent: HighlightText; --tint: Canvas; --ring: CanvasText;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-padding: 1rem; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 1rem/1.5 system-ui, sans-serif; }
+main { max-width: 86rem; margin: 0 auto; padding: 1.1rem clamp(.75rem, 3vw, 2rem) 2rem; }
+p, dl, dd, ol, ul { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+a { color: var(--accent); }
+.eyebrow { color: var(--soft); font-size: .875rem; font-weight: 650; }
+button, .button {
+  display: inline-block; min-height: 2.5rem; padding: .5rem .9rem; border: 1px solid var(--line); border-radius: .5rem;
+  background: var(--card); color: var(--accent); font: 600 .875rem/1.4 system-ui, sans-serif; text-decoration: none; cursor: pointer;
+}
+:is(button, .button):hover:not([aria-disabled]) { border-color: var(--accent); text-decoration: underline; }
+/* a forced theme would put a plate behind the words, in the colour of the words */
+[aria-current=step], button[aria-pressed=true] { forced-color-adjust: none; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button[aria-pressed=true]::before { content: "✓ "; content: "✓ " / ""; }
+button[aria-disabled] { border-style: dashed; color: var(--soft); cursor: default; }
+@media (forced-colors: active) { button[aria-disabled] { border-color: GrayText; color: GrayText; } }
+:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+h1 { margin: 0; font-size: clamp(1.65rem, 3.4vw, 2.5rem); line-height: 1.15; letter-spacing: -.03em; }
+h1:focus { outline: none; }
+h2 { margin: 0 0 .5rem; font-size: 1.05rem; line-height: 1.35; }
+dt { color: var(--soft); font-weight: 700; }
+.card { min-width: 0; padding: .9rem; border: 1px solid var(--edge); border-radius: .9rem; background: var(--card); }
+.asks, .moves { display: flex; flex-wrap: wrap; gap: .4rem; }
+/* the questions above the map */
+.ask { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin-bottom: .8rem; }
+.ask h2 { margin: 0; }
+/* what stands under the map: side by side where there is room for it */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; margin-top: 1rem; align-items: start; }
+.ask p, .cards p, .more, footer { color: var(--soft); font-size: .875rem; }
+footer { margin-top: 1rem; }
+footer p + p { margin-top: .4rem; }
+#at { align-self: center; font-size: .875rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ── the map ── */
+/* a map that is drawn as large as it is, and moves in its frame */
+.room { overflow-x: auto; scroll-padding-inline: .5rem; }
+.map { position: relative; margin: 0 auto; background: none; font: inherit; }
+.map svg, .map canvas { display: block; user-select: none; }
+.map svg:focus-visible, .map canvas:focus-visible { outline: 3px solid var(--ring); outline-offset: -3px; border-radius: .5rem; }
+.map .vzf-net-ring { stroke: var(--ring); stroke-width: 3; }
+/* what does not match steps back by its line and its ink, not by being seen through: its name can still be read. What does match is lit */
+.map .vzf-net-body.vzf-dim { opacity: 1; }
+.map .vzf-dim .vzf-net-edge { color: var(--faint); }
+.map .vzf-dim .vzf-net-box :is(.vzf-net-box-ground, .vzf-net-box-sides) { stroke: var(--faint); }
+.map .vzf-dim .vzf-net-box text { fill: var(--soft); font-weight: 400; }
+.map .vzf-net-nodes:has(.vzf-dim) .vzf-net-body:not(.vzf-dim) .vzf-net-box:not(.vzf-selected) .vzf-net-box-ground { stroke: var(--accent); stroke-width: 2.5; }
+/* what the chart draws by itself is in the letters and colours of the page */
+.map .vzf { --vzf-font-mono: system-ui, sans-serif; --vzf-font-display: system-ui, sans-serif; --vzf-paper: var(--card); --vzf-surface: var(--card); --vzf-surface-2: var(--tint); --vzf-ink: var(--ink); --vzf-ink-soft: var(--soft); --vzf-ink-faint: var(--line); --vzf-line: var(--edge); --vzf-brand: var(--ring); }
+/* as wide as five letters a person asked for */
+.rem { display: block; width: 5rem; height: 0; }
+
+/* ── under the map: what is on it, and what to do next ── */
+.bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; margin-top: .5rem; padding: .6rem 0 .3rem; border-top: 1px solid var(--edge); background: var(--card); }
+.bar p { flex: 1 0 100%; font-weight: 600; }
+/* over the end of the window, so nothing scrolls to rest behind it. The page measures `--bar` */
+@media (min-height: 34rem) {
+  .bar { position: sticky; bottom: 0; }
+  html { scroll-padding-bottom: calc(var(--bar) + 1rem); }
+}
+
+/* ── the history ── */
+.history { display: grid; gap: .35rem; max-height: 15rem; overflow-y: auto; padding: 4px; position: relative; }
+.history button { width: 100%; text-align: left; border-color: var(--edge); color: var(--ink); }
+.history button[aria-current] { color: var(--on-accent); }
+.history .ahead { border-style: dashed; }
+.history small { font-weight: 500; }
+.history + p, .history + p + p { margin-top: .5rem; }
+
+@media (max-width: 40rem) {
+  .card { padding: .6rem; }
+  .asks, .moves { width: 100%; }
+  #at { flex: 1 0 100%; }
+  .asks button, .moves button { flex: 1 1 auto; padding-inline: .4rem; }
+}

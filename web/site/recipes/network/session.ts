@@ -3,9 +3,7 @@ import { buildDashboard } from 'vizfootprint/def';
 import type { NetworkPicture } from 'vizfootprint/interaction';
 import type { ChartEmission } from 'vizfootprint/selection';
 import { bindNetwork, type NetworkGesture } from 'vizfootprint/session';
-import { selectionForView } from 'vizfootprint/ui/binding';
-import { createSessionView, networkMaps, sessionSource, type CommitView, type SessionViewState } from 'vizfootprint/ui';
-import { timeTravelOf } from 'vizfootprint/ui/history';
+import { createSessionView, networkMaps, sessionSource } from 'vizfootprint/ui';
 import { columns, ends, faults, lines, places, things, type Fault, type Place } from './shop';
 
 /** The map is one view with two layers, one for each table. */
@@ -100,33 +98,3 @@ export async function openCafe() {
   };
 }
 export type Cafe = Awaited<ReturnType<typeof openCafe>>;
-
-/** The history as this page shows it. What the page counted before it opened is no step of a person. */
-export const travelOf = (state: SessionViewState) => timeTravelOf(state, { skip: ({ family }) => family === 'analysis' });
-
-/** The step before this one that spoke of the same layer, on the way to it. */
-export function stepBefore(commits: readonly CommitView[], step: CommitView): CommitView | undefined {
-  const parentOf = ({ parent }: CommitView) => commits.find(({ id }) => id === parent);
-  let before = parentOf(step);
-  while (before && before.viewId !== step.viewId) before = parentOf(before);
-  return before;
-}
-
-export interface Walk {
-  readonly seed: string;
-  readonly derivation: string;
-  readonly ids: readonly string[];
-}
-/** What a selection holds on one layer: keys picked by hand, or a walk. */
-export function held(selections: SessionViewState['selections'], address: string): { readonly picked: readonly unknown[]; readonly walk?: Walk } {
-  const now = selections.find(({ viewId }) => viewId === address);
-  if (!now || now.value === null) return { picked: [] };
-  if (now.kind === 'neighbourhood') return { picked: [], walk: now.value as Walk };
-  return { picked: now.kind === 'match' ? (now.value as { values: readonly unknown[] }).values : [now.value] };
-}
-
-/** The two selections of a map as a chart of the library, or a drawing of your own, takes them. */
-export const selectionsFor = ({ selections, links, cleared }: SessionViewState, { nodes, edges }: typeof views | typeof inside = views) => ({
-  selection: selectionForView(selections, nodes, 'intersect', links, cleared),
-  edgeSelection: selectionForView(selections, edges, 'intersect', links, cleared),
-});

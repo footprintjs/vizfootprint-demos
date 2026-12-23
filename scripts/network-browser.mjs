@@ -1,44 +1,22 @@
 // Walk the four steps of the café network by pointer and by keys, on a desk and on a phone.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { chromium } from 'playwright-core';
+import { visitor } from './network-page.mjs';
 
-const home = process.argv[2] ?? new URL('../dist/network/index.html', import.meta.url).href;
+const { open: visit, walkAll } = await visitor(process.argv[2] ?? new URL('../dist/network/index.html', import.meta.url).href);
 const source = (file) => readFile(new URL(`../web/site/recipes/network/${file}`, import.meta.url), 'utf8');
-const browser = await chromium.launch({ executablePath: process.env.VZF_CHROME });
-const faults = [];
 
-async function open(address, { font = 16, ...options }) {
-  const page = await browser.newPage({ reducedMotion: 'reduce', ...options });
-  page.setDefaultTimeout(15000);
-  page.on('pageerror', (error) => faults.push(error.message));
-  page.on('console', (message) => { if (['error', 'warning'].includes(message.type())) faults.push(message.text()); });
-  page.on('request', (request) => { if (new URL(request.url()).origin !== new URL(home).origin) faults.push(`asked for ${request.url()}`); });
-  // the size a person sets in the browser, which the page's media queries follow too
-  await (await page.context().newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: font, fixed: font } });
-  await page.goto(home + address);
-  await page.locator('.map').waitFor();
-
-  const steps = page.locator('.history li');
-  const at = (text) => page.locator('#at').getByText(text, { exact: true }).waitFor();
-  const now = (text) => page.locator('#now').getByText(text, { exact: true }).waitFor();
-  const press = (name) => page.getByRole('button', { name, exact: true }).click();
-  const box = (name) => page.locator('.box').filter({ hasText: name.replace(' ', '') });
-  const fits = async () => assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the page is wider than the window');
+async function open(address, options) {
+  const visited = await visit(address, options), { page } = visited;
   return {
-    page, at, now, press, box, fits,
+    ...visited,
+    box: (name) => page.locator('.box').filter({ hasText: name.replace(' ', '') }),
     question: (text) => page.getByRole('heading', { level: 1, name: text }).waitFor(),
-    history: async () => (await steps.allTextContents()).map((text) => text.replace(/^\d+ /, '')),
     marked: (look) => page.locator(`.box.${look}`).evaluateAll((all) => all.map((g) => [...g.querySelectorAll('text:not(.row)')].map((t) => t.textContent).join(' ')).sort()),
     code: async () => page.locator('pre').textContent(),
     lit: () => page.locator('.line.chosen').count(),
     pressed: () => page.locator('.asks [aria-pressed=true]').allTextContents(),
     shown: (text) => page.getByText(text).isVisible(),
-    /** What the keyboard is on comes to rest whole in the part of the map that shows, with its ring, and above the bar. */
-    seen: (mark) => page.waitForFunction((one) => {
-      const [box, room, bar] = [one, '.room, .vzf-net-scroll', '.bar'].map((each) => document.querySelector(each).getBoundingClientRect());
-      return box.left - 4 >= room.left && box.right + 4 <= room.right && box.top >= 4 && box.bottom + 4 <= Math.min(bar.top, innerHeight);
-    }, mark).catch(async (error) => { throw new Error(`${await page.locator(mark).textContent()} is not whole in view`, { cause: error }); }),
   };
 }
 
@@ -65,6 +43,7 @@ const all = ['No steam', 'The handle is loose', 'The water runs slowly', 'The do
 const [noSteam, handle, slowly, door, tooHot] = all;
 const departments = ['Bakery', 'Coffee bar', 'Counter', 'Deliveries', 'Kitchen', 'Stores'];
 
+/** Step 4 by pointer. */
 async function goInside(where, viewport) {
   const four = await open('#draw', { viewport }), { page } = four;
   // a visitor who comes with a walk on the map meets the departments all the same
@@ -102,6 +81,12 @@ async function goInside(where, viewport) {
     Deliveries: ['0', 'works'], Stores: ['2', 'needs care'], Bakery: ['1', 'needs care'], Kitchen: ['0', 'works'], 'Coffee bar': ['2', 'one stopped'], Counter: ['1', 'needs care'],
   });
   assert.deepEqual(await drawn(), { pipe: 0, hand: 6, both: 2 });
+  // pointing at a department shows what it is joined to. The others step back
+  await node('Bakery').hover();
+  await node('Kitchen').locator('.vzf-dim').waitFor();
+  assert.deepEqual((await page.locator('[data-node]:not(:has(.vzf-dim))').evaluateAll((lit) => lit.map((box) => box.dataset.node))).sort(), ['Bakery', 'Counter', 'Stores']);
+  const border = (name) => node(name).locator('.vzf-net-box-ground').evaluate((ground) => getComputedStyle(ground).stroke);
+  assert.notEqual(await border('Counter'), await border('Kitchen'));
   assert.deepEqual(await legend.locator('text').allTextContents(), ['By pipe', 'Carried by hand', 'several kinds']);
   assert.deepEqual(await kind.locator('text').allTextContents(), ['By pipe', 'Carried by hand']);
   await node('Coffee bar').click();
@@ -148,13 +133,11 @@ async function goInside(where, viewport) {
   assert.equal(await page.locator('.box').count(), 23);
   assert.equal(await page.locator('.line').count(), 30);
   await page.close();
+}
 
-  // by keys, from the first Tab
-  const keys = await open('#inside', { viewport }), key = async (name) => { await keys.page.keyboard.press(name); await keys.page.waitForTimeout(80); };
-  const tabTo = async (test) => {
-    for (let i = 0; i < 40; i++) { await key('Tab'); if (await keys.page.evaluate(test)) return; }
-    assert.fail(`the Tab key does not reach ${test}`);
-  };
+/** Step 4 with the keyboard alone, from the first Tab. */
+async function goInsideByKeys(where, viewport) {
+  const keys = await open('#inside', { viewport }), { tabTo } = keys, key = async (name) => { await keys.page.keyboard.press(name); await keys.page.waitForTimeout(80); };
   const ringed = '.map .vzf-net-nodes .vzf-net-ring', ring = () => keys.page.locator(ringed).evaluateAll(([one]) => one?.closest('[data-node]').dataset.node);
   /** Go from box to box until the ring is on this one. Each comes to rest whole in the frame, above the bar. */
   const goTo = async (name) => {
@@ -220,8 +203,9 @@ async function goInside(where, viewport) {
   await keys.page.close();
 }
 
-try {
-  for (const [where, viewport] of [['desk', { width: 1240, height: 900 }], ['phone', { width: 360, height: 740 }], ['low phone', { width: 360, height: 560 }]]) {
+// each opens pages of its own, so they can run side by side
+const walks = {
+  async followAndPlace(where, viewport) {
     // ── 1. Follow the line, by pointer ──
     const one = await open('', { viewport });
     await one.question('The water filter stops. What else stops?');
@@ -330,8 +314,11 @@ try {
     await one.now('Nothing is picked.');
     assert.equal(await one.lit(), 0);
 
-    // ── 3. Draw it yourself: the same places, presses, keys and words from two tools ──
     await one.page.close();
+  },
+
+  async draw(where, viewport) {
+    // ── 3. Draw it yourself: the same places, presses, keys and words from two tools ──
     const three = await open('#draw', { viewport });
     await three.question('Can I draw it with the tool I know?');
     // where the boxes are, as the D3 drawing tells it. Both tools are handed the same places
@@ -429,16 +416,11 @@ try {
     assert.equal(told.D3.history.length, 10);
     await three.fits();
     await three.page.close();
+  },
 
+  async byKeys(where, viewport) {
     // ── the keyboard alone, from the first Tab ──
-    const keys = await open('#follow', { viewport });
-    const tabTo = async (test) => {
-      for (let i = 0; i < 40; i++) {
-        await keys.page.keyboard.press('Tab');
-        if (await keys.page.evaluate(test)) return;
-      }
-      assert.fail(`the Tab key does not reach ${test}`);
-    };
+    const keys = await open('#follow', { viewport }), { tabTo } = keys;
     await tabTo(() => document.activeElement.closest('.map') !== null);
     // Arrow Down goes from box to box. Each comes to rest whole in the room of the map, above the bar
     const here = keys.page.locator('.box[data-here]'), boxed = '.box[data-here] rect:not(.vzf-net-ring)';
@@ -479,43 +461,44 @@ try {
     await tabTo(() => document.activeElement.textContent === '← Back');
     await keys.page.keyboard.press('Space');
     await keys.at('Step 3 of 4');
-    await tabTo(() => document.activeElement.className === 'next');
+    await tabTo(() => document.activeElement.classList.contains('next'));
     await keys.page.keyboard.press('Enter');
     await keys.question('Does moving things change what you found?');
     await tabTo(() => document.activeElement.textContent === 'In a grid');
     await keys.page.keyboard.press('Enter');
     await keys.page.locator('#moves').getByText('Moves of the map: 1. Steps in the history: 4.').waitFor();
     await keys.page.close();
+  },
+  goInside,
+  goInsideByKeys,
+};
 
-    // ── 4. Go inside ──
-    await goInside(where, viewport);
-    console.log(where, 'network follow, place, draw and inside passed by pointer and by keys');
-  }
-
-  // every step has an address of its own, and stands in the dark, in a forced theme and in large text
-  for (const [address, question] of [['#follow', 'The water filter stops. What else stops?'], ['#place', 'Does moving things change what you found?'], ['#draw', 'Can I draw it with the tool I know?'], ['#inside', 'Something is broken. Where is it, and what does it touch?'], ['#nothing', 'The water filter stops. What else stops?']]) {
-    for (const [width, colorScheme, forcedColors, font] of [[1240, 'dark', 'none', 16], [360, 'light', 'active', 16], [1240, 'light', 'none', 32], [360, 'dark', 'none', 32]]) {
-      const { page, question: asked, press, now, fits } = await open(address, { viewport: { width, height: 900 }, colorScheme, forcedColors, font });
-      await asked(question);
-      const goes = address === '#inside', box = page.locator(goes ? '.vzf-net-box-ground' : '.box rect').first();
-      if (goes) await page.locator('[data-node="Coffee bar"]').click();
-      else await press('What this reaches');
-      await now(goes ? 'Open: Coffee bar.' : 'Picked: Water filter. Water filter reaches 11 things.');
-      await fits();
-      // larger text makes a larger map
-      const { width: wide } = await box.boundingBox(), { width: frame } = await page.locator('.vzf-net-scroll').boundingBox().catch(() => ({ width: Infinity }));
-      assert(font === 32 ? wide > (goes ? 240 : 120) : wide < (goes ? 200 : 100), `a box is ${wide} wide`);
-      if (goes) assert(wide <= frame, `a box is ${wide} wide, and its frame ${frame}`);
-      // the notes of the chart stand one under the other
-      const notes = await page.locator('.vzf-net-notes text').evaluateAll((all) => all.map((note) => note.getBoundingClientRect()).map(({ top, bottom }) => [top, bottom]));
-      for (const [i, [top]] of notes.entries()) if (i) assert(top > notes[i - 1][1] - 4, 'two notes of the chart stand on each other');
-      assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
-      if (forcedColors === 'none') assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), colorScheme === 'dark' ? 'rgb(20, 19, 25)' : 'rgb(251, 250, 248)');
-      await page.close();
-    }
-  }
-  console.log('network addresses, dark, forced colours and 200% text passed');
-  assert.deepEqual(faults, []);
-} finally {
-  await browser.close();
+/** Every step has an address of its own, and stands in the dark, in a forced theme and in large text. */
+async function dressed([address, question], [width, colorScheme, forcedColors, font]) {
+  const { page, question: asked, press, now, fits } = await open(address, { viewport: { width, height: 900 }, colorScheme, forcedColors, font });
+  await asked(question);
+  const goes = address === '#inside', box = page.locator(goes ? '.vzf-net-box-ground' : '.box rect').first();
+  if (goes) await page.locator('[data-node="Coffee bar"]').click();
+  else await press('What this reaches');
+  await now(goes ? 'Open: Coffee bar.' : 'Picked: Water filter. Water filter reaches 11 things.');
+  await fits();
+  // larger text makes a larger map
+  const { width: wide } = await box.boundingBox(), { width: frame } = await page.locator('.vzf-net-scroll').boundingBox().catch(() => ({ width: Infinity }));
+  assert(font === 32 ? wide > (goes ? 240 : 120) : wide < (goes ? 200 : 100), `a box is ${wide} wide`);
+  if (goes) assert(wide <= frame, `a box is ${wide} wide, and its frame ${frame}`);
+  // the notes of the chart stand one under the other
+  const notes = await page.locator('.vzf-net-notes text').evaluateAll((all) => all.map((note) => note.getBoundingClientRect()).map(({ top, bottom }) => [top, bottom]));
+  for (const [i, [top]] of notes.entries()) if (i) assert(top > notes[i - 1][1] - 4, 'two notes of the chart stand on each other');
+  assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
+  if (forcedColors === 'none') assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), colorScheme === 'dark' ? 'rgb(20, 19, 25)' : 'rgb(251, 250, 248)');
+  await page.close();
 }
+
+const windows = { desk: { width: 1240, height: 900 }, phone: { width: 360, height: 740 }, 'low phone': { width: 360, height: 560 } };
+const addresses = [['#follow', 'The water filter stops. What else stops?'], ['#place', 'Does moving things change what you found?'], ['#draw', 'Can I draw it with the tool I know?'], ['#inside', 'Something is broken. Where is it, and what does it touch?'], ['#nothing', 'The water filter stops. What else stops?']];
+const looks = [[1240, 'dark', 'none', 16], [360, 'light', 'active', 16], [1240, 'light', 'none', 32], [360, 'dark', 'none', 32]];
+await walkAll(Object.fromEntries([
+  ...Object.entries(windows).flatMap(([where, viewport]) => Object.entries(walks).map(([name, walk]) => [`${where}, ${name}`, () => walk(where, viewport)])),
+  ...addresses.flatMap((address) => looks.map((look) => [`${address[0]} ${look.join(' ')}`, () => dressed(address, look)])),
+]));
+console.log('network follow, place, draw and inside passed by pointer and by keys, on a desk, a phone and a low phone, dark, in forced colours and with 200% text');
