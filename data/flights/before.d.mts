@@ -13,4 +13,4 @@ export interface Flown {
 }
 export function clocksOf(flights: readonly Flown[]): ReadonlyMap<string, number>;
 export function timesOf(one: Flown, clocks: ReadonlyMap<string, number>): { readonly planned: number; readonly left: number; readonly came: number | null };
-export function flightsBefore<One extends Flown>(flights: readonly One[], clocks: ReadonlyMap<string, number>): ReadonlyMap<One, One | 'part'>;
+export function flightsBefore<One extends Flown>(flights: readonly One[], clocks: ReadonlyMap<string, number>): ReadonlyMap<One, One | { readonly part: One }>;

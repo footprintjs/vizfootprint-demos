@@ -42,8 +42,8 @@ export function timesOf({ day, from, planned, takes, left, late }, clocks) {
 }
 
 /**
- * For each flight the last one that its plane flew before it. Or `part`, when it flew only a part of that one: up to
- * where it had to land, or on from there. A cancelled flight moves no plane.
+ * For each flight the last one that its plane flew before it. Or that one as `{ part }`, when the plane flew only a part
+ * of it: up to where it had to land, or on from there. A cancelled flight moves no plane.
  */
 export function flightsBefore(flights, clocks) {
   const turns = [];
@@ -51,12 +51,12 @@ export function flightsBefore(flights, clocks) {
     const { left, came } = timesOf(one, clocks);
     turns.push({ at: left, plane: one.plane, one });
     // a second plane had it just before it came in, and that is enough to put this into the order of what that plane flew
-    if (one.brought !== null && one.brought !== one.plane) turns.push({ at: came, plane: one.brought });
+    if (one.brought !== null && one.brought !== one.plane) turns.push({ at: came, plane: one.brought, one, second: true });
   }
   const before = new Map(), last = new Map();
-  for (const { plane, one } of turns.sort((a, b) => a.at - b.at)) {
-    if (one && last.has(plane)) before.set(one, last.get(plane));
-    last.set(plane, one?.brought === plane ? one : 'part');
+  for (const { plane, one, second } of turns.sort((a, b) => a.at - b.at)) {
+    if (!second && last.has(plane)) before.set(one, last.get(plane));
+    last.set(plane, !second && one.brought === plane ? one : { part: one });
   }
   return before;
 }

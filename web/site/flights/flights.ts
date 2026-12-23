@@ -41,11 +41,12 @@ const HOURS = 4;
 export const parts = Array.from({ length: 24 / HOURS }, (_, i) => `${two(HOURS * i)}–${two(HOURS * i + HOURS)}`);
 
 const midnight = Date.parse(record.day), DAY = 24 * 60 * 60 * 1000;
-const weekdayOf = (day: number): string => (day ? new Date(midnight + day * DAY).toLocaleDateString('en', { weekday: 'long', timeZone: 'UTC' }) : '');
+/** Another day than the one of this page, by its name or its date. Empty for this one. */
+const otherDay = (day: number, as: Intl.DateTimeFormatOptions): string => (day ? new Date(midnight + day * DAY).toLocaleDateString('en-GB', { ...as, timeZone: 'UTC' }) : '');
 
 /** Every flight of the file. */
 const all: readonly Flight[] = raw.map(([plane, from, to, day, at, late, why]) => {
-  const planned = `${at.slice(0, 2)}:${at.slice(2)}`, weekday = weekdayOf(day), [airline = null, weather = null, system = null, security = null, handed = null] = typeof why === 'string' || why === null ? [] : why;
+  const planned = `${at.slice(0, 2)}:${at.slice(2)}`, weekday = otherDay(day, { weekday: 'long' }), [airline = null, weather = null, system = null, security = null, handed = null] = typeof why === 'string' || why === null ? [] : why;
   return { flight: [from, weekday, planned, plane].filter(Boolean).join(' '), plane, from, to, weekday, part: parts[Math.floor(Number(at.slice(0, 2)) / HOURS)]!, planned, late, turnedAway: why === 'turned away', airline, weather, system, security, handed };
 });
 /** All rows of the page: the late flights, and the ones before them that were late too, some of them by a few minutes. */
@@ -56,9 +57,10 @@ export const lateOnes = flights.filter(({ weekday, late, turnedAway }) => !weekd
 export const handedOn = lateOnes.filter(({ handed }) => handed! > 0);
 
 /**
- * Why the flight before cannot be the one that this one waited for. There is `none` in the record of the month. Or it
- * had to land somewhere else, and this plane flew only a `part` of it. Or it ended `elsewhere`, or came in `long
- * before`. Or it was `on time`, or `too little` late: it cannot hand on what it did not have.
+ * Why a walk back does not go on to the flight before. There is `none` in the record of the month. Or this plane flew
+ * only a `part` of it, because it had to land somewhere else: that may well be what this one waited for, but no reason is
+ * kept for it. Or it cannot be the one: it ended `elsewhere`, or came in `long before`. Or it was `on time`, or `too
+ * little` late, and it cannot hand on what it did not have.
  */
 export type Gap = 'none' | 'part' | 'elsewhere' | 'long before' | 'on time' | 'too little';
 /**
@@ -77,12 +79,13 @@ function gapBetween({ from, handed }: Flight, before: Flight, stood: number): Ga
 }
 
 export const handovers: readonly Handover[] = [];
-/** Where a walk back stops though the plane came in late: how late the flight before was, and how long before the plan it came in. */
-export const gaps: ReadonlyMap<string, { readonly gap: Gap; readonly late: number | null; readonly stood: number | null }> = new Map();
+/** Where a walk back stops though the plane came in late: how late the flight before was, and how long before the plan it came in. Of one that was flown only in part, the date like `5 July`, if it was planned for another day. */
+export const gaps: ReadonlyMap<string, { readonly gap: Gap; readonly late: number | null; readonly stood: number | null; readonly date: string }> = new Map();
 for (const [i, [, , , , , , , earlier, stood]] of raw.entries()) {
   if (earlier === null) continue;
-  const one = all[i]!, before = typeof earlier === 'number' ? all[earlier] : undefined, gap = typeof earlier === 'string' ? earlier : gapBetween(one, before!, stood!);
-  if (gap) (gaps as Map<string, unknown>).set(one.flight, { gap, late: before?.late ?? null, stood });
+  const one = all[i]!, before = typeof earlier === 'number' ? all[earlier] : undefined, part = typeof earlier === 'object' ? earlier.part : 0;
+  const gap = before ? gapBetween(one, before, stood!) : earlier === 'none' ? 'none' : 'part';
+  if (gap) (gaps as Map<string, unknown>).set(one.flight, { gap, late: before?.late ?? null, stood, date: otherDay(part, { day: 'numeric', month: 'long' }) });
   else (handovers as Handover[]).push({ handover: one.flight, before: before!.flight, after: one.flight });
 }
 

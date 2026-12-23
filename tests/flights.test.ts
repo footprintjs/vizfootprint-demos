@@ -32,6 +32,9 @@ describe('the tables', () => {
   });
   it('name each flight once, and between two airports of the map', () => {
     expect(new Set(flights.map(({ flight }) => flight)).size).toBe(flights.length);
+    // with the name of its day, if that is not this one
+    expect(flights.map(({ flight }) => flight)).toEqual(rows.filter(({ late }) => late > 0).map(keyOf));
+    expect(Object.fromEntries(tally(flights, ({ weekday }) => weekday))).toEqual({ Thursday: 1, Friday: 4, Saturday: 10, Sunday: 196, '': 7390, Tuesday: 1 });
     expect(new Set(airports.map(({ name }) => name)).size).toBe(airports.length);
     for (const { flight, from, to, part, planned } of flights) {
       expect(indexOf.has(from) && indexOf.has(to) && from !== to, flight).toBe(true);
@@ -199,8 +202,9 @@ describe('the words', () => {
     expect(flight('JFK 06:59 N330TJ')).toBe(`4 h 50 min of 5 h 26 min came with the plane. The walk back ends one flight earlier, at the Sunday 13:04 from Las Vegas to New York (JFK). It had to land somewhere else first, and came in 13 h 22 min late. No reason is kept for such a flight. ${no}`);
     expect(flight('MDW 20:55 N8504G')).toBe(`All 18 minutes came with the plane. The walk back ends one flight earlier, at the 19:15 from Albany to Chicago (MDW). It was only 10 minutes late, and under 15 minutes no reason is kept. ${no}`);
     expect(flight('DTW 06:10 N543EA')).toBe(`All 8 h 36 min came with the plane. But the flight before ended at another airport. ${no}`);
-    // another plane brought the flight before to its end, or this one took over the flight of another
-    expect(flight('LGA 10:00 N27292')).toBe(`4 h 34 min of 4 h 57 min came with the plane. But the flight before had to land somewhere else, and this plane flew only a part of it. ${no}`);
+    // the flight before never came, or another plane brought it to its end, or this one took over the flight of another
+    expect(flight('LGA 10:00 N27292')).toBe(`4 h 34 min of 4 h 57 min came with the plane. But the flight before, planned for 5 July, had to land somewhere else, and this plane flew only a part of it. ${no}`);
+    expect(flight('MIA 12:00 N8009T')).toBe(`All 10 h 48 min came with the plane. But the flight before, planned for 1 July, had to land somewhere else, and this plane flew only a part of it. ${no}`);
     expect(flight('RDU 19:46 N754UW')).toBe(`12 h 48 min of 12 h 54 min came with the plane. But the flight before had to land somewhere else, and this plane flew only a part of it. ${no}`);
     // it left a day late, and before that its plane had flown a flight of that day
     expect(flight('DSM 13:04 N629NN')).toBe(`23 h 34 min of 23 h 58 min came with the plane. But the flight before came in 20 minutes early. ${no}`);

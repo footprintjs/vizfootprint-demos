@@ -11,10 +11,10 @@ export type Row = {
   readonly away: boolean;
   /** The new minutes, the most first, and all of them together. The others came with the plane: null when no reason is kept. */
   readonly fresh: readonly (readonly [Reason, number])[]; readonly own: number; readonly handed: number | null;
-  /** The number of the row of the flight before it, and how many minutes that one came in before this one was to leave. */
-  readonly before: number | 'none' | 'part' | null; readonly stood: number | null;
+  /** The number of the row of the flight before it, or the day of one that this plane flew only a part of. And how many minutes it came in before this one was to leave. */
+  readonly before: number | 'none' | { readonly part: number } | null; readonly stood: number | null;
 };
-type Raw = readonly [string, string, string, number, string, number, readonly number[] | 'turned away' | null, number | 'none' | 'part' | null, number | null];
+type Raw = readonly [string, string, string, number, string, number, readonly number[] | 'turned away' | null, number | 'none' | { readonly part: number } | null, number | null];
 
 export const rows: readonly Row[] = (record.flights as unknown as readonly Raw[]).map(([plane, from, to, day, planned, late, why, before, stood]) => {
   const [airline = 0, weather = 0, system = 0, security = 0, handed = null] = Array.isArray(why) ? (why as readonly number[]) : [];
@@ -35,7 +35,7 @@ export function back(one: Row): { readonly way: readonly Row[]; readonly stop: S
     if (away) return { way, stop: 'turned away' };
     if (handed === null) return { way, stop: 'little' };
     if (handed === 0) return { way, stop: undefined };
-    if (typeof before !== 'number') return { way, stop: before! };
+    if (typeof before !== 'number') return { way, stop: before === 'none' ? 'none' : 'part' };
     const { to, late } = rows[before]!;
     if (to !== from) return { way, stop: 'elsewhere' };
     if (stood! > 120) return { way, stop: 'long before' };

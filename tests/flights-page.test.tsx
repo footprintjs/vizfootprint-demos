@@ -61,9 +61,8 @@ describe('the text', () => {
     expect(all(box, 'dt').map((one) => [one.querySelector('i')!.className, one.textContent!.trim()])).toEqual([['key handed', 'Came with the plane'], ['key airline', 'Airline'], ['key system', 'Air traffic'], ['key weather', 'Extreme weather'], ['key security', 'Security']]);
     expect(texts(box, 'p').at(-1)).toContain('Of 21,225 flights that day, by 12 airlines, 985 were cancelled and 125 had to land somewhere else. The other counts on this page leave these out.');
     expect([record.cancelled, record.turnedAway]).toEqual([985, 125]);
-    // the two limits of the rule, as `the tables believe a flight before only where it can be the one` holds them
-    expect(texts(box, 'p')[0]).toContain('if it was late by at least as many minutes as the next one lost, or by up to 14 fewer');
-    expect(texts(box, 'p')[0]).toContain('no more than two hours before the next one was to leave');
+    // the limits of the rule, as `the tables believe a flight before only where it can be the one` holds them
+    expect(texts(box, 'p')[0]).toContain('It believes that flight only if this plane flew all of it, and came in where the next one left, no more than two hours before that one was to leave. And it must have been late by at least as many minutes as the next one lost, or by up to 14 fewer');
   });
 });
 
