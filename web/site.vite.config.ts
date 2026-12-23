@@ -169,6 +169,7 @@ export default defineConfig({
         network: path.join(SITE, 'recipes', 'network', 'index.html'),
         recall: path.join(SITE, 'recipes', 'recall', 'index.html'),
         install: path.join(SITE, 'install', 'index.html'),
+        flights: path.join(SITE, 'flights', 'index.html'),
         binding: path.join(SITE, 'recipes', 'binding', 'index.html'),
         catalog: path.join(SITE, 'recipes', 'catalog', 'index.html'),
         prices: path.join(SITE, 'recipes', 'prices', 'index.html'),

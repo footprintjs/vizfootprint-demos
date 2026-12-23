@@ -1,6 +1,7 @@
 # What the pages about a network share
 
-Three pages use these files: [what comes with one install](../install/README.md),
+Four pages use these files: [what comes with one install](../install/README.md),
+[why was this flight late](../flights/README.md),
 [one bad batch](../recipes/recall/README.md) and
 [the café](../recipes/network/README.md). Each brings its own tables, its own
 map and its own words. What is the same for all of them is here.

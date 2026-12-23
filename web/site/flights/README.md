@@ -1,0 +1,107 @@
+# Why was this flight late?
+
+[Open the page](https://footprintjs.github.io/vizfootprint-demos/flights/).
+On Monday, 6 July 2026, 6,859 flights in the United States came in 15 minutes
+late or more, and 4,107 of them lost time because their plane came in late. The
+page walks back from such a flight, through the day of its plane, to where the
+delay began.
+
+1. Press an airport on the map, or choose it by its name. Then press a time of
+   day. The list holds the flights that are left.
+2. Press a flight. The map shows the way its plane flew, with a number for each
+   flight. Beside it stands the day of that plane: how late each flight was, how
+   much of that came with the plane, and what was new.
+3. Press another flight of the same plane, or ask **What came after it?**
+
+A walk does not always come to where the delay began. Then the page stops, and says
+why: **The record stops here.**
+
+The three buttons above the map start a scripted agent. No model is called. It
+goes to the answer with the presses a person would make, an arrow shows each one,
+and every step is in the history with the name of who made it. Press something
+yourself, step back or press **Stop**, and its turn is over: a person comes first.
+
+With the keyboard, press Tab to reach the map. The arrow keys move along the
+lines, Enter picks an airport or asks about a flight, and Delete lets go.
+
+## What the record says, and what this page works out
+
+For each flight that comes in 15 minutes late or more the airline writes down how
+many minutes came from what. One of the five answers is "the plane came in late".
+**It does not write down which flight that was.** The page finds it in two steps.
+
+- The last flight of the same plane before this one is the one, if it ended where
+  this one begins. [`fetch.mjs`](../../../data/flights/README.md) looks for it among all
+  flights of two days.
+- It is only believed when it can explain the minutes. A flight that came in on time
+  cannot make the next one late, and one that was 46 minutes late cannot hand on 101.
+  Airlines count these minutes in ways of their own, so up to 14 more may go on.
+  [`flights.ts`](flights.ts) holds this rule. Of 3,844 pairs it believes 3,230.
+
+So the 4,107 walks end in one of four ways:
+
+| of 100 | the walk back ends |
+|---|---|
+| 55 | where most of the delay began, and the record says why |
+| 18 | at a flight less than 15 minutes late, where no reason is kept |
+| 19 | because the flight before was on time, or not late enough |
+| 8 | because the flight before is not in the record: there is none, it ended in another city, or it was sent to another airport |
+
+A reason is what the airline wrote down. It is no proof.
+
+## How it is built
+
+| file | one job |
+|---|---|
+| [`flights.ts`](flights.ts) | the tables, made from [`data/flights/`](../../../data/flights/README.md): flights, airports, and which flight handed its delay on to which |
+| [`chain.ts`](chain.ts) | the day of one plane, the walk back, and how it ends |
+| [`session.ts`](session.ts) | the one session: its tables, how they are joined, and what a press asks |
+| [`words.ts`](words.ts) | what the page says, made from the tables and the record |
+| [`DayMap.tsx`](DayMap.tsx) | the map: `VizNetwork` on a drawing of the country, and the way of one plane over it |
+| [`country.ts`](country.ts) | where each airport stands at a size, and the lines |
+| [`apart.ts`](apart.ts) | moves dots that would cover each other until they stand side by side |
+| [`labels.ts`](labels.ts) | which airports get their name on the map, and where |
+| [`Find.tsx`](Find.tsx), [`From.tsx`](From.tsx) | the ways to a flight: the airport, the time of day and the list |
+| [`PlaneDay.tsx`](PlaneDay.tsx), [`Row.tsx`](Row.tsx) | the day of one plane: a second `VizNetwork`, with a row for each flight |
+| [`rows.ts`](rows.ts) | how many lines the words of a row take at its width |
+| [`panels.tsx`](panels.tsx) | how far the record can answer, and what its words mean |
+| [`guide.ts`](guide.ts) | the three questions, and the presses that lead to each answer |
+| [`../network-page/`](../network-page/README.md) | what this page shares with the other pages about a network |
+
+Everything comes from the public doors of the library. The page needs no key and
+no model, and asks the network for nothing. Reloading starts a new session.
+
+- **The library follows the plane.** The page gives it the pairs as a table. A walk
+  upstream finds the flights before, a walk downstream the ones after.
+- **Dots are moved, but only as far as they have to.** The area of a dot stands for
+  its late flights, and around New York the dots would cover each other. So they
+  stand side by side, near where they belong. Maps like this are called Dorling
+  cartograms. On a map 704 pixels wide the farthest one is moved by 18.
+- **A name that has no room is left out.** The largest airports come first, and
+  each dot says its name under the pointer and to the keyboard.
+- **Words take a second line** where a row has no room for them, so large letters
+  stay large.
+
+## Another day
+
+`npm run data:flights -- 2026-07-08` writes `data/flights/2026-07-08.json`. Read that
+file in [`flights.ts`](flights.ts), choose an example for the first question in
+[`guide.ts`](guide.ts), and change the date where the page says it, in
+[`entry.tsx`](entry.tsx), [`Find.tsx`](Find.tsx) and [`index.html`](index.html). All
+other numbers follow. The tests hold those of this day, so they ask for a look.
+
+## Run it
+
+After [setup](../../../README.md#run-it), run these commands from the demo root.
+
+```sh
+npm run flights:page
+npm run flights:check
+npm test -- tests/flights.test.ts
+```
+
+The first one writes the page as one file, `dist/flights/index.html`. The
+[browser check](../../../scripts/flights-browser.mjs) walks it by pointer, by keys
+and with the agent, on a desk and on a phone, in dark, in forced colours and with
+large letters. The [unit tests](../../../tests/flights.test.ts) walk back from all 4,107
+flights a second time without the code of the page and compare the answers.

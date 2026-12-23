@@ -14,6 +14,7 @@ const folders = {
   network: ['site/recipes/network', 'network'],
   install: ['site/install', 'install'],
   recall: ['site/recipes/recall', 'recall'],
+  flights: ['site/flights', 'flights'],
   accessible: ['site/recipes/accessible', 'accessible'],
   catalog: ['site/recipes/catalog', 'catalog'],
   prices: ['site/recipes/prices', 'prices'],
