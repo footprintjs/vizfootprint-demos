@@ -808,6 +808,13 @@ Packages: names, versions, dates, sizes and licences from the public
 the packages' code. The registry states no size for two of them, and the page says so.
 See [`data/npm/README.md`](data/npm/README.md).
 
+Flights: one day of the on-time records of the
+[Bureau of Transportation Statistics](https://www.transtats.bts.gov/), a work of the
+United States Government — public domain. Where the airports are is from
+[OurAirports](https://ourairports.com/data/), public domain too. The record does not say
+which flight came before a late one: this repository's script works that out. See
+[`data/flights/README.md`](data/flights/README.md).
+
 ## Cases per hundred thousand people
 
 A count is not a rate. "Texas reported 900 cases" and "Wyoming reported 40" are
